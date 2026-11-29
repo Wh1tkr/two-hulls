@@ -6,7 +6,7 @@ Two Hulls is a static, single-page training app for a beginner learning to skipp
 
 - Phase steps are `[id, text]` or `[id, text, "power"]` for the power-catamaran track. Licence rows may end with `"power"`. Log entries count as power when `boat` contains "power".
 - `content.js` sets `window.COURSE`. All teaching content is data here: `phases`, `modules` (each with `lessons` and `quiz`), `knots`, `giveway`, `lights`, `licences`, `sources`.
-- `app.js` renders everything from `window.COURSE`. Add content in `content.js`; change `app.js` only for new behaviour.
+- `app.js` renders everything from `window.COURSE`. Every visit opens on the home view (`renderHome`): the aerial hero photo, the next lesson, the six-waypoint voyage line and links to each section. The plan view (`#plan`) has the voyage chart (`chartSvg`), drawn from real latitude and longitude in `LAND`, `ISLES`, `WPT` and `LEGS`. Add content in `content.js`; change `app.js` only for new behaviour.
 - `index.html` holds the layout and all CSS. Colours are CSS variables in `:root`, with a dark theme block. Use the variables, never raw colours.
 - `graphics.js` sets `window.FIGS[lessonId]` = array of `{ svg, cap }`: hand-drawn inline SVG diagrams built with the helpers in `window.G` (boats, arrows, labels, chevrons, a real-coordinate Adriatic map). Theme classes for figures are in `index.html` under "lesson figures".
 - `photos.js` sets `window.PHOTOS[lessonId]` = `{ src, w, h, cap, alt }`: one AI-generated lead photo per lesson, stored in `photos/` as 1200 x 800 JPEG. Rules and prompts are in `codex/PHOTO_PROMPTS.md`. Never let a photo show something the lesson says is wrong; no text in photos.

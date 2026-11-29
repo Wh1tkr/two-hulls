@@ -2,7 +2,7 @@
 (function () {
   "use strict";
   var C = window.COURSE;
-  var VIEWS = ["plan", "learn", "practice", "logbook", "coach"];
+  var VIEWS = ["home", "plan", "learn", "practice", "logbook", "coach"];
   var LS_KEY = "twohulls.v1";
   var CLAUDE_URL = "https://claude.ai/artifact/8zSeJrRqtMFdF4WdGQrubH";
 
@@ -42,22 +42,22 @@
 
   var state = loadLocal();
   var hot = (window.claude && window.claude.hot && window.claude.hot.data) || {};
-  var ui = { view: "plan", moduleId: hot.moduleId || null, lessonId: hot.lessonId || null, quiz: null, tool: hot.tool || "engines", drill: null, openPhase: {}, chat: [], busy: false, pendingDel: null };
+  var ui = { view: "home", moduleId: hot.moduleId || null, lessonId: hot.lessonId || null, quiz: null, tool: hot.tool || "engines", drill: null, openPhase: {}, chat: [], busy: false, pendingDel: null };
 
   /* ---------- cloud sync ---------- */
   var docRef = null, saving = false, dirty = false, timer = null, cloudOn = false;
-  function setSync(ok, text) { var s = $("#sync"); s.className = "sync" + (ok ? " ok" : ""); $("span", s).textContent = text; }
+  function setSync(ok, text) { var s = $("#sync"); s.hidden = false; s.className = "sync" + (ok ? " ok" : ""); $("span", s).textContent = text; }
   function withTimeout(p, ms) { return Promise.race([p, new Promise(function (_, rej) { setTimeout(function () { rej({ code: "unavailable" }); }, ms); })]); }
   function queueCloud() { if (!cloudOn) return; dirty = true; clearTimeout(timer); timer = setTimeout(flush, 1200); }
   function flush() {
     if (!cloudOn || saving || !dirty) return;
     saving = true; dirty = false;
     docRef.set(JSON.parse(JSON.stringify(state))).then(function () {
-      saving = false; setSync(true, "Saved to your account"); if (dirty) flush();
+      saving = false; setSync(true, "Synced"); if (dirty) flush();
     }, function (e) {
       saving = false;
-      if (e && e.code === "unavailable") { dirty = true; clearTimeout(timer); timer = setTimeout(flush, 6000); setSync(false, "Offline, saved on this device"); }
-      else { cloudOn = false; setSync(false, "Saving on this device only"); }
+      if (e && e.code === "unavailable") { dirty = true; clearTimeout(timer); timer = setTimeout(flush, 6000); setSync(false, "Offline: saved here"); }
+      else { cloudOn = false; setSync(false, "Saved on this device"); }
     });
   }
   function initCloud() {
@@ -73,14 +73,14 @@
       if (!snap) return;
       cloudOn = true; applyRemote(snap);
       document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") pull(); });
-    }).catch(function () { setSync(false, "Saving on this device only"); });
+    }).catch(function () { setSync(false, "Saved on this device"); });
   }
   function applyRemote(snap) {
     var remote = snap && snap.exists ? JSON.parse(JSON.stringify(snap.data())) : null;
     var merged = remote ? merge(state, remote) : state, changed = JSON.stringify(merged) !== JSON.stringify(state);
     state = merged;
     if (changed) { saveLocal(); if (!ui.quiz && !(ui.lq && Object.keys(ui.lq.picks).length) && ui.view !== "coach") render(); }
-    if (!remote || JSON.stringify(merged) !== JSON.stringify(normalize(remote))) { dirty = true; queueCloud(); } else setSync(true, "Saved to your account");
+    if (!remote || JSON.stringify(merged) !== JSON.stringify(normalize(remote))) { dirty = true; queueCloud(); } else setSync(true, "Synced");
   }
   function pull() {
     if (!cloudOn || !docRef || saving) return;
@@ -112,61 +112,116 @@
   function quizPassed(m) { var s = state.quiz[m.id]; return s != null && s / m.quiz.length >= 0.8; }
 
   /* ---------- plan view ---------- */
-  var WPS = [[262, 46], [238, 70], [262, 96], [214, 112], [150, 142], [92, 172]];
+  /* Voyage chart: schematic, drawn from real latitude and longitude (Split to Vieste). */
+  var CH = { lon0: 15.35, lon1: 17.25, lat0: 41.76, lat1: 43.58, w: 360 };
+  CH.k = CH.w / ((CH.lon1 - CH.lon0) * 0.731); CH.h = Math.round((CH.lat1 - CH.lat0) * CH.k);
+  function cp(lat, lon) { return [Math.round((lon - CH.lon0) * 0.731 * CH.k * 10) / 10, Math.round((CH.lat1 - lat) * CH.k * 10) / 10]; }
+  function cpath(pts, close) { return "M" + pts.map(function (q) { var p = cp(q[0], q[1]); return p[0] + " " + p[1]; }).join("L") + (close === false ? "" : "Z"); }
+  var LAND = [
+    [[43.62, 15.90], [43.53, 15.97], [43.50, 16.08], [43.52, 16.20], [43.515, 16.25], [43.55, 16.33], [43.53, 16.39], [43.512, 16.39], [43.503, 16.44], [43.505, 16.50], [43.48, 16.56], [43.44, 16.69], [43.38, 16.80], [43.29, 17.02], [43.20, 17.12], [43.15, 17.27], [43.62, 17.27]],
+    [[43.00, 17.27], [43.035, 17.03], [42.98, 17.12], [42.95, 17.27]],
+    [[41.92, 15.33], [41.92, 15.55], [41.93, 15.75], [41.92, 15.88], [41.945, 15.98], [41.945, 16.05], [41.91, 16.10], [41.885, 16.18], [41.84, 16.19], [41.78, 16.20], [41.74, 16.15], [41.74, 15.33]]
+  ];
+  var ISLES = [
+    [[43.505, 16.20], [43.50, 16.30], [43.49, 16.33], [43.48, 16.28], [43.485, 16.21]],
+    [[43.46, 16.12], [43.45, 16.17], [43.44, 16.15], [43.445, 16.11]],
+    [[43.40, 16.18], [43.405, 16.25], [43.39, 16.33], [43.375, 16.365], [43.365, 16.33], [43.365, 16.25], [43.375, 16.18]],
+    [[43.385, 16.43], [43.40, 16.55], [43.385, 16.70], [43.36, 16.82], [43.31, 16.94], [43.27, 16.91], [43.255, 16.78], [43.26, 16.62], [43.29, 16.50], [43.33, 16.43]],
+    [[43.19, 16.40], [43.205, 16.53], [43.19, 16.66], [43.165, 16.82], [43.15, 16.98], [43.13, 17.12], [43.115, 17.21], [43.10, 17.19], [43.11, 17.05], [43.125, 16.90], [43.14, 16.75], [43.145, 16.60], [43.155, 16.48], [43.165, 16.41]],
+    [[43.165, 16.32], [43.162, 16.40], [43.148, 16.38], [43.152, 16.32]],
+    [[43.075, 16.06], [43.085, 16.13], [43.075, 16.21], [43.055, 16.25], [43.025, 16.24], [43.005, 16.17], [43.01, 16.09], [43.035, 16.05]],
+    [[42.99, 15.99], [42.985, 16.035], [42.97, 16.02], [42.975, 15.99]],
+    [[43.025, 15.735], [43.022, 15.775], [43.008, 15.76]],
+    [[42.955, 16.66], [42.97, 16.78], [42.965, 16.90], [42.975, 17.05], [42.965, 17.17], [42.94, 17.22], [42.92, 17.15], [42.915, 17.00], [42.905, 16.86], [42.92, 16.72]],
+    [[42.77, 16.78], [42.785, 16.88], [42.77, 16.96], [42.74, 16.93], [42.735, 16.82]],
+    [[42.772, 16.475], [42.766, 16.525], [42.752, 16.505]],
+    [[42.40, 16.235], [42.397, 16.275], [42.386, 16.262], [42.389, 16.24]],
+    [[42.13, 15.47], [42.125, 15.53], [42.108, 15.51], [42.112, 15.475]],
+    [[42.235, 15.74], [42.232, 15.76], [42.224, 15.752]]
+  ];
+  /* One waypoint per phase, at real places on the way to Italy. Extra points keep the course line off the land. */
+  var WPT = [[43.50, 16.44, "Split"], [43.355, 16.392, "Splitska vrata"], [43.168, 16.436, "Hvar"], [43.068, 16.20, "Vis"], [42.405, 16.30, "Palagruža"], [41.893, 16.17, "Vieste"]];
+  var LEGS = [[[43.50, 16.44], [43.46, 16.42], [43.355, 16.392]], [[43.355, 16.392], [43.25, 16.40], [43.168, 16.436]], [[43.168, 16.436], [43.10, 16.30], [43.068, 16.20]], [[43.068, 16.20], [43.09, 16.24], [43.02, 16.32], [42.405, 16.30]], [[42.405, 16.30], [41.893, 16.17]]];
   function chartSvg(cur) {
-    var pts = WPS.map(function (p) { return p.join(","); });
-    var made = pts.slice(0, Math.min(cur, 5) + 1).join(" ");
-    var boat = WPS[Math.min(cur, 5)];
-    var s = '<svg viewBox="0 0 360 210" role="img" aria-label="Schematic chart of the route from Split through the islands to Italy, with one waypoint for each phase of the plan">';
-    s += '<rect class="w" width="360" height="210"/>';
-    s += '<path class="sh" d="M150 0 L360 0 L360 210 L330 210 C300 150 250 150 222 130 C190 104 190 60 150 0Z"/>';
-    s += '<path class="sh" d="M0 120 C40 130 90 150 130 210 L0 210Z"/>';
-    s += '<path class="ld" d="M196 0 C230 22 262 30 300 44 C326 54 344 82 360 100 L360 0Z"/>';
-    s += '<path class="ld" d="M0 150 C30 152 50 168 74 162 C96 158 104 172 92 184 C84 194 88 204 92 210 L0 210Z"/>';
-    s += '<ellipse class="ld" cx="234" cy="64" rx="15" ry="4.5" transform="rotate(-12 234 64)"/>';
-    s += '<ellipse class="ld" cx="282" cy="74" rx="22" ry="7" transform="rotate(4 282 74)"/>';
-    s += '<ellipse class="ld" cx="276" cy="97" rx="34" ry="4" transform="rotate(-4 276 97)"/>';
-    s += '<ellipse class="ld" cx="212" cy="118" rx="11" ry="5.5"/>';
-    s += '<ellipse class="ld" cx="296" cy="124" rx="24" ry="4" transform="rotate(-8 296 124)"/>';
-    s += '<ellipse class="ld" cx="266" cy="150" rx="9" ry="4"/>';
-    s += '<text class="pl" x="270" y="24">SPLIT</text><text class="pl" x="196" y="57">ŠOLTA</text><text class="pl" x="300" y="68">BRAČ</text><text class="pl" x="304" y="92">HVAR</text><text class="pl" x="186" y="131">VIS</text><text class="pl" x="300" y="138">KORČULA</text><text class="pl" x="254" y="164">LASTOVO</text><text class="pl" x="22" y="186">VIESTE</text><text class="pl" x="14" y="200">ITALY</text>';
-    s += '<text class="wn" x="84" y="58" transform="rotate(24 84 58)">ADRIATIC SEA</text>';
-    [[150, 30, "92"], [28, 98, "148"], [200, 162, "104"], [120, 122, "171"], [190, 165, "118"], [240, 190, "96"], [326, 168, "54"], [40, 130, "36"], [150, 186, "132"]].forEach(function (d) { s += '<text class="snd" x="' + d[0] + '" y="' + d[1] + '">' + d[2] + "</text>"; });
-    s += '<g transform="translate(46 44)"><circle class="rose" r="22"/><circle class="rose" r="15"/><path class="rose" d="M0 -26V26M-26 0H26M-11 -11L11 11M-11 11L11 -11"/><path d="M0 -22l3 8h-6z" fill="var(--magenta)"/><text class="wpl" x="-2.5" y="-28">N</text></g>';
-    s += '<polyline class="crs" points="' + pts.join(" ") + '"/><polyline class="crs made" points="' + made + '"/>';
-    WPS.forEach(function (p, i) {
-      s += '<circle class="wp' + (i < cur ? " made" : "") + '" cx="' + p[0] + '" cy="' + p[1] + '" r="4"/>';
-      var off = [[-9, -5, "end"], [-7, 13, "end"], [-9, -6, "end"], [-8, -7, "end"], [8, -6, "start"], [9, -5, "start"]][i];
-      s += '<text class="wpl" text-anchor="' + off[2] + '" x="' + (p[0] + off[0]) + '" y="' + (p[1] + off[1]) + '">WP' + i + "</text>";
+    var W = CH.w, H = CH.h, here = Math.min(cur, 5);
+    var s = '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Schematic chart of the voyage: Split, through the Split gate between Šolta and Brač, Hvar, Vis, the island of Palagruža, and Vieste in Italy. Each place is one waypoint of the plan.">';
+    s += '<rect class="w" width="' + W + '" height="' + H + '"/>';
+    var shapes = LAND.map(function (l) { return cpath(l); }).concat(ISLES.map(function (l) { return cpath(l); }));
+    s += '<g class="halo">' + shapes.map(function (d) { return '<path d="' + d + '"/>'; }).join("") + "</g>";
+    s += '<g class="ld">' + shapes.map(function (d) { return '<path d="' + d + '"/>'; }).join("") + "</g>";
+    var t = function (lat, lon, txt, cls, anchor, dx, dy) { var p = cp(lat, lon); return '<text class="' + cls + '" x="' + Math.round(p[0] + (dx || 0)) + '" y="' + Math.round(p[1] + (dy || 0)) + '"' + (anchor ? ' text-anchor="' + anchor + '"' : "") + ">" + txt + "</text>"; };
+    s += t(43.585, 16.78, "CROATIA", "pl big", "middle", 0, 16) + t(41.80, 15.62, "ITALY", "pl big", "middle") + t(41.87, 15.62, "GARGANO", "pl", "middle");
+    s += t(43.31, 16.80, "BRAČ", "pl", "middle", 0, 3) + t(43.39, 16.18, "ŠOLTA", "pl", "end", -5, 3) + t(42.94, 16.95, "KORČULA", "pl", "middle", 0, 16) + t(42.76, 16.87, "LASTOVO", "pl", "middle", 0, 16) + t(42.12, 15.50, "TREMITI", "pl", "middle", 0, 14) + t(43.02, 15.755, "SVETAC", "pl", "middle", 0, -7);
+    s += '<text class="wn" transform="translate(' + cp(42.30, 15.48).join(" ") + ') rotate(-68)">ADRIATIC SEA</text>';
+    [[43.25, 15.72, "112"], [42.62, 16.05, "141"], [42.55, 16.70, "128"], [42.18, 16.60, "160"], [42.02, 16.95, "412"], [43.27, 16.15, "52"], [42.35, 15.95, "105"]].forEach(function (d) { s += t(d[0], d[1], d[2], "snd", "middle"); });
+    var ro = cp(43.42, 15.60); s += '<g transform="translate(' + ro.join(" ") + ')"><circle class="rose" r="20"/><circle class="rose" r="13"/><path class="rose" d="M0 -24V24M-24 0H24"/><path d="M0 -20l3.2 9h-6.4z" class="nth"/><text class="pl" text-anchor="middle" y="-27">N</text></g>';
+    var sb = cp(41.82, 16.62), nm = 10 / 60 * CH.k; s += '<g transform="translate(' + sb.join(" ") + ')"><path class="scl" d="M0 -4V0H' + nm.toFixed(1) + "V-4M" + (nm / 2).toFixed(1) + ' 0V-2.5"/><text class="pl" x="' + (nm / 2).toFixed(1) + '" y="-7" text-anchor="middle">10 NM</text></g>';
+    LEGS.forEach(function (leg, i) { s += '<path class="crs' + (i < cur ? " made" : "") + '" d="' + cpath(leg, false) + '"/>'; });
+    var off = [[13, 4, "start"], [13, 4, "start"], [-13, 4, "end"], [-13, 4, "end"], [13, 4, "start"], [13, 4, "start"]];
+    WPT.forEach(function (w, i) {
+      var p = cp(w[0], w[1]), st = i < cur ? " made" : i === here && cur < 6 ? " now" : "";
+      if (st === " now") s += '<circle class="here" cx="' + p[0] + '" cy="' + p[1] + '" r="14"/>';
+      s += '<circle class="wp' + st + '" cx="' + p[0] + '" cy="' + p[1] + '" r="8.5"/><text class="wpn' + st + '" x="' + p[0] + '" y="' + (p[1] + 3.5) + '" text-anchor="middle">' + i + "</text>";
+      s += '<text class="wpl" x="' + Math.round(p[0] + off[i][0]) + '" y="' + Math.round(p[1] + off[i][1]) + '" text-anchor="' + off[i][2] + '">' + w[2].toUpperCase() + "</text>";
     });
-    s += '<g transform="translate(' + boat[0] + " " + boat[1] + ') rotate(-130)"><path class="boat" d="M-5 -9c2 3 2 12 1.5 17h-3c-.5-5-.5-14 1.5-17zM5 -9c2 3 2 12 1.5 17h-3c-.5-5-.5-14 1.5-17zM-4 -1h8v7h-8z"/></g>';
-    s += '<text class="nfn" x="352" y="204" text-anchor="end">SCHEMATIC · NOT TO BE USED FOR NAVIGATION</text></svg>';
+    s += '<text class="nfn" x="' + (W - 8) + '" y="' + (H - 8) + '" text-anchor="end">SCHEMATIC, NOT FOR NAVIGATION</text></svg>';
     return s;
+  }
+
+  /* ---------- home view ---------- */
+  var SHORT = ["Ground school", "First sails", "Courses", "Dalmatia", "Longer trips", "Owner"];
+  function lessonNo(x) { return x.m.n + "." + (x.m.lessons.indexOf(x.l) + 1); }
+  function renderHome() {
+    var cur = currentPhaseIndex(), ci = Math.min(cur, 5), done = lessonsDone(), total = allLessons().length, nl = nextLesson(), ph = C.phases[ci], t = totals();
+    var step = ph.steps.filter(function (x) { return !state.steps[x[0]]; })[0];
+    var h = '<header class="hero"><img src="photos/m1l1.jpg" width="1200" height="800" alt="A catamaran seen from directly above, anchored in clear turquoise water" fetchpriority="high"><div class="hero-in"><h1 class="mast">Two Hulls</h1><p>Learn to skipper a catamaran, from your first lesson ashore to your own boat in Dalmatia and a crossing to Italy.</p></div></header>';
+    h += '<div class="next">';
+    if (nl) {
+      h += '<p class="k">' + (done ? "Pick up where you left off" : "Start here") + '</p><h2>' + esc(nl.l.t) + '</h2><p class="note">Lesson ' + lessonNo(nl) + ", " + esc(nl.m.t) + ", " + nl.l.mins + ' minutes</p>';
+      h += '<button class="btn go big" data-act="openLesson" data-id="' + nl.l.id + '">' + (done ? "Continue with lesson " + lessonNo(nl) : "Start lesson one") + "</button>";
+    } else h += '<p class="k">Every lesson learned</p><h2>Fair winds</h2><p class="note">Keep your logbook growing on the water.</p>';
+    h += '<div class="meter" role="img" aria-label="' + done + " of " + total + ' lessons learned"><i style="width:' + Math.round(done / total * 100) + '%"></i></div><p class="note">' + done + " of " + total + " lessons learned</p></div>";
+
+    h += '<section class="voyage"><h2>Your voyage</h2><ol class="legs">';
+    C.phases.forEach(function (p, i) { h += '<li class="' + (i < cur ? "done" : i === ci && cur < 6 ? "now" : "") + '"><span class="dot num">' + i + "</span><span>" + SHORT[i] + "</span></li>"; });
+    h += "</ol>";
+    h += cur > 5 ? "<p>All six waypoints made. You are a skipper.</p>" : "<p>You are at waypoint " + ci + ", <b>" + esc(ph.name.toLowerCase()) + "</b>, planned for " + esc(ph.when) + ".</p>" + (step ? '<p class="note">Next off the screen: ' + esc(step[1].replace(/^Power:\s*/, "")) + ".</p>" : "");
+    h += '<a class="btn" href="#plan">Open the passage plan</a></section>';
+
+    var coachLine = window.claude ? "Ask questions, or run a situation drill" : "Answers questions in the Claude copy of the app";
+    var doors = [["learn", "Learn", total + " short lessons with photos, diagrams and a check after each", done + "/" + total, '<path d="M4 5h6a2 2 0 012 2v12a2 2 0 00-2-2H4zM20 5h-6a2 2 0 00-2 2v12a2 2 0 012-2h6z"/>'],
+      ["practice", "Practice", "Twin-engine simulator, night lights, who gives way, Mayday, fuel", "", '<circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1.5"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/>'],
+      ["logbook", "Logbook", "Record days on the water and track them against the plan", fmt(t.nm) + " nm", '<rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M9 8h6M9 12h6M9 16h3"/>'],
+      ["coach", "Coach", coachLine, "", '<path d="M4 5h16v11H10l-4 4v-4H4z"/>']];
+    h += '<nav class="doors" aria-label="Sections">';
+    doors.forEach(function (d) { h += '<a href="#' + d[0] + '"><svg viewBox="0 0 24 24" aria-hidden="true">' + d[4] + '</svg><span><b>' + d[1] + "</b><small>" + d[2] + "</small></span>" + (d[3] ? '<em class="num">' + d[3] + "</em>" : "") + "</a>"; });
+    h += '</nav><p class="note foot">This app teaches. It does not replace instruction on the water or the current rules.</p>';
+    $("#view-home").innerHTML = h;
   }
 
   function renderPlan() {
     var cur = currentPhaseIndex(), t = totals(), done = lessonsDone(), total = allLessons().length;
-    var h = '<div class="stack"><span class="lab">Passage plan · 2026 to 2029</span><h1>From the dock to Italy</h1><p class="lede">Six stages, called waypoints, take you from never having sailed to being the skipper (the person in charge) of your own catamaran, a boat with two hulls, all the way to Italy. You learn to skipper both kinds: sailing catamarans and power catamarans (no sails, just engines). Steps marked Power are for the power-cat track. Courses make you legal. Time on the water makes you good. This plan tracks both. Tap any underlined word to see what it means.</p></div>';
-    h += '<div class="stats"><div><b class="num">' + done + "/" + total + '</b><span class="lab">Lessons</span></div><div><b class="num">' + fmt(t.nm) + '</b><span class="lab">Sea miles</span></div><div><b class="num">' + fmt(t.days) + '</b><span class="lab">Days at sea</span></div><div><b class="num">WP' + Math.min(cur, 5) + '</b><span class="lab">Position</span></div></div>';
-    h += '<div class="chart">' + chartSvg(cur) + "</div>";
+    var h = '<div class="stack"><h1>Passage plan</h1><p class="lede">Six waypoints take you from never having sailed to skippering your own catamaran to Italy, 2026 to 2029. Courses make you legal. Time on the water makes you good.</p></div>';
+    h += '<div class="chart pchart">' + chartSvg(cur) + "</div>";
+    h += '<div class="figs"><div><b class="num">' + done + '<small>/' + total + '</small></b><span>lessons learned</span></div><div><b class="num">' + fmt(t.nm) + '</b><span>sea miles</span></div><div><b class="num">' + fmt(t.days) + '</b><span>days at sea</span></div></div>';
 
     var nl = nextLesson(), ph = C.phases[Math.min(cur, 5)], step = ph.steps.filter(function (s) { return !state.steps[s[0]]; })[0];
     h += '<div class="card key"><span class="lab">Next on the plan</span>';
-    if (nl) h += '<div class="stack"><h3>' + esc(nl.l.t) + '</h3><p class="note">Module ' + nl.m.n + ", " + esc(nl.m.t) + " · " + nl.l.mins + ' min read</p></div><div class="row"><button class="btn go" data-act="openLesson" data-id="' + nl.l.id + '">' + (done ? "Continue learning" : "Start lesson one") + "</button></div>";
+    if (nl) h += '<div class="stack"><h3>' + esc(nl.l.t) + '</h3><p class="note">Lesson ' + lessonNo(nl) + ", " + esc(nl.m.t) + ", " + nl.l.mins + ' minutes</p></div><div class="row"><button class="btn go" data-act="openLesson" data-id="' + nl.l.id + '">' + (done ? "Continue learning" : "Start lesson one") + "</button></div>";
     if (step) h += '<p class="note"><b>Then, off the screen:</b> ' + esc(step[1]) + ".</p>";
     if (!nl && !step) h += "<p>Every lesson and every waypoint is done. Fair winds.</p>";
     h += "</div>";
 
-    h += '<div class="stack"><h2>Waypoints</h2>';
+    h += '<div class="stack"><h2>Waypoints</h2><p class="note">Tick each step as you do it. Steps tagged Power are for power catamarans.</p><ol class="route">';
     C.phases.forEach(function (p, i) {
       var d = phaseDone(p), open = ui.openPhase[p.id] != null ? ui.openPhase[p.id] : i === cur;
-      h += '<details class="phase' + (i === cur ? " now" : "") + (d === p.steps.length ? " done" : "") + '" data-phase="' + p.id + '"' + (open ? " open" : "") + '><summary><span class="wpt">' + p.wp + "</span><h3>" + esc(p.name) + '</h3><span class="pct num">' + d + "/" + p.steps.length + '</span><span class="when">' + esc(p.when) + " · " + esc(p.where) + '</span></summary><div class="in"><p>' + esc(p.why) + '</p><ul class="checks">';
+      h += '<li class="leg' + (i < cur ? " done" : i === cur ? " now" : "") + '"><span class="node num" aria-hidden="true">' + i + '</span><details class="phase" data-phase="' + p.id + '"' + (open ? " open" : "") + '><summary><span class="wpt">Waypoint ' + i + ", " + esc(WPT[i][2]) + "</span><h3>" + esc(p.name) + '</h3><span class="pct num">' + d + "/" + p.steps.length + '</span><span class="when">' + esc(p.when) + ". " + esc(p.where) + '</span></summary><div class="in"><p>' + esc(p.why) + '</p><ul class="checks">';
       p.steps.forEach(function (s) { var pw = s[2] === "power", tx = pw ? s[1].replace(/^Power:\s*(.)/, function (m, c) { return c.toUpperCase(); }) : s[1]; h += '<li' + (pw ? ' class="pw"' : "") + '><label><input type="checkbox" data-chg="step" data-id="' + s[0] + '"' + (state.steps[s[0]] ? " checked" : "") + "><span>" + (pw ? '<span class="tag pw">Power</span> ' : "") + esc(tx) + "</span></label></li>"; });
       h += "</ul>";
-      if (p.target) h += '<p class="note"><span class="lab">Logbook by the end</span><br>' + p.target.days + " days · " + p.target.nm.toLocaleString("en-US") + " nm" + (p.target.night ? " · " + p.target.night + " night hours" : "") + "</p>";
-      h += "</div></details>";
+      if (p.target) h += '<p class="note"><span class="lab">Logbook by the end</span><br>' + p.target.days + " days, " + p.target.nm.toLocaleString("en-US") + " nm" + (p.target.night ? ", " + p.target.night + " night hours" : "") + "</p>";
+      h += "</div></details></li>";
     });
-    h += "</div>";
+    h += "</ol></div>";
 
     h += '<div class="card"><h3>What the law asks for</h3><p>To be in charge of a boat in Croatia you need two things: a skipper certificate that Croatia\'s Ministry of the Sea recognises, <b>and</b> a certificate to use the boat\'s VHF radio. For a power cat, the certificate must cover power boats. To go on to Italy, it must also allow trips between countries.</p><div class="tblwrap"><table><thead><tr><th>Certificate</th><th>Croatia</th><th>To Italy</th></tr></thead><tbody>';
     C.licences.forEach(function (r) { h += "<tr><td>" + (r[3] === "power" ? '<span class="tag pw">Power</span> ' : "") + esc(r[0]).replace(/(\d) (m|GT)\b/g, "$1&nbsp;$2") + "</td><td>" + esc(r[1]).replace(/(\d) (m|GT)\b/g, "$1&nbsp;$2") + '</td><td class="' + (r[2] === "Yes" ? "yes" : r[2] === "No" ? "no" : "maybe") + '">' + r[2] + "</td></tr>"; });
@@ -594,15 +649,16 @@
 
   /* ---------- routing and events ---------- */
   function render() {
-    if (ui.view === "plan") renderPlan(); else if (ui.view === "learn") renderLearn(); else if (ui.view === "practice") renderPractice(); else if (ui.view === "logbook") renderLogbook(); else renderCoach();
+    if (ui.view === "home") renderHome(); else if (ui.view === "plan") renderPlan(); else if (ui.view === "learn") renderLearn(); else if (ui.view === "practice") renderPractice(); else if (ui.view === "logbook") renderLogbook(); else renderCoach();
   }
   function show(view, keepScroll) {
-    if (VIEWS.indexOf(view) < 0) view = "plan";
+    if (VIEWS.indexOf(view) < 0) view = "home";
     if (view !== "practice") stopSim();
     var gl = $("#gl"); if (gl) gl.hidden = true;
     ui.view = view;
     VIEWS.forEach(function (v) { $("#view-" + v).hidden = v !== view; });
-    $$(".tabs a").forEach(function (a) { var on = a.dataset.tab === view; a.classList.toggle("on", on); if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+    document.body.classList.toggle("on-home", view === "home");
+    $$(".tabs a").forEach(function (a) { var on = a.dataset.tab === (view === "plan" ? "home" : view); a.classList.toggle("on", on); if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
     render(); if (!keepScroll) window.scrollTo(0, 0);
   }
   function go(view) { if (location.hash === "#" + view) show(view); else location.hash = view; }
@@ -706,6 +762,8 @@
   if (window.claude && window.claude.hot && typeof window.claude.hot.snapshot === "function") {
     window.claude.hot.snapshot(function () { return { moduleId: ui.moduleId, lessonId: ui.lessonId, tool: ui.tool }; });
   }
-  show(location.hash.slice(1) || "plan", true);
+  /* Every visit opens on the home screen. */
+  if (location.hash && location.hash !== "#home" && history.replaceState) history.replaceState(null, "", location.pathname + location.search + "#home");
+  show("home", true);
   initCloud();
 })();
