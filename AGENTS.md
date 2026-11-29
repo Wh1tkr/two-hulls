@@ -9,6 +9,7 @@ Two Hulls is a static, single-page training app for a beginner learning to skipp
 - `index.html` holds the layout and all CSS. Colours are CSS variables in `:root`, with a dark theme block. Use the variables, never raw colours.
 - `graphics.js` sets `window.FIGS[lessonId]` = array of `{ svg, cap }`: hand-drawn inline SVG diagrams built with the helpers in `window.G` (boats, arrows, labels, chevrons, a real-coordinate Adriatic map). Theme classes for figures are in `index.html` under "lesson figures".
 - `quizzes.js` sets `window.LESSON_QUIZ[lessonId]` = exactly 3 questions per lesson. Two of three correct marks the lesson learned.
+- `glossary.js` sets `window.GLOSSARY`: every sailing term with a plain definition.
 - `codex/GRAPHICS_TASKS.md` lists one ready prompt per lesson for adding an extra figure.
 
 ## Content shapes
@@ -29,7 +30,9 @@ Two Hulls is a static, single-page training app for a beginner learning to skipp
 - Every licence rule, regulation, radio channel, phone number or border rule must be backed by an entry in `sources`. If you cannot cite it, do not add it.
 - Anything that may change (licence limits, broadcast schedules, Schengen rules) gets a `verify` note on its lesson.
 - Use nautical miles, knots and metres. Europe uses IALA buoyage Region A (red to port entering harbour).
-- Write in plain, active English for a beginner. Explain each term the first time it appears.
+- The learner is a complete beginner. Write short, plain, active sentences. Explain every sailing word in plain English the first time it appears in course order (bold it with `<b>` and define it in the same sentence), even if a later lesson covers it in depth.
+- Every sailing word also needs an entry in `glossary.js` (`t` headword, `m` other forms, `d` one-sentence plain definition, `l` lesson number). The app underlines the first use of each glossary word on a screen; tapping it shows the definition. Avoid ambiguous everyday words as glossary forms (such as "run", "watch", "line"), because they would be underlined in the wrong places.
+- Quiz wrong answers must also be plain words: never use an unexplained term as a distractor.
 
 ## Saving
 
@@ -37,6 +40,6 @@ Progress is stored in `localStorage` under `twohulls.v1`. Inside Claude the app 
 
 ## Before you commit
 
-1. `node --check content.js && node --check graphics.js && node --check quizzes.js && node --check app.js`
+1. `node --check content.js && node --check graphics.js && node --check quizzes.js && node --check glossary.js && node --check app.js`
 2. Open `index.html` in a browser at phone width (390 px). Check there is no sideways scrolling and no console errors.
 3. Every quiz `c` index must point at an existing option.

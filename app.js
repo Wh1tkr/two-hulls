@@ -118,7 +118,7 @@
 
   function renderPlan() {
     var cur = currentPhaseIndex(), t = totals(), done = lessonsDone(), total = allLessons().length;
-    var h = '<div class="stack"><span class="lab">Passage plan · 2026 to 2029</span><h1>From the dock to Italy</h1><p class="lede">Six waypoints take you from never having sailed to skippering your own catamaran across the Adriatic. Courses make you legal. Sea miles make you good. This plan tracks both.</p></div>';
+    var h = '<div class="stack"><span class="lab">Passage plan · 2026 to 2029</span><h1>From the dock to Italy</h1><p class="lede">Six stages, called waypoints, take you from never having sailed to being the skipper (the person in charge) of your own catamaran, a boat with two hulls, all the way to Italy. Courses make you legal. Time on the water makes you good. This plan tracks both. Tap any underlined word to see what it means.</p></div>';
     h += '<div class="stats"><div><b class="num">' + done + "/" + total + '</b><span class="lab">Lessons</span></div><div><b class="num">' + fmt(t.nm) + '</b><span class="lab">Sea miles</span></div><div><b class="num">' + fmt(t.days) + '</b><span class="lab">Days at sea</span></div><div><b class="num">WP' + Math.min(cur, 5) + '</b><span class="lab">Position</span></div></div>';
     h += '<div class="chart">' + chartSvg(cur) + "</div>";
 
@@ -140,18 +140,18 @@
     });
     h += "</div>";
 
-    h += '<div class="card"><h3>What the law asks for</h3><p>To skipper in Croatia you need a certificate on the ministry\'s recognised list <b>and</b> a VHF radio certificate. For Italy, the certificate must also cover an international voyage in the Adriatic.</p><div class="tblwrap"><table><thead><tr><th>Certificate</th><th>Croatia</th><th>To Italy</th></tr></thead><tbody>';
+    h += '<div class="card"><h3>What the law asks for</h3><p>To be in charge of a boat in Croatia you need two things: a sailing certificate that Croatia\'s Ministry of the Sea recognises, <b>and</b> a certificate to use the boat\'s VHF radio. To sail on to Italy, the sailing certificate must also allow trips between countries.</p><div class="tblwrap"><table><thead><tr><th>Certificate</th><th>Croatia</th><th>To Italy</th></tr></thead><tbody>';
     C.licences.forEach(function (r) { h += "<tr><td>" + esc(r[0]) + "</td><td>" + esc(r[1]) + '</td><td class="' + (r[2] === "Yes" ? "yes" : "no") + '">' + r[2] + "</td></tr>"; });
-    h += '</tbody></table></div><p class="note">Catamarans are roomy, and gross tonnage measures room. Cats over roughly 42 ft can exceed 30 GT, so choose the boat and the certificate together.</p><p class="verify">Read from the ministry table filed May 2026. Croatia announced a licence reform in June 2026 with compulsory practical training, so confirm at the harbourmaster\'s office before you rely on any row.</p></div>';
+    h += '</tbody></table></div><p class="note">GT (gross tonnage) measures the space inside a boat. Catamarans are roomy, and cats over about 42 feet can be over 30 GT, so choose the boat and the certificate together.</p><p class="verify">Read from the ministry table filed May 2026. Croatia announced a licence reform in June 2026 with compulsory practical training, so confirm at the harbourmaster\'s office before you rely on any row.</p></div>';
 
-    h += '<div class="card"><h3>American or British certificates?</h3><p>Start with the American Sailing Association at home: ASA 101, 103, 104 and 114 are easy to book in the US and lead to the IPC that Croatian charter bases accept. Once you are spending seasons in Dalmatia, add the British RYA route there. Its Yachtmaster certificates are the standard European insurers and examiners know best, and they are the benchmark this plan uses for "expert".</p></div>';
+    h += '<div class="card"><h3>American or British certificates?</h3><p>Start with the <b>ASA</b> (American Sailing Association). Its courses, numbered 101, 103, 104 and 114, are easy to book in the US. They lead to the IPC, a certificate that Croatian boat-rental companies accept. Once you are spending seasons in Croatia, add courses from the British <b>RYA</b> (Royal Yachting Association) there. Its top qualification, the <b>Yachtmaster</b>, is the one European insurers and examiners know best, and it is this plan\'s measure of "expert".</p></div>';
 
-    h += '<div class="card"><h3>What "expert" means here</h3><p>The sea time the RYA requires before it will examine a Yachtmaster Offshore: <b>2,500 nautical miles, 50 days at sea, 5 days as skipper, and 5 passages over 60 miles</b>, two of them overnight. Your logbook tracks progress towards it.</p><div class="row"><a class="btn" href="#logbook">Open the logbook</a></div></div>';
+    h += '<div class="card"><h3>What "expert" means here</h3><p>The sailing experience the RYA requires before it will test you for its Yachtmaster Offshore qualification: <b>2,500 nautical miles sailed, 50 days aboard, 5 days as skipper, and 5 trips longer than 60 nautical miles</b>, two of them overnight. (A nautical mile is 1,852 metres, a little longer than a road mile.) The Logbook tab adds up your progress.</p><div class="row"><a class="btn" href="#logbook">Open the logbook</a></div></div>';
 
     h += '<div class="card"><h3>Sources</h3><ul class="src">';
     C.sources.forEach(function (s) { h += '<li><a href="' + esc(s[1]) + '">' + esc(s[0]) + "</a></li>"; });
     h += '</ul><p class="note">Checked November 2026. This app teaches; it does not replace instruction on the water or the current regulations.</p></div>';
-    $("#view-plan").innerHTML = h;
+    $("#view-plan").innerHTML = h; glossify($("#view-plan"));
   }
 
   /* ---------- learn view ---------- */
@@ -190,20 +190,21 @@
 
   function renderLearn() {
     var v = $("#view-learn");
+    if (ui.words) return renderWords(v);
     if (ui.quiz) return renderQuiz(v);
     var f = ui.lessonId && findLesson(ui.lessonId);
     if (f) {
       var h = '<div class="lesson"><button class="link" data-act="closeLesson">← Module ' + f.m.n + ", " + esc(f.m.t) + '</button><div class="stack"><span class="lab">Lesson ' + (f.m.lessons.indexOf(f.l) + 1) + " of " + f.m.lessons.length + " · " + f.l.mins + ' min</span><h1>' + esc(f.l.t) + '</h1></div><div class="body">' + bodyHtml(f.l) + "</div>";
-      h += '<div class="drill"><span class="lab">Do this on the water</span><p>' + esc(f.l.drill) + "</p></div>";
+      h += '<div class="drill"><span class="lab">Practice task</span><p>' + esc(f.l.drill) + "</p></div>";
       if (f.l.verify) h += '<p class="verify">' + esc(f.l.verify) + "</p>";
       h += lessonQuizHtml(f.l);
       h += '<div class="row"><button class="btn' + (state.done[f.l.id] ? "" : " go") + '" data-act="toggleDone" data-id="' + f.l.id + '">' + (state.done[f.l.id] ? "Learned ✓ (undo)" : "Mark as learned") + "</button>";
       if (f.next && f.next.m === f.m) h += '<button class="btn" data-act="openLesson" data-id="' + f.next.l.id + '">Next lesson →</button>';
       else h += '<button class="btn" data-act="startQuiz" data-id="' + f.m.id + '">Take the module check →</button>';
       h += '</div><div class="row"><button class="link" data-act="askCoach" data-id="' + f.l.id + '">Ask the coach to explain this another way</button></div></div>';
-      v.innerHTML = h; return;
+      v.innerHTML = h; glossify(v); return;
     }
-    var out = '<div class="stack"><span class="lab">Ground school</span><h1>Nine modules, forty-five short lessons</h1><p class="lede">Read each lesson and its diagrams, answer the three questions at the end, and do its drill when you are next on a boat. Every module ends with a longer check: four out of five correct is a pass.</p></div>';
+    var out = '<div class="stack"><span class="lab">Ground school</span><h1>Nine modules, forty-five short lessons</h1><p class="lede">Read each lesson and its diagrams, answer the three questions at the end, and do its practice task when you are next on a boat. Every module ends with a longer check: four out of five correct is a pass. Tap any underlined word to see what it means.</p><div class="row"><button class="btn sm" data-act="words">Words A–Z: every term explained</button></div><p class="lede" hidden></p></div>';
     C.modules.forEach(function (m) {
       var d = m.lessons.filter(function (l) { return state.done[l.id]; }).length, sc = state.quiz[m.id];
       var open = ui.moduleId === m.id || (!ui.moduleId && nextLesson() && nextLesson().m === m);
@@ -230,6 +231,52 @@
     h += "</div>";
     if (q.picked != null) h += '<div class="fb"><b class="' + (q.picked === item.c ? "r" : "x") + '">' + (q.picked === item.c ? "Correct." : "Not quite.") + "</b> " + esc(item.why) + '</div><div class="row"><button class="btn go" data-act="quizNext">' + (q.i + 1 < q.order.length ? "Next question" : "See the result") + "</button></div>";
     v.innerHTML = h;
+  }
+
+  /* ---------- glossary ---------- */
+  var GL = window.GLOSSARY || [], GL_RE = null, GL_MAP = {};
+  (function () {
+    var forms = [];
+    GL.forEach(function (g, i) { [g.t].concat(g.m || []).forEach(function (f) { GL_MAP[f.toLowerCase()] = i; forms.push(f); }); });
+    forms.sort(function (a, b) { return b.length - a.length; });
+    if (forms.length) GL_RE = new RegExp("\\b(" + forms.map(function (f) { return f.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }).join("|") + ")\\b", "gi");
+  })();
+  function glossify(root) {
+    if (!GL_RE || !root) return;
+    var used = {}, nodes = [], w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), n;
+    while ((n = w.nextNode())) nodes.push(n);
+    nodes.forEach(function (node) {
+      var p = node.parentNode, inB = false, skip = false;
+      for (var q = p; q && q !== root; q = q.parentNode) {
+        var nn = q.nodeName.toUpperCase();
+        if (nn === "B" || nn === "STRONG" || nn === "H1") inB = true;
+        if (/^(BUTTON|A|SVG|TEXT|TEXTAREA|INPUT|SELECT|OPTION|FIGCAPTION|H2|H3)$/.test(nn) || (q.classList && (q.classList.contains("gl") || q.classList.contains("lab")))) skip = true;
+      }
+      var txt = node.nodeValue; GL_RE.lastIndex = 0;
+      if (skip) return;
+      var m, last = 0, frag = null;
+      while ((m = GL_RE.exec(txt))) {
+        var i = GL_MAP[m[0].toLowerCase()]; if (i == null || used[i]) continue;
+        used[i] = 1; if (inB) continue;
+        frag = frag || document.createDocumentFragment();
+        frag.appendChild(document.createTextNode(txt.slice(last, m.index)));
+        var sp = document.createElement("span"); sp.className = "gl"; sp.setAttribute("role", "button"); sp.tabIndex = 0; sp.dataset.act = "gloss"; sp.dataset.id = i; sp.textContent = m[0];
+        frag.appendChild(sp); last = m.index + m[0].length;
+      }
+      if (frag) { frag.appendChild(document.createTextNode(txt.slice(last))); p.replaceChild(frag, node); }
+    });
+  }
+  function showGloss(i) {
+    var g = GL[i]; if (!g) return;
+    $("#glT").textContent = g.t; $("#glD").textContent = g.d;
+    $("#glL").textContent = /^\d/.test(g.l) ? "Taught in lesson " + g.l : "Explained on the Plan page";
+    $("#gl").hidden = false;
+  }
+  function renderWords(v) {
+    var list = GL.slice().sort(function (a, b) { return a.t.localeCompare(b.t); });
+    var h = '<div class="stack"><button class="link" data-act="closeWords">← Back to modules</button><span class="lab">Words A–Z</span><h1>Every term, in plain words</h1><div class="field"><label class="lab" for="glQ">Search</label><input id="glQ" type="search" placeholder="Type a word, such as reef" autocomplete="off"></div></div><dl class="words" id="wordList">';
+    list.forEach(function (g) { h += '<div class="word" data-k="' + esc((g.t + " " + (g.m || []).join(" ")).toLowerCase()) + '"><dt>' + esc(g.t) + "</dt><dd>" + esc(g.d) + (/^\d/.test(g.l) ? ' <span class="note">Lesson ' + esc(g.l) + "</span>" : "") + "</dd></div>"; });
+    v.innerHTML = h + "</dl>";
   }
 
   /* ---------- practice view ---------- */
@@ -346,7 +393,7 @@
   /* points of sail */
   function sailInfo(a) {
     if (a < 50) return ["No-go zone", "The sails flap and the boat stops. Turn away from the wind until they fill. A cruising cat needs about 50 degrees."];
-    if (a < 62) return ["Close hauled", "As near the wind as she will go. Sheets in tight, traveller near the centre. Do not pinch: a cat needs speed more than angle."];
+    if (a < 62) return ["Close hauled", "As near the wind as she will go. Sheets in tight, traveller near the centre. Don't steer too close to the wind: a cat needs speed more than angle."];
     if (a < 80) return ["Close reach", "Ease the sheets a little. The boat speeds up noticeably."];
     if (a < 105) return ["Beam reach", "Wind from the side, sails about halfway out. The fastest, easiest point of sail on a cat."];
     if (a < 155) return ["Broad reach", "Sails well out, traveller down to leeward. The wind feels lighter than it is, so check the true wind before deciding you do not need a reef."];
@@ -507,7 +554,7 @@
   function go(view) { if (location.hash === "#" + view) show(view); else location.hash = view; }
 
   var actions = {
-    openLesson: function (t, id) { ui.lessonId = id; ui.quiz = null; ui.lq = null; var f = findLesson(id); if (f) ui.moduleId = f.m.id; if (ui.view === "learn") { renderLearn(); window.scrollTo(0, 0); } else go("learn"); },
+    openLesson: function (t, id) { ui.lessonId = id; ui.quiz = null; ui.lq = null; ui.words = false; var f = findLesson(id); if (f) ui.moduleId = f.m.id; if (ui.view === "learn") { renderLearn(); window.scrollTo(0, 0); } else go("learn"); },
     closeLesson: function () { ui.lessonId = null; renderLearn(); window.scrollTo(0, 0); },
     toggleDone: function (t, id) { if (state.done[id]) delete state.done[id]; else state.done[id] = 1; touch(); },
     startQuiz: function (t, id) { var m = C.modules.filter(function (x) { return x.id === id; })[0]; if (!m) return; ui.moduleId = id; ui.lessonId = null; ui.quiz = { m: m, order: shuffle(m.quiz.map(function (_, i) { return i; })), i: 0, score: 0, picked: null }; renderLearn(); window.scrollTo(0, 0); },
@@ -535,6 +582,10 @@
     drillAgain: function () { ui.drill = null; toolDrill($("#tool")); },
     delLog: function (t, id) { if (ui.pendingDel !== id) { ui.pendingDel = id; renderLogbook(); return; } ui.pendingDel = null; state.log = state.log.filter(function (e) { return e.id !== id; }); touch(); },
     quick: function (t) { sendCoach(t.textContent); },
+    gloss: function (t, id) { showGloss(+id); },
+    glClose: function () { $("#gl").hidden = true; },
+    words: function () { ui.words = true; renderLearn(); window.scrollTo(0, 0); },
+    closeWords: function () { ui.words = false; renderLearn(); window.scrollTo(0, 0); },
     copyProgress: function () {
       var code = JSON.stringify(state), msg = $("#cpMsg"), box = $("#impIn");
       function fallback() { box.value = code; box.focus(); box.select(); msg.textContent = "Selected below. Copy it with your device's copy command."; }
@@ -551,7 +602,7 @@
 
   document.addEventListener("click", function (e) {
     var eng = e.target.closest("[data-eng]"); if (eng) { setEngine(eng.dataset.eng, +eng.dataset.v); return; }
-    var tab = e.target.closest(".tabs a"); if (tab && tab.dataset.tab === ui.view) { e.preventDefault(); ui.lessonId = null; ui.quiz = null; render(); window.scrollTo(0, 0); return; }
+    var tab = e.target.closest(".tabs a"); if (tab && tab.dataset.tab === ui.view) { e.preventDefault(); ui.lessonId = null; ui.quiz = null; ui.words = false; render(); window.scrollTo(0, 0); return; }
     var t = e.target.closest("[data-act]"); if (!t) return;
     var fn = actions[t.dataset.act]; if (fn) { e.preventDefault(); fn(t, t.dataset.id); }
   });
@@ -567,6 +618,7 @@
     if (id === "ang") drawDial(+e.target.value);
     else if (id === "wind") { if (sim) sim.wind = +e.target.value; $("#windv").textContent = e.target.value; }
     else if (id && id.indexOf("md") === 0) mayday();
+    else if (id === "glQ") { var qv = e.target.value.trim().toLowerCase(); $$("#wordList .word").forEach(function (d) { d.hidden = qv && d.dataset.k.indexOf(qv) < 0 && d.textContent.toLowerCase().indexOf(qv) < 0; }); }
   });
   document.addEventListener("toggle", function (e) {
     var d = e.target; if (!d.dataset) return;
@@ -584,6 +636,8 @@
   });
   document.addEventListener("keydown", function (e) {
     if (e.target.id === "askIn" && e.key === "Enter" && !e.shiftKey) { e.preventDefault(); return sendCoach(e.target.value); }
+    if (e.key === "Escape") { var gl = $("#gl"); if (gl && !gl.hidden) { gl.hidden = true; return; } }
+    if ((e.key === "Enter" || e.key === " ") && e.target.classList && e.target.classList.contains("gl")) { e.preventDefault(); showGloss(+e.target.dataset.id); return; }
     if (!sim || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
     var map = { q: ["p", 1], a: ["p", 0], z: ["p", -1], e: ["s", 1], d: ["s", 0], c: ["s", -1] }, m = map[e.key.toLowerCase()];
     if (m) setEngine(m[0], m[1]);

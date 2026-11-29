@@ -212,6 +212,18 @@ input[type=range]{width:100%;accent-color:var(--magenta)}
 .fig .cm{fill:var(--magenta)} .fig .cp{fill:var(--port)} .fig .cg{fill:var(--stbd)} .fig .c2{fill:var(--ink2)} .fig .cw{fill:var(--warn)} .fig .cc{fill:var(--on-magenta)} .fig .cc2{fill:var(--on-magenta);opacity:.85}
 .lq{border-color:var(--magenta)}
 .lq .qn{font-weight:600}
+/* glossary */
+.gl{border-bottom:1.5px dotted var(--magenta);cursor:pointer;color:inherit}
+.gl:hover,.gl:focus-visible{background:var(--shoal)}
+.glsheet{position:fixed;left:0;right:0;bottom:62px;z-index:9;padding:0 10px}
+.glsheet[hidden]{display:none}
+.glsheet .in{max-width:700px;margin:0 auto;background:var(--card);border:1px solid var(--magenta);border-radius:8px;padding:14px 16px;box-shadow:0 8px 30px rgba(0,0,0,.25);display:flex;flex-direction:column;gap:6px}
+.glsheet .row{justify-content:flex-end}
+.words{margin:0;display:flex;flex-direction:column}
+.word{padding:10px 0;border-bottom:1px solid var(--line)}
+.word[hidden]{display:none}
+.word dt{font:italic 500 1.1rem var(--display)}
+.word dd{margin:2px 0 0;color:var(--ink)}
 @media (prefers-reduced-motion:no-preference){.prog i,.bar .fill{transition:width .3s ease}}
 </style>
 </head>
@@ -227,6 +239,7 @@ input[type=range]{width:100%;accent-color:var(--magenta)}
   <section class="view" id="view-logbook" hidden></section>
   <section class="view" id="view-coach" hidden></section>
 </main>
+<div id="gl" class="glsheet" hidden role="dialog" aria-labelledby="glT"><div class="in"><span class="lab">What it means</span><h3 id="glT"></h3><p id="glD"></p><p class="note" id="glL"></p><div class="row"><button class="btn sm" data-act="glClose">Close</button></div></div></div>
 <nav class="tabs" aria-label="Sections"><div>
   <a href="#plan" data-tab="plan"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>Plan</a>
   <a href="#learn" data-tab="learn"><svg viewBox="0 0 24 24"><path d="M4 5h6a2 2 0 012 2v12a2 2 0 00-2-2H4zM20 5h-6a2 2 0 00-2 2v12a2 2 0 012-2h6z"/></svg>Learn</a>
@@ -237,6 +250,7 @@ input[type=range]{width:100%;accent-color:var(--magenta)}
 <script src="content.js"></script>
 <script src="graphics.js"></script>
 <script src="quizzes.js"></script>
+<script src="glossary.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

@@ -211,7 +211,7 @@
   }, {
     cap: "The Beaufort scale in knots, and what each force means for a learner on a cruising catamaran.",
     svg: svg(110, "Beaufort forces 3 to 7 with knots and advice",
-      [["F3", "7–10 KN", "Learning", "fg"], ["F4", "11–16 KN", "Ideal", "fg"], ["F5", "17–21 KN", "Think reef", "fw"], ["F6", "22–27 KN", "Reefed, crew", "fw"], ["F7+", "28+ KN", "Stay in", "fp"]].map(function (b, i) {
+      [["F3", "7–10 KN", "Learning", "fg"], ["F4", "11–16 KN", "Ideal", "fg"], ["F5", "17–21 KN", "Think reef", "fw"], ["F6", "22–27 KN", "Strong: reef", "fw"], ["F7+", "28+ KN", "Stay in", "fp"]].map(function (b, i) {
         var x = 6 + i * 70;
         return '<rect x="' + x + '" y="10" width="66" height="70" rx="3" class="' + b[3] + '" opacity=".9"/>' + tx(x + 33, 36, b[0], "big cc", "middle") + tx(x + 33, 52, b[1], "tl cc", "middle") + tx(x + 33, 70, b[2], "ts cc2", "middle");
       }).join("") + tx(180, 100, "Gusts matter more than the average", "ts", "middle"))
@@ -435,7 +435,7 @@
   })()];
 
   F.m4l5 = [{
-    cap: "Where each light shines, seen from above. Sidelights cover 112.5° each, the masthead light 225° forward, the stern light 135° aft. Together they make a full circle.",
+    cap: "Where each light shines, seen from above. Sidelights cover 112.5° each, the masthead light 225° forward, the stern light 135° behind. Together they make a full circle.",
     svg: svg(240, "Arcs of navigation lights around a vessel",
       G.water(240) + wedge(180, 124, 104, -112.5, 112.5, "#e9dca5", .55) + wedge(180, 124, 76, -112.5, 0, "#c8281e", .45) + wedge(180, 124, 76, 0, 112.5, "#1f8a46", .45) + wedge(180, 124, 76, 112.5, 247.5, "#ffffff", .7) +
       power(180, 124, 0, .7) +
@@ -786,7 +786,7 @@
       pa("M50 60Q90 110 130 60Z", "fk") + '<rect x="70" y="44" width="40" height="16" class="fk"/>' + tx(90, 128, "MONOHULL", "tl", "middle") +
       '<rect x="190" y="44" width="140" height="30" class="fk"/>' + pa("M190 74Q206 104 222 74Z", "fk") + pa("M298 74Q314 104 330 74Z", "fk") + '<rect x="226" y="30" width="68" height="14" class="fk"/>' +
       tx(260, 128, "CATAMARAN: FAR MORE VOLUME", "tl cm", "middle") + tx(260, 140, "45 ft cats can pass 30 GT", "ts", "middle") +
-      [["ASA 104 · yachts to 18 m", "Croatian waters only", 120, "fw"], ["ASA 106 · RYA Day Skipper CoC", "to 24 m · Adriatic voyages", 220, "fg"], ["RYA Coastal Skipper · Yachtmaster", "to 500 GT · Adriatic voyages", 340, "fg"]].map(function (b, i) {
+      [["ASA 104 · yachts to 18 m", "Croatian waters only", 120, "fw"], ["ASA 106 · RYA Day Skipper", "to 24 m · Adriatic voyages", 220, "fg"], ["RYA Coastal Skipper · Yachtmaster", "to 500 GT · Adriatic voyages", 340, "fg"]].map(function (b, i) {
         var y = 156 + i * 30; return '<rect x="10" y="' + y + '" width="' + b[2] + '" height="24" rx="3" class="' + b[3] + '" opacity=".85"/>' + tx(16, y + 11, b[0], "tl cc") + tx(16, y + 21, b[1], "tiny cc");
       }).join("") + tx(350, 248, "PER MAY 2026 MINISTRY TABLE · VERIFY", "tl tiny cw", "end"))
   }];

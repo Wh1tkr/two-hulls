@@ -13,7 +13,7 @@ window.LESSON_QUIZ = {
   m1l3: [
     { q: "In WOBBLE, what does the first B stand for?", a: ["Belts", "Batteries", "Bilges", "Bow"], c: 0, why: "Water, Oil, Belts, Bilges, Look, Electrics." },
     { q: "Once the engine is running, what should you check at the exhaust?", a: ["That it is silent", "That cooling water is coming out", "That it smells of fuel", "Nothing"], c: 1, why: "No water from the exhaust means the engine is not being cooled. Stop it." },
-    { q: "Where are the engines on a typical cruising catamaran?", a: ["Under the saloon floor", "In the bows", "In the mast", "One in each stern"], c: 3, why: "Each hull has its own engine aft, which is what makes twin-engine steering possible." }
+    { q: "Where are the engines on a typical cruising catamaran?", a: ["Under the saloon floor", "In the bows", "In the mast", "One in each stern"], c: 3, why: "Each hull has its own engine at the back, which is what makes two-engine steering possible." }
   ],
   m1l4: [
     { q: "What happens if a cruising catamaran capsizes?", a: ["It rights itself like a monohull", "It stays upside down", "It sinks immediately", "It floats on its side"], c: 1, why: "Cats have no heavy keel to bring them back up. Prevention is reefing early." },
@@ -63,20 +63,20 @@ window.LESSON_QUIZ = {
   m3l4: [
     { q: "How do you secure a cat to a mooring buoy?", a: ["One line from the stern", "A line from each bow through the ring, making a V bridle", "Tie the anchor to it", "Hold it with the boat hook"], c: 1, why: "The bridle shares the load and keeps the boat lying straight." },
     { q: "Depth is 8 metres in settled weather. Minimum chain?", a: ["8 m", "16 m", "40 m", "80 m"], c: 2, why: "At least five times the depth: 5 × 8 = 40 m." },
-    { q: "How do you confirm the anchor is holding?", a: ["Watch two fixed points ashore while reversing", "Listen for the chain", "Check the compass", "Wait for dark"], c: 0, why: "If the transits don't move, you're holding. Then snorkel over it and set an alarm." }
+    { q: "How do you confirm the anchor is holding?", a: ["Watch two fixed points ashore while reversing", "Listen for the chain", "Check the compass", "Wait for dark"], c: 0, why: "If the two shore marks stay lined up, you're holding. Then snorkel over it and set an alarm." }
   ],
   m3l5: [
-    { q: "What do you do with the lazy line before any propeller turns?", a: ["Pull it tight", "Drop it and give it time to sink", "Tie it to the stern", "Nothing"], c: 1, why: "A floating line near the props is the classic departure mistake." },
+    { q: "What do you do with the lazy line before any propeller turns?", a: ["Pull it tight", "Drop it and give it time to sink", "Tie it to the stern", "Nothing"], c: 1, why: "A floating line near the propellers is the classic mistake when leaving." },
     { q: "Which VHF channel do most Croatian marinas use?", a: ["16", "70", "17", "67"], c: 2, why: "Channel 17 is common for marinas, but check the pilot book for each one." },
     { q: "When should you plan to arrive at an unfamiliar harbour?", a: ["After dark", "With plenty of daylight", "At midnight", "Any time"], c: 1, why: "You can see hazards, berths and signals." }
   ],
   m4l1: [
     { q: "Which three duties come before any right of way?", a: ["Speed, sails, anchor", "Lookout, safe speed, deciding early if there's a collision risk", "Radio, lights, horn", "None"], c: 1, why: "These apply to every vessel at all times." },
-    { q: "A ship's bearing stays steady as she gets closer. This means…", a: ["She will pass ahead", "She will pass astern", "Risk of collision", "She is anchored"], c: 2, why: "Constant bearing, decreasing range." },
+    { q: "A ship's bearing stays steady as she gets closer. This means…", a: ["She will pass ahead", "She will pass astern", "Risk of collision", "She is anchored"], c: 2, why: "Steady bearing, closing range: you are on a collision course." },
     { q: "If the other vessel doesn't do her part, you…", a: ["Hold course no matter what", "Must act to avoid a collision", "Sound a long blast and wait", "Call the marina"], c: 1, why: "No rule gives you the right to hit someone." }
   ],
   m4l2: [
-    { q: "Wind is coming over your port side. Which tack are you on?", a: ["Starboard tack", "Port tack", "No tack", "Beam tack"], c: 1, why: "Tacks are named by the side the wind comes over." },
+    { q: "Wind is coming over your port side. Which tack are you on?", a: ["Starboard tack", "Port tack", "No tack", "Beam tack"], c: 1, why: "Tack is named after the side the wind comes over." },
     { q: "Two sailing boats on the same tack converge. Who gives way?", a: ["The leeward boat", "The faster boat", "The windward boat", "The bigger boat"], c: 2, why: "Same tack: windward keeps clear of leeward." },
     { q: "You are giving way. How should you do it?", a: ["Early and obviously", "At the last moment", "With tiny changes", "By speeding up"], c: 0, why: "A clear, early turn removes any doubt for the other skipper." }
   ],
@@ -86,22 +86,22 @@ window.LESSON_QUIZ = {
     { q: "At night under engine you see a red light crossing ahead from your right. You…", a: ["Stand on", "Give way", "Speed up", "Turn on the deck lights"], c: 1, why: "Her red light facing you means she is on your starboard side. Red means stop." }
   ],
   m4l4: [
-    { q: "Who ranks above a sailing vessel?", a: ["A motorboat", "A jet ski", "A vessel fishing with nets", "A sailing dinghy"], c: 2, why: "Fishing with nets or trawls ranks above sailing." },
+    { q: "Who ranks above a sailing vessel?", a: ["A motorboat", "A jet ski", "A vessel fishing with nets", "A sailing dinghy"], c: 2, why: "Fishing with nets ranks above sailing, because nets stop her moving freely." },
     { q: "In a narrow channel off Split, a ferry can only navigate inside it. You are sailing. What do you do?", a: ["Stand on, you have sails up", "Keep clear and don't impede her", "Cross ahead of her", "Anchor in the channel"], c: 1, why: "Small craft must not impede ships confined to a channel." },
-    { q: "What does a vessel showing two black balls in the rigging mean?", a: ["Fishing", "At anchor", "Not under command", "Motorsailing"], c: 2, why: "Two balls: not under command. She cannot manoeuvre, so keep clear." }
+    { q: "What does a vessel showing two black balls in the rigging mean?", a: ["Fishing", "At anchor", "Not under command", "Motorsailing"], c: 2, why: "Two black balls mean not under command: she can't steer, so keep clear." }
   ],
   m4l5: [
-    { q: "What arc does a sidelight cover?", a: ["360°", "135°", "112.5°", "225°"], c: 2, why: "From right ahead to 22.5° abaft the beam on its side." },
+    { q: "What arc does a sidelight cover?", a: ["360°", "135°", "112.5°", "225°"], c: 2, why: "It shines from straight ahead round to just behind the side of the boat." },
     { q: "Which light shows only when a vessel is under engine?", a: ["Stern light", "Masthead light", "Red sidelight", "Anchor light"], c: 1, why: "A sailing vessel shows sidelights and stern light, no masthead light." },
     { q: "Two short blasts on the horn mean…", a: ["I am turning to port", "I am turning to starboard", "My engines are going astern", "I doubt your intentions"], c: 0, why: "One short is starboard, two short is port, three short is astern." }
   ],
   m5l1: [
     { q: "Where on the chart do you measure distance?", a: ["The longitude scale at top and bottom", "The latitude scale at the sides", "The compass rose", "Anywhere"], c: 1, why: "One minute of latitude is one nautical mile." },
     { q: "How long is a nautical mile?", a: ["1,000 m", "1,609 m", "1,852 m", "2,000 m"], c: 2, why: "1,852 metres. A knot is one nautical mile per hour." },
-    { q: "What are the small numbers scattered on the water on a chart?", a: ["Depths in metres", "Distances", "Wind speeds", "Buoy numbers"], c: 0, why: "Soundings show depth at the chart's datum, close to the lowest tide." }
+    { q: "What are the small numbers scattered on the water on a chart?", a: ["Depths in metres", "Distances", "Wind speeds", "Buoy numbers"], c: 0, why: "These are soundings: the depth in metres at the lowest tide." }
   ],
   m5l2: [
-    { q: "What is variation?", a: ["The difference between true and magnetic north", "The boat's own effect on the compass", "A change in wind", "The tide"], c: 0, why: "In the Adriatic it is currently about 5° east. The boat's own effect is deviation." },
+    { q: "What is variation?", a: ["The difference between true and magnetic north", "The boat's own effect on the compass", "A change in wind", "The tide"], c: 0, why: "About 5 degrees east in the Adriatic. The boat's own effect on the compass is called deviation." },
     { q: "Due west in degrees is…", a: ["090", "180", "270", "360"], c: 2, why: "000 north, 090 east, 180 south, 270 west." },
     { q: "How do you get a position fix with no electronics?", a: ["Guess from the clock", "Two bearings on charted landmarks, crossed on the chart", "Ask another boat", "Read the depth only"], c: 1, why: "Where the two bearing lines cross is your position." }
   ],
@@ -142,13 +142,13 @@ window.LESSON_QUIZ = {
   ],
   m6l4: [
     { q: "How does jugo usually arrive compared with bura?", a: ["Suddenly", "Slowly over a day or two", "Only at night", "Never in Croatia"], c: 1, why: "Falling pressure, haze and swell give you warning." },
-    { q: "Why does jugo build big waves?", a: ["It blows down the whole length of the Adriatic", "It is very cold", "It comes off mountains", "It only blows in harbours"], c: 0, why: "The long fetch lets waves grow." },
+    { q: "Why does jugo build big waves?", a: ["It blows down the whole length of the Adriatic", "It is very cold", "It comes off mountains", "It only blows in harbours"], c: 0, why: "The wind has a long stretch of sea to build waves over." },
     { q: "What can happen when a jugo front passes?", a: ["Nothing changes", "The wind can swing to north-west or bura within minutes", "The tide stops", "Fog for a week"], c: 1, why: "Plan shelter that works for both directions." }
   ],
   m6l5: [
     { q: "What is a nevera?", a: ["A winter fog", "A summer thunderstorm squall", "A tidal wave", "A gentle breeze"], c: 1, why: "It can bring 40 knots or more but usually lasts under an hour." },
     { q: "Which direction does a nevera usually come from?", a: ["The west", "The east", "The north", "Straight down"], c: 0, why: "Watch the western sky on hot, humid afternoons." },
-    { q: "At anchor, a dark anvil cloud is building. You…", a: ["Go ashore for dinner", "Let out more chain and start the engines", "Hoist the sails", "Switch off the instruments"], c: 1, why: "More scope and engines ready to motor gently into it." }
+    { q: "At anchor, a dark anvil cloud is building. You…", a: ["Go ashore for dinner", "Let out more chain and start the engines", "Hoist the sails", "Switch off the instruments"], c: 1, why: "More chain, and engines ready to motor gently forward into the wind." }
   ],
   m6l6: [
     { q: "Which channel is for distress and calling?", a: ["67", "16", "73", "17"], c: 1, why: "Channel 16. Warnings are announced there first." },
@@ -163,7 +163,7 @@ window.LESSON_QUIZ = {
   m7l2: [
     { q: "What is the very first thing to do when someone falls overboard?", a: ["Jump in", "Shout \"Man overboard!\"", "Call the marina", "Lower the anchor"], c: 1, why: "Alert the crew, then point, throw and press MOB." },
     { q: "From which direction do you approach the casualty?", a: ["From upwind at speed", "From downwind, slowly", "Beam on", "Stern first"], c: 1, why: "Heading into the wind lets the boat stop beside them." },
-    { q: "Where is the easiest place to get someone aboard in waves?", a: ["The stern steps", "Alongside amidships with a ladder or sling", "Over the bow", "Through a hatch"], c: 1, why: "The sterns pitch hard in waves and the propellers are close." }
+    { q: "Where is the easiest place to get someone aboard in waves?", a: ["The stern steps", "At the side, near the middle, with a ladder or sling", "Over the bow", "Through a hatch"], c: 1, why: "The sterns pitch hard in waves and the propellers are close." }
   ],
   m7l3: [
     { q: "How do you send a DSC distress alert?", a: ["Press the button briefly", "Lift the cover and hold the button about five seconds", "Switch to channel 70 and talk", "Turn the radio off and on"], c: 1, why: "It sends your identity and position. Then speak on 16." },
@@ -173,7 +173,7 @@ window.LESSON_QUIZ = {
   m7l4: [
     { q: "Water in the bilge tastes salty. What does that tell you?", a: ["A tank is leaking", "The sea is getting in", "It rained", "Nothing"], c: 1, why: "Check and close seacocks in that hull." },
     { q: "A seacock handle sits across the pipe. Is it open or closed?", a: ["Open", "Closed", "Half open", "Broken"], c: 1, why: "In line with the pipe is open; across it is closed." },
-    { q: "A rope is caught around a propeller. What do you do?", a: ["Power it off in forward", "Stop that engine immediately", "Rev in reverse", "Keep going"], c: 1, why: "Powering against it can wreck the drive." }
+    { q: "A rope is caught around a propeller. What do you do?", a: ["Power it off in forward", "Stop that engine immediately", "Rev in reverse", "Keep going"], c: 1, why: "Powering against it can wreck the engine's drive leg." }
   ],
   m7l5: [
     { q: "What is the best heavy weather tactic for Adriatic cruisers?", a: ["Racing it", "Being in harbour before it arrives", "Anchoring in open bays", "Motoring at full speed"], c: 1, why: "Modern forecasts nearly always give you that choice." },
