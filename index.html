@@ -195,6 +195,23 @@ input[type=range]{width:100%;accent-color:var(--magenta)}
 .tabs a{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 2px 9px;text-decoration:none;color:var(--ink2);font:600 .72rem var(--label);letter-spacing:.09em;text-transform:uppercase;border-top:2px solid transparent;margin-top:-1px}
 .tabs a svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 .tabs a.on{color:var(--magenta);border-top-color:var(--magenta)}
+/* lesson figures */
+.fig{margin:0;background:var(--card);border:1px solid var(--line);border-radius:5px;overflow:hidden}
+.fig svg{display:block;width:100%;height:auto}
+.fig figcaption{padding:8px 12px 10px;font-size:.9rem;line-height:1.4;color:var(--ink2);border-top:1px solid var(--line)}
+.fsh{fill:var(--shoal)} .fla{fill:var(--land)} .fk{fill:var(--ink)} .fc{fill:var(--card)} .fm{fill:var(--magenta)} .fp{fill:var(--port)} .fg{fill:var(--stbd)} .fw{fill:var(--warn)} .f2{fill:var(--ink2)} .fl{fill:var(--line)} .fn{fill:none}
+.op1{fill-opacity:.12} .op2{fill-opacity:.22}
+.sk{stroke:var(--ink)} .s2{stroke:var(--ink2)} .sm{stroke:var(--magenta)} .sp{stroke:var(--port)} .sg{stroke:var(--stbd)} .sw{stroke:var(--warn)} .sl{stroke:var(--line)} .sc{stroke:var(--card)}
+.dsh{stroke-dasharray:4 3}
+.fig .tl{font:600 9.5px var(--label);letter-spacing:.07em;fill:var(--ink)}
+.fig .tt{font:italic 500 12px var(--display);fill:var(--ink2)}
+.fig .ts{font:400 9.5px var(--body);fill:var(--ink2)}
+.fig .big{font:italic 500 20px var(--display);fill:var(--ink)}
+.fig .snd{font:italic 400 10px var(--display);fill:var(--ink2)}
+.fig .tiny{font:600 7.5px var(--label);letter-spacing:.08em}
+.fig .cm{fill:var(--magenta)} .fig .cp{fill:var(--port)} .fig .cg{fill:var(--stbd)} .fig .c2{fill:var(--ink2)} .fig .cw{fill:var(--warn)} .fig .cc{fill:var(--on-magenta)} .fig .cc2{fill:var(--on-magenta);opacity:.85}
+.lq{border-color:var(--magenta)}
+.lq .qn{font-weight:600}
 @media (prefers-reduced-motion:no-preference){.prog i,.bar .fill{transition:width .3s ease}}
 </style>
 </head>
@@ -218,6 +235,8 @@ input[type=range]{width:100%;accent-color:var(--magenta)}
   <a href="#coach" data-tab="coach"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H10l-4 4v-4H4z"/></svg>Coach</a>
 </div></nav>
 <script src="content.js"></script>
+<script src="graphics.js"></script>
+<script src="quizzes.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

@@ -98,7 +98,10 @@ window.COURSE = {
     ["ASA 114 Cruising Catamaran standard", "https://americansailing.com/certifications/asa-114-cruising-catamaran/"],
     ["US Sailing International Proficiency Certificate", "https://www.ussailing.org/education/adult/certification-courses-endorsements/ipc"],
     ["Adriatic passages, CruisersWiki", "https://www.cruiserswiki.org/wiki/Adriatic_Sea"],
-    ["Catamaran handling series, Yachting World", "https://www.yachtingworld.com/catamaran-sailing/10-essential-multihull-sailing-skills-you-need-to-know-160085"]
+    ["Catamaran handling series, Yachting World", "https://www.yachtingworld.com/catamaran-sailing/10-essential-multihull-sailing-skills-you-need-to-know-160085"],
+    ["WOBBLE engine checks, Motor Boat & Yachting", "https://www.mby.com/training/how-to-stay-safe-and-legal-on-the-water-and-why-logbooks-still-matter-139393"],
+    ["Lagoon 450 F specifications, Lagoon", "https://catamarans-lagoon.com/boats/lagoon-450f"],
+    ["Navigation light arcs, COLREG Rule 21 (33 CFR 83.21)", "https://www.law.cornell.edu/cfr/text/33/83.21"]
   ],
 
   modules: [
@@ -111,7 +114,7 @@ window.COURSE = {
            "<b>Port</b> is the boat's left side when you face the bow. Its colour is red.",
            "<b>Starboard</b> is the boat's right side. Its colour is green.",
            "<b>Windward</b> is the side the wind hits first. <b>Leeward</b> is the sheltered side.",
-           "<b>Beam</b> is the width. <b>Draft</b> is how deep the boat sits. A 45 ft cruising cat is roughly 7.5 m wide and draws about 1.3 m."],
+           "<b>Beam</b> is the width. <b>Draft</b> is how deep the boat sits. A popular 45 ft cruising cat, the Lagoon 450, is 7.9 m wide and draws only 1.3 m."],
           "A catamaran has two <b>hulls</b> joined by the <b>bridgedeck</b>, which carries the saloon and cockpit. You steer from the <b>helm</b>.",
           "Memory hook: <em>port</em> and <em>left</em> both have four letters, and port wine is red."
         ], drill: "Stand in any room, call one wall the bow, and have someone fire port, starboard, windward and leeward at you until you point without thinking." },
@@ -124,7 +127,7 @@ window.COURSE = {
         { id: "m1l3", t: "Under the floor", mins: 5, body: [
           "A cruising cat is a small apartment with two engine rooms. Most problems on a two-month cruise are systems problems, not sailing problems.",
           ["Two diesel engines, one in each stern, each with its own propeller and fuel filter.", "Two rudders, linked to one wheel.", "Fresh water tanks, a holding tank for each toilet, and fuel tanks.", "House batteries, charged by engines, solar and shore power.", "A <b>windlass</b> that raises the anchor, bilge pumps, and <b>seacocks</b>: valves where pipes pass through the hull."],
-          "Before every engine start run <b>WOBBLE</b>: Water (coolant), Oil, Belts, Bilges, Look around, Exhaust. Once running, check that cooling water is spitting from the exhaust."
+          "Before every engine start run <b>WOBBLE</b>: Water (coolant and the seawater strainer), Oil, Belts, Bilges, Look for leaks or damage, Electrics. Once running, check that cooling water is spitting from the exhaust."
         ], drill: "Find every seacock and both fuel shut-offs on any boat you board. Time yourself. Under two minutes is the goal." },
         { id: "m1l4", t: "Why two hulls change everything", mins: 5, body: [
           "A monohull leans over and tells you when it has too much sail. A catamaran stays flat and says nothing. That silence is the single biggest thing to respect.",

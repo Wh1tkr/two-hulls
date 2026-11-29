@@ -14,10 +14,10 @@
   function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
 
   /* ---------- state ---------- */
-  function blank() { return { v: 1, done: {}, quiz: {}, steps: {}, knots: {}, drills: {}, log: [], updatedAt: 0 }; }
+  function blank() { return { v: 1, done: {}, quiz: {}, lq: {}, steps: {}, knots: {}, drills: {}, log: [], updatedAt: 0 }; }
   function normalize(o) {
     var b = blank(); if (!o || typeof o !== "object") return b;
-    ["done", "quiz", "steps", "knots", "drills"].forEach(function (k) { if (o[k] && typeof o[k] === "object") b[k] = o[k]; });
+    ["done", "quiz", "lq", "steps", "knots", "drills"].forEach(function (k) { if (o[k] && typeof o[k] === "object") b[k] = o[k]; });
     if (Array.isArray(o.log)) b.log = o.log.filter(function (e) { return e && typeof e === "object"; });
     b.updatedAt = +o.updatedAt || 0; return b;
   }
@@ -156,28 +156,59 @@
 
   /* ---------- learn view ---------- */
   function findLesson(id) { var a = allLessons(); for (var i = 0; i < a.length; i++) if (a[i].l.id === id) return { m: a[i].m, l: a[i].l, i: i, next: a[i + 1] || null }; return null; }
-  function bodyHtml(body) { return body.map(function (b) { return Array.isArray(b) ? "<ul>" + b.map(function (x) { return "<li>" + x + "</li>"; }).join("") + "</ul>" : "<p>" + b + "</p>"; }).join(""); }
+  function bodyHtml(l) {
+    var blocks = l.body.map(function (b) { return Array.isArray(b) ? "<ul>" + b.map(function (x) { return "<li>" + x + "</li>"; }).join("") + "</ul>" : "<p>" + b + "</p>"; });
+    var figs = (window.FIGS && window.FIGS[l.id]) || [], out = [], at = {};
+    figs.forEach(function (fg, k) { var pos = Math.min(blocks.length, 1 + k * 2); (at[pos] = at[pos] || []).push(fg); });
+    for (var i = 0; i <= blocks.length; i++) {
+      (at[i] || []).forEach(function (fg) { out.push('<figure class="fig">' + fg.svg + "<figcaption>" + esc(fg.cap) + "</figcaption></figure>"); });
+      if (i < blocks.length) out.push(blocks[i]);
+    }
+    return out.join("");
+  }
+  function lessonQuizHtml(l) {
+    var Q = window.LESSON_QUIZ && window.LESSON_QUIZ[l.id]; if (!Q) return "";
+    if (!ui.lq || ui.lq.id !== l.id) ui.lq = { id: l.id, picks: {}, order: Q.map(function (it) { return shuffle(it.a.map(function (_, i) { return i; })); }) };
+    var lq = ui.lq, answered = 0, right = 0;
+    var h = '<div class="card lq" id="lq"><span class="lab">Check this lesson · 3 questions</span>';
+    Q.forEach(function (it, qi) {
+      var p = lq.picks[qi];
+      if (p != null) { answered++; if (p === it.c) right++; }
+      h += '<div class="stack"><p class="qn">' + (qi + 1) + ". " + esc(it.q) + '</p><div class="opts">';
+      lq.order[qi].forEach(function (i) {
+        var cls = "opt"; if (p != null) { if (i === it.c) cls += " right"; else if (i === p) cls += " wrong"; }
+        h += '<button class="' + cls + '" data-act="lqPick" data-id="' + qi + ":" + i + '"' + (p != null ? " disabled" : "") + ">" + esc(it.a[i]) + "</button>";
+      });
+      h += "</div>";
+      if (p != null) h += '<div class="fb"><b class="' + (p === it.c ? "r" : "x") + '">' + (p === it.c ? "Correct." : "Not quite.") + "</b> " + esc(it.why) + "</div>";
+      h += "</div>";
+    });
+    if (answered === Q.length) h += '<div class="row"><b class="num">' + right + " of " + Q.length + "</b><span>" + (right >= 2 ? "Passed. Lesson marked as learned." : "Two of three is a pass. Reread and try again.") + '</span><button class="btn sm" data-act="lqReset">Try again</button></div>';
+    else if (state.lq[l.id] != null) h += '<p class="note num">Best so far: ' + state.lq[l.id] + " of " + Q.length + "</p>";
+    return h + "</div>";
+  }
 
   function renderLearn() {
     var v = $("#view-learn");
     if (ui.quiz) return renderQuiz(v);
     var f = ui.lessonId && findLesson(ui.lessonId);
     if (f) {
-      var h = '<div class="lesson"><button class="link" data-act="closeLesson">← Module ' + f.m.n + ", " + esc(f.m.t) + '</button><div class="stack"><span class="lab">Lesson ' + (f.m.lessons.indexOf(f.l) + 1) + " of " + f.m.lessons.length + " · " + f.l.mins + ' min</span><h1>' + esc(f.l.t) + '</h1></div><div class="body">' + bodyHtml(f.l.body) + "</div>";
+      var h = '<div class="lesson"><button class="link" data-act="closeLesson">← Module ' + f.m.n + ", " + esc(f.m.t) + '</button><div class="stack"><span class="lab">Lesson ' + (f.m.lessons.indexOf(f.l) + 1) + " of " + f.m.lessons.length + " · " + f.l.mins + ' min</span><h1>' + esc(f.l.t) + '</h1></div><div class="body">' + bodyHtml(f.l) + "</div>";
       h += '<div class="drill"><span class="lab">Do this on the water</span><p>' + esc(f.l.drill) + "</p></div>";
       if (f.l.verify) h += '<p class="verify">' + esc(f.l.verify) + "</p>";
+      h += lessonQuizHtml(f.l);
       h += '<div class="row"><button class="btn' + (state.done[f.l.id] ? "" : " go") + '" data-act="toggleDone" data-id="' + f.l.id + '">' + (state.done[f.l.id] ? "Learned ✓ (undo)" : "Mark as learned") + "</button>";
       if (f.next && f.next.m === f.m) h += '<button class="btn" data-act="openLesson" data-id="' + f.next.l.id + '">Next lesson →</button>';
       else h += '<button class="btn" data-act="startQuiz" data-id="' + f.m.id + '">Take the module check →</button>';
       h += '</div><div class="row"><button class="link" data-act="askCoach" data-id="' + f.l.id + '">Ask the coach to explain this another way</button></div></div>';
       v.innerHTML = h; return;
     }
-    var out = '<div class="stack"><span class="lab">Ground school</span><h1>Nine modules, forty-five short lessons</h1><p class="lede">Read a lesson, do its drill when you are next on a boat, then pass the check at the end of each module. Four out of five correct is a pass.</p></div>';
+    var out = '<div class="stack"><span class="lab">Ground school</span><h1>Nine modules, forty-five short lessons</h1><p class="lede">Read each lesson and its diagrams, answer the three questions at the end, and do its drill when you are next on a boat. Every module ends with a longer check: four out of five correct is a pass.</p></div>';
     C.modules.forEach(function (m) {
       var d = m.lessons.filter(function (l) { return state.done[l.id]; }).length, sc = state.quiz[m.id];
       var open = ui.moduleId === m.id || (!ui.moduleId && nextLesson() && nextLesson().m === m);
       out += '<details class="mod" data-mod="' + m.id + '"' + (open ? " open" : "") + '><summary><span class="snd num">' + m.n + "</span><h3>" + esc(m.t) + '</h3><span class="pct num">' + d + "/" + m.lessons.length + (quizPassed(m) ? " ✓" : "") + '</span><span class="sub">' + esc(m.sub) + '</span></summary><div class="in"><ul class="les">';
-      m.lessons.forEach(function (l) { out += '<li><button data-act="openLesson" data-id="' + l.id + '"><span class="tick' + (state.done[l.id] ? " on" : "") + '"></span><span class="t">' + esc(l.t) + '</span><span class="m num">' + l.mins + " min</span></button></li>"; });
+      m.lessons.forEach(function (l) { out += '<li><button data-act="openLesson" data-id="' + l.id + '"><span class="tick' + (state.done[l.id] ? " on" : "") + '"></span><span class="t">' + esc(l.t) + '</span><span class="m num">' + (state.lq[l.id] != null ? state.lq[l.id] + "/3 · " : "") + l.mins + " min</span></button></li>"; });
       out += '</ul><div class="row"><button class="btn sm' + (d === m.lessons.length && !quizPassed(m) ? " go" : "") + '" data-act="startQuiz" data-id="' + m.id + '">' + (sc == null ? "Take the check" : "Retake the check") + "</button>" + (sc != null ? '<span class="note num">Best score ' + sc + "/" + m.quiz.length + (quizPassed(m) ? ", passed" : ", not yet a pass") + "</span>" : "") + "</div></div></details>";
     });
     v.innerHTML = out;
@@ -476,12 +507,25 @@
   function go(view) { if (location.hash === "#" + view) show(view); else location.hash = view; }
 
   var actions = {
-    openLesson: function (t, id) { ui.lessonId = id; ui.quiz = null; var f = findLesson(id); if (f) ui.moduleId = f.m.id; if (ui.view === "learn") { renderLearn(); window.scrollTo(0, 0); } else go("learn"); },
+    openLesson: function (t, id) { ui.lessonId = id; ui.quiz = null; ui.lq = null; var f = findLesson(id); if (f) ui.moduleId = f.m.id; if (ui.view === "learn") { renderLearn(); window.scrollTo(0, 0); } else go("learn"); },
     closeLesson: function () { ui.lessonId = null; renderLearn(); window.scrollTo(0, 0); },
     toggleDone: function (t, id) { if (state.done[id]) delete state.done[id]; else state.done[id] = 1; touch(); },
     startQuiz: function (t, id) { var m = C.modules.filter(function (x) { return x.id === id; })[0]; if (!m) return; ui.moduleId = id; ui.lessonId = null; ui.quiz = { m: m, order: shuffle(m.quiz.map(function (_, i) { return i; })), i: 0, score: 0, picked: null }; renderLearn(); window.scrollTo(0, 0); },
     pick: function (t, id) { var q = ui.quiz; if (!q || q.picked != null) return; q.picked = +id; if (q.picked === q.m.quiz[q.order[q.i]].c) q.score++; renderLearn(); },
     quizNext: function () { var q = ui.quiz; if (!q) return; q.i++; q.picked = null; if (q.i >= q.order.length) { var prev = state.quiz[q.m.id]; if (prev == null || q.score > prev) { state.quiz[q.m.id] = q.score; touch(false); } } renderLearn(); window.scrollTo(0, 0); },
+    lqPick: function (t, id) {
+      var parts = id.split(":"), qi = +parts[0], i = +parts[1], lq = ui.lq; if (!lq || lq.picks[qi] != null) return;
+      lq.picks[qi] = i;
+      var Q = window.LESSON_QUIZ[lq.id], n = Object.keys(lq.picks).length;
+      if (n === Q.length) {
+        var right = Q.filter(function (it, k) { return lq.picks[k] === it.c; }).length;
+        if (state.lq[lq.id] == null || right > state.lq[lq.id]) state.lq[lq.id] = right;
+        if (right >= 2) state.done[lq.id] = 1;
+        touch(false);
+      }
+      renderLearn();
+    },
+    lqReset: function () { if (ui.lq) ui.lq = null; renderLearn(); var q = $("#lq"); if (q) q.scrollIntoView({ block: "start" }); },
     closeQuiz: function () { ui.quiz = null; renderLearn(); window.scrollTo(0, 0); },
     askCoach: function (t, id) { var f = findLesson(id); if (!f) return; ui.pendingAsk = 'Explain the lesson "' + f.l.t + '" from module ' + f.m.n + " in a different way from a textbook, with one concrete example on a catamaran in Dalmatia, then ask me two questions to check I understood."; go("coach"); },
     tool: function (t, id) { ui.tool = id; ui.drill = null; renderPractice(); },

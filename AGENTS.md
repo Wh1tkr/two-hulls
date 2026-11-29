@@ -7,12 +7,22 @@ Two Hulls is a static, single-page training app for a beginner learning to skipp
 - `content.js` sets `window.COURSE`. All teaching content is data here: `phases`, `modules` (each with `lessons` and `quiz`), `knots`, `giveway`, `lights`, `licences`, `sources`.
 - `app.js` renders everything from `window.COURSE`. Add content in `content.js`; change `app.js` only for new behaviour.
 - `index.html` holds the layout and all CSS. Colours are CSS variables in `:root`, with a dark theme block. Use the variables, never raw colours.
+- `graphics.js` sets `window.FIGS[lessonId]` = array of `{ svg, cap }`: hand-drawn inline SVG diagrams built with the helpers in `window.G` (boats, arrows, labels, chevrons, a real-coordinate Adriatic map). Theme classes for figures are in `index.html` under "lesson figures".
+- `quizzes.js` sets `window.LESSON_QUIZ[lessonId]` = exactly 3 questions per lesson. Two of three correct marks the lesson learned.
+- `codex/GRAPHICS_TASKS.md` lists one ready prompt per lesson for adding an extra figure.
 
 ## Content shapes
 
 - Lesson: `{ id, t, mins, body: [paragraph | [bullet, ...]], drill, verify? }`. Body strings may contain `<b>` and `<em>` only.
 - Quiz item: `{ q, a: [4 options], c: index of the correct option, why }`.
 - Ids must be unique and must never be renamed: saved progress is keyed by them. Add new ids instead.
+- Lesson quiz item: same shape as a module quiz item. Options are shuffled on screen, so never write "all of the above".
+
+## Figures
+
+- viewBox width 360, any height. Use theme classes (`fk` ink fill, `fm` magenta, `fsh` water, `fla` land, `tl` label text, `ts` small text, `cm`/`cp`/`cg` coloured text) so light and dark mode both work. Raw colours only for physical buoy and light colours.
+- Check every figure at 390 px wide in both themes: no clipped text, no overlapping labels.
+- Mark example numbers ILLUSTRATIVE and maps SCHEMATIC. Never draw a chart someone could navigate by.
 
 ## Accuracy rules
 
@@ -27,6 +37,6 @@ Progress is stored in `localStorage` under `twohulls.v1`. Inside Claude the app 
 
 ## Before you commit
 
-1. `node --check content.js && node --check app.js`
+1. `node --check content.js && node --check graphics.js && node --check quizzes.js && node --check app.js`
 2. Open `index.html` in a browser at phone width (390 px). Check there is no sideways scrolling and no console errors.
 3. Every quiz `c` index must point at an existing option.
