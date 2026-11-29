@@ -2,6 +2,8 @@
 
 Every lesson already has at least one diagram in `graphics.js`. These prompts ask Codex for an extra one per lesson.
 
+**Status, November 2026:** all 51 have been run. Codex drew each one in its own copy of the repo (`codex/run_figs.ps1`, briefs in `codex/figure_tasks.json`), every result was checked against its lesson, and they are now at the end of `graphics.js`. Some briefs were narrowed to what the lesson text supports; the briefs file has the versions actually used. Use the prompts below for a third figure or to redo one.
+
 ## How to run one
 
 ```

@@ -1,0 +1,257 @@
+[
+{
+"id": "m1l1",
+"title": "Boat words you need first",
+"task": "A labelled plan view of a cruising catamaran from above (drawn, not photo-style): both bows, the trampoline net, the saloon, the cockpit, the helm station and the two sterns with their steps. Use only the part names the lesson uses."
+},
+{
+"id": "m1l2",
+"title": "Mast, sails and ropes",
+"task": "An exploded diagram of the mainsail: head, luff, leech, foot, battens, reef points and clew."
+},
+{
+"id": "m1l3",
+"title": "Engines and systems",
+"task": "A simple schematic of one engine bay showing the parts of the WOBBLE check in the order the lesson gives them. Only show parts the lesson names."
+},
+{
+"id": "m1l4",
+"title": "Why two hulls change everything",
+"task": "Two side-by-side panels: the same gust hits a monohull and a catamaran; the monohull heels over, the catamaran stays flat. Label what each tells the skipper, using the lesson's words."
+},
+{
+"id": "m2l1",
+"title": "Wind is everything",
+"task": "A static three-panel diagram: the same true wind, with the boat stopped, sailing slowly and sailing faster. Show the apparent wind arrow moving forward and getting longer as boat speed rises. Mark speeds ILLUSTRATIVE."
+},
+{
+"id": "m2l2",
+"title": "Points of sail",
+"task": "A wind-rose poster of the six points of sail with sheet positions drawn on a cruising cat."
+},
+{
+"id": "m2l3",
+"title": "Turning: tacking and gybing",
+"task": "A step-by-step strip of a tack on a cat, showing when the jib is held back to push the bow round."
+},
+{
+"id": "m2l4",
+"title": "Setting the sails (trim)",
+"task": "Side-by-side views of a jib that is over-trimmed, correct and under-trimmed, with telltales."
+},
+{
+"id": "m2l5",
+"title": "Reefing: making the sails smaller",
+"task": "Step-by-step reefing sequence for a slab-reefed catamaran mainsail at the mast and boom."
+},
+{
+"id": "m3l1",
+"title": "Steering with two engines",
+"task": "An eight-panel grid of every throttle combination (ahead, neutral, astern on each side) and the result."
+},
+{
+"id": "m3l2",
+"title": "Wind, slowing down and going slowly",
+"task": "A stopping-distance diagram: a cat coasting to a stop from slow speed, with and without a short burst of astern. Use no real distances unless the lesson gives them; mark it ILLUSTRATIVE."
+},
+{
+"id": "m3l3",
+"title": "Parking stern-first (stern-to)",
+"task": "A five-frame storyboard of a stern-to arrival in a crosswind, seen from above."
+},
+{
+"id": "m3l4",
+"title": "Mooring buoys and anchoring",
+"task": "Anchoring in a narrow cove with a line from the stern to a rock or tree ashore, if the lesson describes that; otherwise the anchoring steps the lesson lists, drawn from above. SCHEMATIC, no real place names."
+},
+{
+"id": "m3l5",
+"title": "Leaving and coming home",
+"task": "A departure checklist card in the app's chart style, using exactly the checklist items in the lesson text."
+},
+{
+"id": "m4l1",
+"title": "The three duties",
+"task": "Three snapshots of a ship crossing ahead: in one the ship's bearing stays the same while it gets closer (collision risk), in the other its bearing changes. Use the lesson's words about bearing."
+},
+{
+"id": "m4l2",
+"title": "Sailboat meets sailboat",
+"task": "A four-panel set of sail-meets-sail situations including one where tack cannot be determined."
+},
+{
+"id": "m4l3",
+"title": "Under engine",
+"task": "Night versions of head-on, crossing and overtaking, showing only the lights each vessel sees."
+},
+{
+"id": "m4l4",
+"title": "Who has priority",
+"task": "Night lights for each vessel on the priority ladder, beside the day shapes already drawn."
+},
+{
+"id": "m4l5",
+"title": "Lights, shapes and sounds",
+"task": "Lights for a sailing vessel at night as the lesson describes them (sidelights and stern light, and a masthead tricolour only if the lesson mentions it), compared with the same boat under engine."
+},
+{
+"id": "m5l1",
+"title": "Reading a chart",
+"task": "A key to the chart features the lesson mentions (land colour, shallow water colour, soundings, rocks, lights, buoys), drawn as simple chart-style symbols. SCHEMATIC."
+},
+{
+"id": "m5l2",
+"title": "Compass and bearings",
+"task": "A worked example of the lesson's compass rule (variation and, if the lesson covers it, deviation), with ILLUSTRATIVE numbers."
+},
+{
+"id": "m5l3",
+"title": "Speed, time and distance",
+"task": "A fuel-range or passage-time diagram using only the speeds, distances and rules in the lesson text. Mark numbers ILLUSTRATIVE."
+},
+{
+"id": "m5l4",
+"title": "Buoys: Europe is the other way round",
+"task": "Night appearance of the IALA A marks the lesson covers, with light rhythms only if the lesson or sources give them."
+},
+{
+"id": "m5l5",
+"title": "Planning a trip",
+"task": "The four APEM steps as a filled-in example for a short ILLUSTRATIVE passage between two unnamed harbours, using only the items the lesson lists."
+},
+{
+"id": "m5l6",
+"title": "Tides and currents",
+"task": "A side view of a quay showing how small the Adriatic's rise and fall is compared with an ocean tide, using the lesson's numbers."
+},
+{
+"id": "m6l1",
+"title": "Reading a forecast",
+"task": "A diagram explaining how to read the forecast ideas in the lesson (wind direction is where it comes from, wind in knots or Beaufort force, gusts), without imitating any real website."
+},
+{
+"id": "m6l2",
+"title": "Maestral, the friendly wind",
+"task": "A SCHEMATIC sketch of the maestral: a sea breeze from the north-west building in the afternoon and strongest in the channels between the islands and the mainland, as the lesson says. No other place names."
+},
+{
+"id": "m6l3",
+"title": "Bura, the dangerous wind",
+"task": "A SCHEMATIC cross-section of bura: cold air pouring down off the coastal mountains (Velebit, as the lesson names it) onto the sea, with the cloud cap and gusts. Only the warning signs and places the lesson names."
+},
+{
+"id": "m6l4",
+"title": "Jugo, the slow wind",
+"task": "A SCHEMATIC sketch of an area of low pressure bringing a south-east jugo wind up the Adriatic, as the lesson describes. Use the app's map helper only if accurate; otherwise abstract."
+},
+{
+"id": "m6l5",
+"title": "Nevera, the summer storm",
+"task": "A cloud identification card: cumulus, towering cumulus and a thunderstorm cloud with an anvil, with what each means for a sailor, in line with the lesson."
+},
+{
+"id": "m6l6",
+"title": "Weather by radio",
+"task": "A how-to diagram of a generic VHF set's controls that the lesson mentions, plus channel 16. Use only the lesson's facts and channels."
+},
+{
+"id": "m7l1",
+"title": "The safety brief",
+"task": "A lifejacket fitting guide: crotch strap, tightening, light and whistle."
+},
+{
+"id": "m7l2",
+"title": "Someone falls overboard",
+"task": "Recovery methods compared: lifesling, halyard lift and stern steps, with when to use each."
+},
+{
+"id": "m7l3",
+"title": "The radio and the Mayday call",
+"task": "Pan-Pan and S\u00e9curit\u00e9 call outlines in the same card style as the Mayday, only if the lesson or its sources cover them; otherwise a card of the Mayday script order from the lesson."
+},
+{
+"id": "m7l4",
+"title": "Fire, leaks and engine failure",
+"task": "A fire triangle (heat, fuel, air) and the lesson's fire actions in order. Extinguisher types only if the lesson names them."
+},
+{
+"id": "m7l5",
+"title": "Bad weather",
+"task": "The heavy-weather options the lesson lists, compared side by side, using the lesson's words."
+},
+{
+"id": "m8l1",
+"title": "From day trips to overnight trips",
+"task": "Watch systems for the crew sizes the lesson mentions, as simple 24-hour bars. Use the lesson's example rota."
+},
+{
+"id": "m8l2",
+"title": "Sailing at night",
+"task": "A night-vision diagram: red light keeps your night vision, white light ruins it, using only the lesson's facts and times."
+},
+{
+"id": "m8l3",
+"title": "Planning the crossing to Italy",
+"task": "A timeline of a crossing to Italy using the lesson's distances and hours (about 85 nm, 12 to 15 hours), showing leaving so you arrive in daylight. ILLUSTRATIVE times."
+},
+{
+"id": "m8l4",
+"title": "Paperwork",
+"task": "A 90-days-in-any-180 rolling window diagram, as the lesson states the rule. ILLUSTRATIVE dates."
+},
+{
+"id": "m8l5",
+"title": "Two months island to island",
+"task": "A daily routine or supplies budget for living aboard, using only the lesson's items (water, power, weather and so on). ILLUSTRATIVE numbers only if the lesson gives none."
+},
+{
+"id": "m9l1",
+"title": "Match the licence to the boat",
+"task": "A diagram of the lesson's licence rule: boat length and gross tonnage both limit the certificate, with the lesson's numbers (about 42 ft can be over 30 GT; ASA 104 to 18 m, ASA 106 to 24 m, RYA Coastal Skipper and Yachtmaster to 500 GT)."
+},
+{
+"id": "m9l2",
+"title": "Buying well",
+"task": "A survey checklist diagram highlighting catamaran-specific checks: bridgedeck, crossbeams, saildrives, bulkheads."
+},
+{
+"id": "m9l3",
+"title": "Keeping it running",
+"task": "A saildrive cross-section showing the parts the lesson names (the leg through the hull, its rubber seal, its oil, the propeller). Anodes only if the lesson mentions them."
+},
+{
+"id": "m9l4",
+"title": "Your first weeks as an owner",
+"task": "A personal limits card template with wind, sea state, visibility and crew fields, matching the lesson's advice."
+},
+{
+"id": "m10l1",
+"title": "What a power catamaran is",
+"task": "Side-by-side simple side views of a sailing cat and a power cat, showing mast and sails versus flybridge and bigger engines, using the lesson's facts."
+},
+{
+"id": "m10l2",
+"title": "Speed and fuel",
+"task": "A fuel-burn chart (litres per hour against speed) using exactly the Leopard 46 Powercat test figures given in the lesson."
+},
+{
+"id": "m10l3",
+"title": "Driving fast safely",
+"task": "A SCHEMATIC plan of a bay with the lesson's speed limits and distances (300 m from the coast, 8 knots, no planing) and a swimming area, using only the lesson's numbers."
+},
+{
+"id": "m10l4",
+"title": "Waves and weather under power",
+"task": "A side view of a power cat slamming into a head sea when too fast, compared with riding softly at a lower speed. Speeds ILLUSTRATIVE unless the lesson gives them."
+},
+{
+"id": "m10l5",
+"title": "Parking a power cat",
+"task": "A top view of a power cat backing stern-to in a crosswind, in steps, using the lesson's method (idle speed, short shifts into gear). Bow thruster only if the lesson mentions it."
+},
+{
+"id": "m10l6",
+"title": "Power licences and courses",
+"task": "A decision chart of the power certificate routes the lesson describes (American and British routes, plus the VHF certificate)."
+}
+]
