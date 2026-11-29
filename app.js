@@ -1,0 +1,554 @@
+/* Two Hulls: training app logic. Progress lives in the viewer's private db subtree, with a local copy as fallback. */
+(function () {
+  "use strict";
+  var C = window.COURSE;
+  var VIEWS = ["plan", "learn", "practice", "logbook", "coach"];
+  var LS_KEY = "twohulls.v1";
+  var CLAUDE_URL = "https://claude.ai/artifact/8zSeJrRqtMFdF4WdGQrubH";
+
+  function $(s, r) { return (r || document).querySelector(s); }
+  function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function num(v) { var n = parseFloat(v); return isFinite(n) && n > 0 ? n : 0; }
+  function fmt(n) { return (Math.round(n * 10) / 10).toLocaleString("en-US"); }
+  function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+
+  /* ---------- state ---------- */
+  function blank() { return { v: 1, done: {}, quiz: {}, steps: {}, knots: {}, drills: {}, log: [], updatedAt: 0 }; }
+  function normalize(o) {
+    var b = blank(); if (!o || typeof o !== "object") return b;
+    ["done", "quiz", "steps", "knots", "drills"].forEach(function (k) { if (o[k] && typeof o[k] === "object") b[k] = o[k]; });
+    if (Array.isArray(o.log)) b.log = o.log.filter(function (e) { return e && typeof e === "object"; });
+    b.updatedAt = +o.updatedAt || 0; return b;
+  }
+  function loadLocal() { try { return normalize(JSON.parse(localStorage.getItem(LS_KEY))); } catch (e) { return blank(); } }
+  function saveLocal() { try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (e) { /* storage unavailable: cloud copy still applies */ } }
+
+  var state = loadLocal();
+  var hot = (window.claude && window.claude.hot && window.claude.hot.data) || {};
+  var ui = { view: "plan", moduleId: hot.moduleId || null, lessonId: hot.lessonId || null, quiz: null, tool: hot.tool || "engines", drill: null, openPhase: {}, chat: [], busy: false, pendingDel: null };
+
+  /* ---------- cloud sync ---------- */
+  var docRef = null, saving = false, dirty = false, timer = null, cloudOn = false;
+  function setSync(ok, text) { var s = $("#sync"); s.className = "sync" + (ok ? " ok" : ""); $("span", s).textContent = text; }
+  function withTimeout(p, ms) { return Promise.race([p, new Promise(function (_, rej) { setTimeout(function () { rej({ code: "unavailable" }); }, ms); })]); }
+  function queueCloud() { if (!cloudOn) return; dirty = true; clearTimeout(timer); timer = setTimeout(flush, 1200); }
+  function flush() {
+    if (!cloudOn || saving || !dirty) return;
+    saving = true; dirty = false;
+    docRef.set(JSON.parse(JSON.stringify(state))).then(function () {
+      saving = false; setSync(true, "Saved to your account"); if (dirty) flush();
+    }, function (e) {
+      saving = false;
+      if (e && e.code === "unavailable") { dirty = true; clearTimeout(timer); timer = setTimeout(flush, 6000); setSync(false, "Offline, saved on this device"); }
+      else { cloudOn = false; setSync(false, "Saving on this device only"); }
+    });
+  }
+  function initCloud() {
+    if (!window.claude || typeof window.claude.use !== "function") return;
+    Promise.all([window.claude.use("db"), window.claude.use("user")]).then(function (r) {
+      var db = r[0], user = r[1]; if (!db || !user) return null;
+      return user.id().then(function (id) {
+        if (!id) return null;
+        docRef = db.doc("data/users/" + id + "/progress");
+        return withTimeout(docRef.get(), 10000);
+      });
+    }).then(function (snap) {
+      if (!snap) return;
+      cloudOn = true;
+      var remote = snap.exists ? snap.data() : null;
+      if (remote && (+remote.updatedAt || 0) > state.updatedAt) {
+        state = normalize(JSON.parse(JSON.stringify(remote))); saveLocal(); render();
+        setSync(true, "Saved to your account");
+      } else if (state.updatedAt > ((remote && +remote.updatedAt) || 0)) { queueCloud(); }
+      else { setSync(true, "Saved to your account"); }
+    }).catch(function () { setSync(false, "Saving on this device only"); });
+  }
+  function touch(rerender) { state.updatedAt = Date.now(); saveLocal(); queueCloud(); if (rerender !== false) render(); }
+
+  /* ---------- derived ---------- */
+  function allLessons() { var a = []; C.modules.forEach(function (m) { m.lessons.forEach(function (l) { a.push({ m: m, l: l }); }); }); return a; }
+  function lessonsDone() { return allLessons().filter(function (x) { return state.done[x.l.id]; }).length; }
+  function nextLesson() { var a = allLessons(); for (var i = 0; i < a.length; i++) if (!state.done[a[i].l.id]) return a[i]; return null; }
+  function phaseDone(p) { return p.steps.filter(function (s) { return state.steps[s[0]]; }).length; }
+  function currentPhaseIndex() { for (var i = 0; i < C.phases.length; i++) if (phaseDone(C.phases[i]) < C.phases[i].steps.length) return i; return C.phases.length; }
+  function totals() {
+    var t = { nm: 0, days: 0, skipper: 0, night: 0, passages: 0 };
+    state.log.forEach(function (e) {
+      t.nm += num(e.nm); t.days += num(e.days); t.night += num(e.night);
+      if (e.role === "skipper") t.skipper += num(e.days);
+      if (e.passage && num(e.nm) >= 60) t.passages += 1;
+    });
+    return t;
+  }
+  function quizPassed(m) { var s = state.quiz[m.id]; return s != null && s / m.quiz.length >= 0.8; }
+
+  /* ---------- plan view ---------- */
+  var WPS = [[262, 46], [238, 70], [262, 96], [214, 112], [150, 142], [92, 172]];
+  function chartSvg(cur) {
+    var pts = WPS.map(function (p) { return p.join(","); });
+    var made = pts.slice(0, Math.min(cur, 5) + 1).join(" ");
+    var boat = WPS[Math.min(cur, 5)];
+    var s = '<svg viewBox="0 0 360 210" role="img" aria-label="Schematic chart of the route from Split through the islands to Italy, with one waypoint for each phase of the plan">';
+    s += '<rect class="w" width="360" height="210"/>';
+    s += '<path class="sh" d="M150 0 L360 0 L360 210 L330 210 C300 150 250 150 222 130 C190 104 190 60 150 0Z"/>';
+    s += '<path class="sh" d="M0 120 C40 130 90 150 130 210 L0 210Z"/>';
+    s += '<path class="ld" d="M196 0 C230 22 262 30 300 44 C326 54 344 82 360 100 L360 0Z"/>';
+    s += '<path class="ld" d="M0 150 C30 152 50 168 74 162 C96 158 104 172 92 184 C84 194 88 204 92 210 L0 210Z"/>';
+    s += '<ellipse class="ld" cx="234" cy="64" rx="15" ry="4.5" transform="rotate(-12 234 64)"/>';
+    s += '<ellipse class="ld" cx="282" cy="74" rx="22" ry="7" transform="rotate(4 282 74)"/>';
+    s += '<ellipse class="ld" cx="276" cy="97" rx="34" ry="4" transform="rotate(-4 276 97)"/>';
+    s += '<ellipse class="ld" cx="212" cy="118" rx="11" ry="5.5"/>';
+    s += '<ellipse class="ld" cx="296" cy="124" rx="24" ry="4" transform="rotate(-8 296 124)"/>';
+    s += '<ellipse class="ld" cx="266" cy="150" rx="9" ry="4"/>';
+    s += '<text class="pl" x="270" y="24">SPLIT</text><text class="pl" x="196" y="57">ŠOLTA</text><text class="pl" x="300" y="68">BRAČ</text><text class="pl" x="304" y="92">HVAR</text><text class="pl" x="186" y="131">VIS</text><text class="pl" x="300" y="138">KORČULA</text><text class="pl" x="254" y="164">LASTOVO</text><text class="pl" x="22" y="186">VIESTE</text><text class="pl" x="14" y="200">ITALY</text>';
+    s += '<text class="wn" x="84" y="58" transform="rotate(24 84 58)">ADRIATIC SEA</text>';
+    [[150, 30, "92"], [28, 98, "148"], [200, 162, "104"], [120, 122, "171"], [190, 165, "118"], [240, 190, "96"], [326, 168, "54"], [40, 130, "36"], [150, 186, "132"]].forEach(function (d) { s += '<text class="snd" x="' + d[0] + '" y="' + d[1] + '">' + d[2] + "</text>"; });
+    s += '<g transform="translate(46 44)"><circle class="rose" r="22"/><circle class="rose" r="15"/><path class="rose" d="M0 -26V26M-26 0H26M-11 -11L11 11M-11 11L11 -11"/><path d="M0 -22l3 8h-6z" fill="var(--magenta)"/><text class="wpl" x="-2.5" y="-28">N</text></g>';
+    s += '<polyline class="crs" points="' + pts.join(" ") + '"/><polyline class="crs made" points="' + made + '"/>';
+    WPS.forEach(function (p, i) {
+      s += '<circle class="wp' + (i < cur ? " made" : "") + '" cx="' + p[0] + '" cy="' + p[1] + '" r="4"/>';
+      var off = [[-9, -5, "end"], [-7, 13, "end"], [-9, -6, "end"], [-8, -7, "end"], [8, -6, "start"], [9, -5, "start"]][i];
+      s += '<text class="wpl" text-anchor="' + off[2] + '" x="' + (p[0] + off[0]) + '" y="' + (p[1] + off[1]) + '">WP' + i + "</text>";
+    });
+    s += '<g transform="translate(' + boat[0] + " " + boat[1] + ') rotate(-130)"><path class="boat" d="M-5 -9c2 3 2 12 1.5 17h-3c-.5-5-.5-14 1.5-17zM5 -9c2 3 2 12 1.5 17h-3c-.5-5-.5-14 1.5-17zM-4 -1h8v7h-8z"/></g>';
+    s += '<text class="nfn" x="352" y="204" text-anchor="end">SCHEMATIC · NOT TO BE USED FOR NAVIGATION</text></svg>';
+    return s;
+  }
+
+  function renderPlan() {
+    var cur = currentPhaseIndex(), t = totals(), done = lessonsDone(), total = allLessons().length;
+    var h = '<div class="stack"><span class="lab">Passage plan · 2026 to 2029</span><h1>From the dock to Italy</h1><p class="lede">Six waypoints take you from never having sailed to skippering your own catamaran across the Adriatic. Courses make you legal. Sea miles make you good. This plan tracks both.</p></div>';
+    h += '<div class="stats"><div><b class="num">' + done + "/" + total + '</b><span class="lab">Lessons</span></div><div><b class="num">' + fmt(t.nm) + '</b><span class="lab">Sea miles</span></div><div><b class="num">' + fmt(t.days) + '</b><span class="lab">Days at sea</span></div><div><b class="num">WP' + Math.min(cur, 5) + '</b><span class="lab">Position</span></div></div>';
+    h += '<div class="chart">' + chartSvg(cur) + "</div>";
+
+    var nl = nextLesson(), ph = C.phases[Math.min(cur, 5)], step = ph.steps.filter(function (s) { return !state.steps[s[0]]; })[0];
+    h += '<div class="card key"><span class="lab">Next on the plan</span>';
+    if (nl) h += '<div class="stack"><h3>' + esc(nl.l.t) + '</h3><p class="note">Module ' + nl.m.n + ", " + esc(nl.m.t) + " · " + nl.l.mins + ' min read</p></div><div class="row"><button class="btn go" data-act="openLesson" data-id="' + nl.l.id + '">' + (done ? "Continue learning" : "Start lesson one") + "</button></div>";
+    if (step) h += '<p class="note"><b>Then, off the screen:</b> ' + esc(step[1]) + ".</p>";
+    if (!nl && !step) h += "<p>Every lesson and every waypoint is done. Fair winds.</p>";
+    h += "</div>";
+
+    h += '<div class="stack"><h2>Waypoints</h2>';
+    C.phases.forEach(function (p, i) {
+      var d = phaseDone(p), open = ui.openPhase[p.id] != null ? ui.openPhase[p.id] : i === cur;
+      h += '<details class="phase' + (i === cur ? " now" : "") + (d === p.steps.length ? " done" : "") + '" data-phase="' + p.id + '"' + (open ? " open" : "") + '><summary><span class="wpt">' + p.wp + "</span><h3>" + esc(p.name) + '</h3><span class="pct num">' + d + "/" + p.steps.length + '</span><span class="when">' + esc(p.when) + " · " + esc(p.where) + '</span></summary><div class="in"><p>' + esc(p.why) + '</p><ul class="checks">';
+      p.steps.forEach(function (s) { h += '<li><label><input type="checkbox" data-chg="step" data-id="' + s[0] + '"' + (state.steps[s[0]] ? " checked" : "") + "><span>" + esc(s[1]) + "</span></label></li>"; });
+      h += "</ul>";
+      if (p.target) h += '<p class="note"><span class="lab">Logbook by the end</span><br>' + p.target.days + " days · " + p.target.nm.toLocaleString("en-US") + " nm" + (p.target.night ? " · " + p.target.night + " night hours" : "") + "</p>";
+      h += "</div></details>";
+    });
+    h += "</div>";
+
+    h += '<div class="card"><h3>What the law asks for</h3><p>To skipper in Croatia you need a certificate on the ministry\'s recognised list <b>and</b> a VHF radio certificate. For Italy, the certificate must also cover an international voyage in the Adriatic.</p><div class="tblwrap"><table><thead><tr><th>Certificate</th><th>Croatia</th><th>To Italy</th></tr></thead><tbody>';
+    C.licences.forEach(function (r) { h += "<tr><td>" + esc(r[0]) + "</td><td>" + esc(r[1]) + '</td><td class="' + (r[2] === "Yes" ? "yes" : "no") + '">' + r[2] + "</td></tr>"; });
+    h += '</tbody></table></div><p class="note">Catamarans are roomy, and gross tonnage measures room. Cats over roughly 42 ft can exceed 30 GT, so choose the boat and the certificate together.</p><p class="verify">Read from the ministry table filed May 2026. Croatia announced a licence reform in June 2026 with compulsory practical training, so confirm at the harbourmaster\'s office before you rely on any row.</p></div>';
+
+    h += '<div class="card"><h3>American or British certificates?</h3><p>Start with the American Sailing Association at home: ASA 101, 103, 104 and 114 are easy to book in the US and lead to the IPC that Croatian charter bases accept. Once you are spending seasons in Dalmatia, add the British RYA route there. Its Yachtmaster certificates are the standard European insurers and examiners know best, and they are the benchmark this plan uses for "expert".</p></div>';
+
+    h += '<div class="card"><h3>What "expert" means here</h3><p>The sea time the RYA requires before it will examine a Yachtmaster Offshore: <b>2,500 nautical miles, 50 days at sea, 5 days as skipper, and 5 passages over 60 miles</b>, two of them overnight. Your logbook tracks progress towards it.</p><div class="row"><a class="btn" href="#logbook">Open the logbook</a></div></div>';
+
+    h += '<div class="card"><h3>Sources</h3><ul class="src">';
+    C.sources.forEach(function (s) { h += '<li><a href="' + esc(s[1]) + '">' + esc(s[0]) + "</a></li>"; });
+    h += '</ul><p class="note">Checked November 2026. This app teaches; it does not replace instruction on the water or the current regulations.</p></div>';
+    $("#view-plan").innerHTML = h;
+  }
+
+  /* ---------- learn view ---------- */
+  function findLesson(id) { var a = allLessons(); for (var i = 0; i < a.length; i++) if (a[i].l.id === id) return { m: a[i].m, l: a[i].l, i: i, next: a[i + 1] || null }; return null; }
+  function bodyHtml(body) { return body.map(function (b) { return Array.isArray(b) ? "<ul>" + b.map(function (x) { return "<li>" + x + "</li>"; }).join("") + "</ul>" : "<p>" + b + "</p>"; }).join(""); }
+
+  function renderLearn() {
+    var v = $("#view-learn");
+    if (ui.quiz) return renderQuiz(v);
+    var f = ui.lessonId && findLesson(ui.lessonId);
+    if (f) {
+      var h = '<div class="lesson"><button class="link" data-act="closeLesson">← Module ' + f.m.n + ", " + esc(f.m.t) + '</button><div class="stack"><span class="lab">Lesson ' + (f.m.lessons.indexOf(f.l) + 1) + " of " + f.m.lessons.length + " · " + f.l.mins + ' min</span><h1>' + esc(f.l.t) + '</h1></div><div class="body">' + bodyHtml(f.l.body) + "</div>";
+      h += '<div class="drill"><span class="lab">Do this on the water</span><p>' + esc(f.l.drill) + "</p></div>";
+      if (f.l.verify) h += '<p class="verify">' + esc(f.l.verify) + "</p>";
+      h += '<div class="row"><button class="btn' + (state.done[f.l.id] ? "" : " go") + '" data-act="toggleDone" data-id="' + f.l.id + '">' + (state.done[f.l.id] ? "Learned ✓ (undo)" : "Mark as learned") + "</button>";
+      if (f.next && f.next.m === f.m) h += '<button class="btn" data-act="openLesson" data-id="' + f.next.l.id + '">Next lesson →</button>';
+      else h += '<button class="btn" data-act="startQuiz" data-id="' + f.m.id + '">Take the module check →</button>';
+      h += '</div><div class="row"><button class="link" data-act="askCoach" data-id="' + f.l.id + '">Ask the coach to explain this another way</button></div></div>';
+      v.innerHTML = h; return;
+    }
+    var out = '<div class="stack"><span class="lab">Ground school</span><h1>Nine modules, forty-five short lessons</h1><p class="lede">Read a lesson, do its drill when you are next on a boat, then pass the check at the end of each module. Four out of five correct is a pass.</p></div>';
+    C.modules.forEach(function (m) {
+      var d = m.lessons.filter(function (l) { return state.done[l.id]; }).length, sc = state.quiz[m.id];
+      var open = ui.moduleId === m.id || (!ui.moduleId && nextLesson() && nextLesson().m === m);
+      out += '<details class="mod" data-mod="' + m.id + '"' + (open ? " open" : "") + '><summary><span class="snd num">' + m.n + "</span><h3>" + esc(m.t) + '</h3><span class="pct num">' + d + "/" + m.lessons.length + (quizPassed(m) ? " ✓" : "") + '</span><span class="sub">' + esc(m.sub) + '</span></summary><div class="in"><ul class="les">';
+      m.lessons.forEach(function (l) { out += '<li><button data-act="openLesson" data-id="' + l.id + '"><span class="tick' + (state.done[l.id] ? " on" : "") + '"></span><span class="t">' + esc(l.t) + '</span><span class="m num">' + l.mins + " min</span></button></li>"; });
+      out += '</ul><div class="row"><button class="btn sm' + (d === m.lessons.length && !quizPassed(m) ? " go" : "") + '" data-act="startQuiz" data-id="' + m.id + '">' + (sc == null ? "Take the check" : "Retake the check") + "</button>" + (sc != null ? '<span class="note num">Best score ' + sc + "/" + m.quiz.length + (quizPassed(m) ? ", passed" : ", not yet a pass") + "</span>" : "") + "</div></div></details>";
+    });
+    v.innerHTML = out;
+  }
+
+  function renderQuiz(v) {
+    var q = ui.quiz, m = q.m;
+    if (q.i >= q.order.length) {
+      var pass = q.score / q.order.length >= 0.8;
+      v.innerHTML = '<div class="stack"><span class="lab">Module ' + m.n + " check</span><h1>" + q.score + " out of " + q.order.length + "</h1><p class=\"lede\">" + (pass ? "That is a pass. The knowledge is there; the drills on the water make it stick." : "Not a pass yet. Reread the lessons you hesitated on and try again. The questions are reshuffled each time.") + '</p><div class="row"><button class="btn go" data-act="closeQuiz">Back to modules</button><button class="btn" data-act="startQuiz" data-id="' + m.id + '">Try again</button></div></div>';
+      return;
+    }
+    var item = m.quiz[q.order[q.i]];
+    var h = '<div class="stack"><button class="link" data-act="closeQuiz">← Leave the check</button><span class="lab">Module ' + m.n + " check · question " + (q.i + 1) + " of " + q.order.length + '</span><div class="prog"><i style="width:' + (q.i / q.order.length * 100) + '%"></i></div><h2>' + esc(item.q) + '</h2></div><div class="opts">';
+    item.a.forEach(function (a, i) {
+      var cls = "opt"; if (q.picked != null) { if (i === item.c) cls += " right"; else if (i === q.picked) cls += " wrong"; }
+      h += '<button class="' + cls + '" data-act="pick" data-id="' + i + '"' + (q.picked != null ? " disabled" : "") + ">" + esc(a) + "</button>";
+    });
+    h += "</div>";
+    if (q.picked != null) h += '<div class="fb"><b class="' + (q.picked === item.c ? "r" : "x") + '">' + (q.picked === item.c ? "Correct." : "Not quite.") + "</b> " + esc(item.why) + '</div><div class="row"><button class="btn go" data-act="quizNext">' + (q.i + 1 < q.order.length ? "Next question" : "See the result") + "</button></div>";
+    v.innerHTML = h;
+  }
+
+  /* ---------- practice view ---------- */
+  var TOOLS = [["engines", "Twin engines"], ["sail", "Points of sail"], ["giveway", "Who gives way"], ["lights", "Lights at night"], ["knots", "Knots"], ["mayday", "Mayday"]];
+  function renderPractice() {
+    stopSim();
+    var h = '<div class="stack"><span class="lab">Practice</span><h1>Drills you can do ashore</h1></div><div class="chips" role="tablist">';
+    TOOLS.forEach(function (t) { h += '<button class="chip' + (ui.tool === t[0] ? " on" : "") + '" data-act="tool" data-id="' + t[0] + '">' + t[1] + "</button>"; });
+    h += '</div><div id="tool"></div>';
+    $("#view-practice").innerHTML = h;
+    var box = $("#tool");
+    if (ui.tool === "engines") toolEngines(box);
+    else if (ui.tool === "sail") toolSail(box);
+    else if (ui.tool === "giveway" || ui.tool === "lights") toolDrill(box);
+    else if (ui.tool === "knots") toolKnots(box);
+    else toolMayday(box);
+  }
+
+  /* twin-engine berthing simulator */
+  var sim = null;
+  var BERTH = { x: 170, quay: 40, L: 76, B: 42, others: [46, 108, 232, 294] };
+  function toolEngines(box) {
+    var best = state.drills.berths || 0;
+    box.innerHTML = '<div class="card simwrap"><h3>Back her in, stern to the quay</h3><canvas id="sim" width="680" height="640" aria-label="Top-down berthing simulator"></canvas><div class="simmsg" id="simmsg" aria-live="polite"></div><div class="eng"><div class="col p"><span>PORT ENGINE</span><div><button data-eng="p" data-v="-1">Astern</button><button data-eng="p" data-v="0" class="on">Neutral</button><button data-eng="p" data-v="1">Ahead</button></div></div><div class="col s"><span>STARBOARD ENGINE</span><div><button data-eng="s" data-v="-1">Astern</button><button data-eng="s" data-v="0" class="on">Neutral</button><button data-eng="s" data-v="1">Ahead</button></div></div></div><div class="field" style="max-width:400px;width:100%;align-self:center"><label class="lab" for="wind">Crosswind from the left: <span id="windv">0</span> knots</label><input type="range" id="wind" min="0" max="20" step="1" value="0"></div><div class="row" style="justify-content:center"><button class="btn sm" data-act="simReset">Start again</button><span class="note num" id="berths">Clean berths: ' + best + '</span></div><p class="note">A cat steers with its engines, not its wheel. Put the stern in the marked berth between the moored boats, slowly. Engines stay in gear until you change them, like real levers. Port engine ahead pushes the bow to starboard. Once the stern faces the quay, the controls feel reversed: that confusion is the lesson. Keyboard: Q A Z for port, E D C for starboard.</p></div>';
+    startSim($("#sim"));
+  }
+  function simFresh(wind) { return { x: 110, y: 250, th: Math.PI / 2, u: 0, v: 0, r: 0, p: 0, s: 0, wind: wind || 0, bumps: 0, done: false, msg: "", last: 0 }; }
+  function corners(s) {
+    var c = Math.cos(s.th), n = Math.sin(s.th), hl = BERTH.L / 2, hb = BERTH.B / 2, out = [];
+    [[-hb, -hl], [hb, -hl], [hb, hl], [-hb, hl], [0, hl], [0, -hl], [-hb, 0], [hb, 0]].forEach(function (p) { out.push([s.x + p[0] * c - p[1] * n, s.y + p[0] * n + p[1] * c]); });
+    return out;
+  }
+  function hits(s) {
+    var cs = corners(s), hb = BERTH.B / 2;
+    for (var i = 0; i < cs.length; i++) {
+      var x = cs[i][0], y = cs[i][1];
+      if (y < BERTH.quay + 2 || y > 316 || x < 4 || x > 336) return true;
+      if (y < BERTH.quay + BERTH.L + 2) for (var j = 0; j < BERTH.others.length; j++) if (Math.abs(x - BERTH.others[j]) < hb) return true;
+    }
+    return false;
+  }
+  function setEngine(side, v) {
+    if (!sim || sim.done) return; sim[side] = v;
+    $$('.eng [data-eng="' + side + '"]').forEach(function (b) { b.classList.toggle("on", +b.dataset.v === v); });
+  }
+  function simStep(dt) {
+    var s = sim, eff = function (e) { return e > 0 ? 1 : e < 0 ? -0.7 : 0; }, fp = eff(s.p), fs = eff(s.s);
+    var bx = Math.sin(s.th), by = -Math.cos(s.th), sx = Math.cos(s.th), sy = Math.sin(s.th);
+    var aw = s.wind * 0.9, wSurge = aw * bx * 0.3, wSway = aw * sx;
+    var px = s.x, py = s.y, pth = s.th;
+    s.u += (20 * (fp + fs) + wSurge - 0.9 * s.u) * dt;
+    s.v += (wSway - 1.5 * s.v) * dt;
+    s.r += (0.41 * (fp - fs) + 0.012 * wSway - 1.6 * s.r) * dt;
+    s.th += s.r * dt;
+    s.x += (s.u * bx + s.v * sx) * dt; s.y += (s.u * by + s.v * sy) * dt;
+    if (hits(s)) {
+      var hard = Math.abs(s.u) + Math.abs(s.v) > 9;
+      s.x = px; s.y = py; s.th = pth; s.u = 0; s.v = 0; s.r = 0;
+      if (hard) { s.bumps++; s.msg = "Contact. Never approach faster than you are willing to hit."; }
+    }
+    var dth = Math.abs(((s.th - Math.PI) % (2 * Math.PI) + 3 * Math.PI) % (2 * Math.PI) - Math.PI);
+    var sternY = s.y - BERTH.L / 2;
+    if (!s.done && Math.abs(s.x - BERTH.x) < 13 && sternY < BERTH.quay + 12 && dth < 0.17 && Math.abs(s.u) < 7) {
+      s.done = true; s.p = 0; s.s = 0; s.u = 0; s.v = 0; s.r = 0;
+      if (s.bumps === 0) { state.drills.berths = (state.drills.berths || 0) + 1; touch(false); var b = $("#berths"); if (b) b.textContent = "Clean berths: " + state.drills.berths; s.msg = "Made fast, no contact. Now add wind."; }
+      else s.msg = "Made fast, with " + s.bumps + (s.bumps === 1 ? " bump" : " bumps") + ". Try for a clean one.";
+      $$(".eng button").forEach(function (b) { b.classList.toggle("on", b.dataset.v === "0"); });
+    }
+  }
+  function cssVar(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+  function drawCat(ctx, col, portCol, stbdCol, deck) {
+    var hl = BERTH.L / 2;
+    ctx.fillStyle = deck; ctx.fillRect(-13, -12, 26, 40);
+    ctx.fillStyle = col;
+    [-16, 16].forEach(function (hx) { ctx.beginPath(); ctx.moveTo(hx, -hl); ctx.quadraticCurveTo(hx + 6, -hl + 16, hx + 5, hl); ctx.lineTo(hx - 5, hl); ctx.quadraticCurveTo(hx - 6, -hl + 16, hx, -hl); ctx.fill(); });
+    if (portCol) { ctx.fillStyle = portCol; ctx.fillRect(-21, hl - 8, 10, 6); ctx.fillStyle = stbdCol; ctx.fillRect(11, hl - 8, 10, 6); }
+  }
+  function simDraw(ctx, col) {
+    var s = sim; ctx.setTransform(2, 0, 0, 2, 0, 0); ctx.clearRect(0, 0, 340, 320);
+    ctx.fillStyle = col.shoal; ctx.fillRect(0, 0, 340, 320);
+    ctx.fillStyle = col.land; ctx.fillRect(0, 0, 340, BERTH.quay); ctx.strokeStyle = col.ink2; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(0, BERTH.quay); ctx.lineTo(340, BERTH.quay); ctx.stroke();
+    ctx.fillStyle = col.ink2; ctx.font = "600 10px 'Barlow Condensed', sans-serif"; ctx.fillText("QUAY", 8, 24);
+    for (var bx = 20; bx < 340; bx += 31) { ctx.fillRect(bx, BERTH.quay - 6, 4, 4); }
+    BERTH.others.forEach(function (ox) { ctx.save(); ctx.translate(ox, BERTH.quay + 4 + BERTH.L / 2); ctx.rotate(Math.PI); drawCat(ctx, col.ink2, null, null, col.line); ctx.restore(); });
+    ctx.setLineDash([5, 4]); ctx.strokeStyle = col.magenta; ctx.lineWidth = 1.5; ctx.strokeRect(BERTH.x - 24, BERTH.quay + 4, 48, BERTH.L + 2); ctx.setLineDash([]);
+    if (s.wind > 0) { ctx.strokeStyle = col.ink2; ctx.fillStyle = col.ink2; ctx.lineWidth = 1.5; for (var wy = 150; wy <= 290; wy += 70) { var len = 10 + s.wind * 1.4; ctx.beginPath(); ctx.moveTo(8, wy); ctx.lineTo(8 + len, wy); ctx.stroke(); ctx.beginPath(); ctx.moveTo(8 + len + 6, wy); ctx.lineTo(8 + len, wy - 4); ctx.lineTo(8 + len, wy + 4); ctx.fill(); } }
+    ctx.save(); ctx.translate(s.x, s.y); ctx.rotate(s.th);
+    ctx.strokeStyle = col.card; ctx.lineWidth = 2; ctx.globalAlpha = 0.9;
+    [["p", -16], ["s", 16]].forEach(function (e) { var g = s[e[0]]; if (!g) return; ctx.beginPath(); var y0 = BERTH.L / 2 + (g > 0 ? 2 : -10); for (var k = 0; k < 3; k++) { ctx.moveTo(e[1] - 4 + k * 4, y0); ctx.lineTo(e[1] - 4 + k * 4, y0 + (g > 0 ? 9 : -7)); } ctx.stroke(); });
+    ctx.globalAlpha = 1;
+    drawCat(ctx, col.ink, col.port, col.stbd, col.card);
+    ctx.restore();
+  }
+  function startSim(canvas) {
+    var ctx = canvas.getContext("2d"), col = {}, frame = 0;
+    function readCols() { ["shoal", "land", "ink", "ink2", "line", "card", "magenta", "port", "stbd"].forEach(function (k) { col[k] = cssVar("--" + k); }); }
+    sim = simFresh(0); readCols();
+    var msg = $("#simmsg");
+    function loop(ts) {
+      if (!sim || sim.raf == null) return;
+      if (ui.view !== "practice" || ui.tool !== "engines" || !document.body.contains(canvas)) { sim = null; return; }
+      var dt = sim.last ? Math.min(0.05, (ts - sim.last) / 1000) : 0; sim.last = ts;
+      if (!sim.done && dt) { simStep(dt / 2); simStep(dt / 2); }
+      if (frame++ % 90 === 0) readCols();
+      simDraw(ctx, col);
+      var kn = Math.abs(sim.u) / 7;
+      msg.textContent = sim.msg || ("Speed " + kn.toFixed(1) + " kn" + (kn > 2.5 ? " · too fast near the quay" : ""));
+      sim.raf = requestAnimationFrame(loop);
+    }
+    sim.raf = requestAnimationFrame(loop);
+  }
+  function stopSim() { if (sim && sim.raf) cancelAnimationFrame(sim.raf); sim = null; }
+
+  /* points of sail */
+  function sailInfo(a) {
+    if (a < 50) return ["No-go zone", "The sails flap and the boat stops. Turn away from the wind until they fill. A cruising cat needs about 50 degrees."];
+    if (a < 62) return ["Close hauled", "As near the wind as she will go. Sheets in tight, traveller near the centre. Do not pinch: a cat needs speed more than angle."];
+    if (a < 80) return ["Close reach", "Ease the sheets a little. The boat speeds up noticeably."];
+    if (a < 105) return ["Beam reach", "Wind from the side, sails about halfway out. The fastest, easiest point of sail on a cat."];
+    if (a < 155) return ["Broad reach", "Sails well out, traveller down to leeward. The wind feels lighter than it is, so check the true wind before deciding you do not need a reef."];
+    return ["Run", "Wind dead astern. Slow and unstable on a cat: the mainsail blankets the jib and an accidental gybe is close. Steer a broad reach instead and gybe downwind in zigzags."];
+  }
+  function toolSail(box) {
+    box.innerHTML = '<div class="card dial"><div class="stack"><h3>Points of sail</h3><p class="note">The wind blows down the screen. Turn the boat and watch where the sails go.</p></div><svg viewBox="0 0 320 290" id="dial" role="img" aria-label="Boat and wind diagram"></svg><div class="field"><label class="lab" for="ang">Angle off the wind: <span id="angv">90</span>°</label><input type="range" id="ang" min="0" max="180" value="90"></div><div class="stack"><h3 id="posn"></h3><p id="post"></p></div></div>';
+    drawDial(90);
+  }
+  function drawDial(a) {
+    var svg = $("#dial"); if (!svg) return;
+    var cx = 160, cy = 160, R = 118, rad = function (d) { return d * Math.PI / 180; };
+    var p = function (deg, r) { return (cx + r * Math.sin(rad(deg))).toFixed(1) + "," + (cy - r * Math.cos(rad(deg))).toFixed(1); };
+    var boom = Math.max(6, Math.min(75, (a - 30) * 0.55));
+    var s = '<path d="M' + cx + "," + cy + " L" + p(-50, R) + " A" + R + "," + R + " 0 0 1 " + p(50, R) + ' Z" fill="var(--magenta)" opacity=".16"/>';
+    s += '<circle cx="' + cx + '" cy="' + cy + '" r="' + R + '" fill="none" stroke="var(--line)"/>';
+    [[50, "CLOSE HAULED"], [90, "BEAM REACH"], [135, "BROAD REACH"], [180, "RUN"]].forEach(function (m) { var q = p(m[0], R + 2).split(","), i = p(m[0], R - 8).split(","); s += '<line x1="' + q[0] + '" y1="' + q[1] + '" x2="' + i[0] + '" y2="' + i[1] + '" stroke="var(--ink2)"/>'; });
+    s += '<text x="160" y="16" text-anchor="middle" font-family="Barlow Condensed, sans-serif" font-weight="600" font-size="11" letter-spacing="1.5" fill="var(--ink2)">WIND</text><path d="M160 20v20m-5-6l5 7 5-7" fill="none" stroke="var(--ink2)" stroke-width="1.5"/>';
+    s += '<text x="160" y="72" text-anchor="middle" font-family="Newsreader, serif" font-style="italic" font-size="12" fill="var(--magenta)">no-go zone</text>';
+    s += '<g transform="translate(' + cx + " " + cy + ") rotate(" + a + ')"><path d="M-14 -42c5 10 5 50 4 78h-8c-1-28-1-68 4-78zM14 -42c5 10 5 50 4 78h-8c-1-28-1-68 4-78z" fill="var(--ink)"/><rect x="-11" y="-12" width="22" height="34" fill="var(--card)" stroke="var(--ink)"/>';
+    s += '<g transform="translate(0 -14) rotate(' + (-boom) + ')"><line x1="0" y1="0" x2="0" y2="52" stroke="var(--magenta)" stroke-width="3" stroke-linecap="round"/></g>';
+    s += '<g transform="translate(0 -44) rotate(' + (-boom * 0.85) + ')"><line x1="0" y1="0" x2="0" y2="30" stroke="var(--magenta)" stroke-width="2" stroke-linecap="round" opacity=".7"/></g><circle cx="0" cy="-14" r="2.5" fill="var(--ink)"/></g>';
+    svg.innerHTML = s;
+    var info = sailInfo(a); $("#angv").textContent = a; $("#posn").textContent = info[0]; $("#post").textContent = info[1];
+  }
+
+  /* give-way and lights drills */
+  function boatGlyph(o, label) {
+    var k = o.k, g = '<g transform="translate(' + o.x + " " + o.y + ") rotate(" + o.h + ')">';
+    if (k === "ship") g += '<path d="M0 -34l9 10v44h-18v-44z" fill="var(--ink)"/><rect x="-6" y="4" width="12" height="12" fill="var(--card)"/>';
+    else g += '<path d="M0 -18c7 9 7 24 5 34h-10c-2-10-2-25 5-34z" fill="var(--ink)"/>';
+    if (k === "sail" || k === "motorsail") { var boomX = (o.h % 360) < 180 ? 11 : -11; g += '<line x1="0" y1="-8" x2="' + boomX + '" y2="16" stroke="var(--magenta)" stroke-width="2.5" stroke-linecap="round"/>'; }
+    if (k === "power" || k === "motorsail" || k === "ship" || k === "fish") g += '<path d="M-4 ' + (k === "ship" ? 24 : 19) + "v7M0 " + (k === "ship" ? 24 : 19) + "v9M4 " + (k === "ship" ? 24 : 19) + 'v7" stroke="var(--ink2)" stroke-width="1.2" fill="none"/>';
+    if (k === "fish") g += '<path d="M0 28v26" stroke="var(--ink2)" stroke-dasharray="3 3" fill="none"/><path d="M-7 54h14" stroke="var(--ink2)"/>';
+    g += "</g>";
+    g += '<text x="' + o.x + '" y="' + (o.y + (o.y > 130 ? 46 : -30)) + '" text-anchor="middle" font-family="Barlow Condensed, sans-serif" font-weight="600" font-size="12" letter-spacing="1.2" fill="' + (label === "YOU" ? "var(--magenta)" : "var(--ink)") + '">' + label + "</text>";
+    return g;
+  }
+  function situationSvg(sc) {
+    return '<svg viewBox="0 0 320 240" role="img" aria-label="Diagram of two vessels"><text x="160" y="16" text-anchor="middle" font-family="Barlow Condensed, sans-serif" font-weight="600" font-size="11" letter-spacing="1.5" fill="var(--ink2)">WIND</text><path d="M160 20v18m-5-6l5 7 5-7" fill="none" stroke="var(--ink2)" stroke-width="1.5"/>' + boatGlyph(sc.b, "B") + boatGlyph(sc.you, "YOU") + "</svg>";
+  }
+  function lightsSvg(sc) {
+    var colr = { r: "#ff4a3d", g: "#35d07f", w: "#fff3cf" }, s = '<svg viewBox="0 0 320 160" role="img" aria-label="Lights seen at night"><rect width="320" height="160" fill="#04080c"/><line x1="0" y1="128" x2="320" y2="128" stroke="#12202c"/>';
+    sc.l.forEach(function (l) { s += '<circle cx="' + l[1] + '" cy="' + l[2] + '" r="13" fill="' + colr[l[0]] + '" opacity=".18"/><circle cx="' + l[1] + '" cy="' + l[2] + '" r="5" fill="' + colr[l[0]] + '"/>'; });
+    return s + "</svg>";
+  }
+  function toolDrill(box) {
+    var kind = ui.tool, set = C[kind];
+    if (!ui.drill || ui.drill.kind !== kind) ui.drill = { kind: kind, order: shuffle(set.map(function (_, i) { return i; })), i: 0, score: 0, picked: null };
+    var d = ui.drill, best = state.drills[kind];
+    var title = kind === "giveway" ? "Who gives way?" : "What are you looking at?";
+    if (d.i >= d.order.length) {
+      box.innerHTML = '<div class="card"><span class="lab">' + title + '</span><h2 class="num">' + d.score + " out of " + d.order.length + '</h2><p class="note">' + (d.score === d.order.length ? "Clean sheet. Do it twice running before you call it learned." : "Run it again. The order changes each time.") + '</p><div class="row"><button class="btn go" data-act="drillAgain">Run it again</button></div></div>';
+      return;
+    }
+    var sc = set[d.order[d.i]];
+    var h = '<div class="card sit' + (kind === "lights" ? " night" : "") + '"><div class="row" style="justify-content:space-between"><span class="lab">' + title + " · " + (d.i + 1) + " of " + d.order.length + "</span>" + (best != null ? '<span class="note num">Best ' + best + "/" + set.length + "</span>" : "") + "</div>" + (kind === "giveway" ? situationSvg(sc) + "<p>" + esc(sc.note) + "</p>" : lightsSvg(sc) + "<p>It is night. You see these lights ahead.</p>") + '<div class="opts">';
+    sc.a.forEach(function (a, i) { var cls = "opt"; if (d.picked != null) { if (i === sc.c) cls += " right"; else if (i === d.picked) cls += " wrong"; } h += '<button class="' + cls + '" data-act="drillPick" data-id="' + i + '"' + (d.picked != null ? " disabled" : "") + ">" + esc(a) + "</button>"; });
+    h += "</div>";
+    if (d.picked != null) h += '<div class="fb"><b class="' + (d.picked === sc.c ? "r" : "x") + '">' + (d.picked === sc.c ? "Correct." : "Not quite.") + "</b> " + esc(sc.why) + '</div><div class="row"><button class="btn go" data-act="drillNext">Next</button></div>';
+    box.innerHTML = h + "</div>";
+  }
+
+  function toolKnots(box) {
+    var n = C.knots.filter(function (k) { return state.knots[k.id]; }).length;
+    var h = '<div class="stack"><p class="lede">Six knots cover almost everything on a cruising boat. Use a metre of real rope, not a shoelace. A knot is learned when you can tie it behind your back.</p><span class="lab num">' + n + " of " + C.knots.length + " learned</span></div>";
+    C.knots.forEach(function (k) {
+      h += '<div class="card"><h3>' + esc(k.t) + "</h3><p>" + esc(k.use) + "</p><ol style=\"margin:0;padding-left:20px\" class=\"stack\">" + k.steps.map(function (s) { return "<li>" + esc(s) + "</li>"; }).join("") + '</ol><ul class="checks"><li><label><input type="checkbox" data-chg="knot" data-id="' + k.id + '"' + (state.knots[k.id] ? " checked" : "") + "><span>I can tie it without looking</span></label></li></ul></div>";
+    });
+    box.innerHTML = '<div class="stack" style="gap:12px">' + h + "</div>";
+  }
+
+  function toolMayday(box) {
+    box.innerHTML = '<div class="card"><div class="stack"><h3>Mayday builder</h3><p class="note">Fill in a practice boat, then read the script aloud, slowly. Never transmit a practice Mayday on a real radio.</p></div><div class="grid2"><div class="field"><label class="lab" for="mdName">Boat name</label><input id="mdName" value="Maestral" autocomplete="off"></div><div class="field"><label class="lab" for="mdId">Call sign or MMSI</label><input id="mdId" value="238123456" autocomplete="off"></div></div><div class="field"><label class="lab" for="mdPos">Position</label><input id="mdPos" value="two miles south of Hvar town, 43 degrees 08 north, 016 degrees 26 east" autocomplete="off"></div><div class="grid2"><div class="field"><label class="lab" for="mdWhat">What has happened</label><select id="mdWhat"><option>on fire</option><option>taking on water and sinking</option><option>aground and breaking up</option><option>a person overboard, not recovered</option><option>a crew member with a life-threatening injury</option></select></div><div class="field"><label class="lab" for="mdPob">People aboard</label><input id="mdPob" type="number" min="1" value="4" inputmode="numeric"></div></div><div class="script" id="mdOut"></div><p class="note">Radio first: lift the red cover and hold the distress button for about five seconds, then speak on channel 16. In Croatia the sea rescue centre also answers the phone on 195.</p></div>';
+    mayday();
+  }
+  function mayday() {
+    var out = $("#mdOut"); if (!out) return;
+    var n = ($("#mdName").value || "boat name").trim().toUpperCase(), id = $("#mdId").value.trim(), pos = $("#mdPos").value.trim() || "position", what = $("#mdWhat").value, pob = $("#mdPob").value || "?";
+    out.textContent = "MAYDAY, MAYDAY, MAYDAY.\nThis is sailing catamaran " + n + ", " + n + ", " + n + (id ? ", " + id.split("").join(" ") : "") + ".\nMAYDAY " + n + ".\nMy position is " + pos + ".\nI am " + what + ".\nI require immediate assistance.\n" + pob + " persons on board.\nOver.";
+  }
+
+  /* ---------- logbook ---------- */
+  function barRow(label, val, goal, mark, unit) {
+    var pct = Math.min(100, val / goal * 100);
+    return '<div class="bar"><span>' + label + '</span><span class="num note">' + fmt(val) + " / " + goal.toLocaleString("en-US") + " " + unit + '</span><div class="track"><div class="fill" style="width:' + pct + '%"></div>' + (mark ? '<div class="mk" style="left:' + (mark / goal * 100) + '%" title="Yachtmaster Coastal"></div>' : "") + "</div></div>";
+  }
+  function renderLogbook() {
+    var t = totals(), E = C.expert, today = new Date().toISOString().slice(0, 10);
+    var h = '<div class="stack"><span class="lab">Logbook</span><h1>Sea time is the real qualification</h1><p class="lede">Log every day afloat. Examiners, insurers and charter bases all ask for it, and you cannot reconstruct it later.</p></div>';
+    h += '<div class="card"><div class="row" style="justify-content:space-between"><h3>Towards Yachtmaster Offshore</h3><span class="note">▍marks Yachtmaster Coastal</span></div>' + barRow("Nautical miles", t.nm, E.nm, 800, "nm") + barRow("Days at sea", t.days, E.days, 30, "days") + barRow("Days as skipper", t.skipper, E.skipper, 2, "days") + barRow("Night hours", t.night, E.night, 0, "hours") + barRow("Passages over 60 nm", t.passages, E.passages, 0, "") + '<p class="note">At least half of Yachtmaster sea time should be in tidal waters, which Dalmatia cannot give you.</p></div>';
+    h += '<form class="card" id="logForm" novalidate><h3>Add a day or a trip</h3><div class="grid2"><div class="field"><label class="lab" for="lgDate">Date</label><input type="date" id="lgDate" value="' + today + '"></div><div class="field"><label class="lab" for="lgRole">Your role</label><select id="lgRole"><option value="crew">Crew</option><option value="skipper">Skipper</option></select></div></div><div class="field"><label class="lab" for="lgRoute">From and to</label><input id="lgRoute" placeholder="Trogir to Maslinica" autocomplete="off"></div><div class="grid3"><div class="field"><label class="lab" for="lgNm">Miles</label><input id="lgNm" type="number" min="0" step="0.1" inputmode="decimal"></div><div class="field"><label class="lab" for="lgDays">Days</label><input id="lgDays" type="number" min="0" step="0.5" value="1" inputmode="decimal"></div><div class="field"><label class="lab" for="lgNight">Night hrs</label><input id="lgNight" type="number" min="0" step="0.5" inputmode="decimal"></div></div><div class="grid2"><div class="field"><label class="lab" for="lgBoat">Boat</label><select id="lgBoat"><option>Catamaran</option><option>Monohull</option><option>Dinghy or other</option></select></div><div class="field"><label class="lab" for="lgNote">Notes</label><input id="lgNote" placeholder="2 stern-to berths, reefed once" autocomplete="off"></div></div><ul class="checks"><li><label><input type="checkbox" id="lgPass"><span>This was one non-stop passage</span></label></li></ul><div class="row"><button class="btn go" type="submit">Add to logbook</button><span class="note" id="lgErr" role="alert"></span></div></form>';
+    h += '<div class="card"><h3>Entries</h3>';
+    if (!state.log.length) h += '<p class="note">Nothing logged yet. Your first entry will be the guest sail in Phase 0.</p>';
+    state.log.slice().sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); }).forEach(function (e) {
+      h += '<div class="entry"><div><b>' + esc(e.route || "Day sail") + '</b> <span class="pill' + (e.role === "skipper" ? " sk" : "") + '">' + (e.role === "skipper" ? "Skipper" : "Crew") + "</span></div>" + '<button class="link" data-act="delLog" data-id="' + esc(e.id) + '">' + (ui.pendingDel === e.id ? "Tap again to delete" : "Delete") + '</button><div class="meta num">' + esc(e.date) + " · " + fmt(num(e.nm)) + " nm · " + fmt(num(e.days)) + (num(e.days) === 1 ? " day" : " days") + (num(e.night) ? " · " + fmt(num(e.night)) + " night hrs" : "") + " · " + esc(e.boat || "") + (e.passage ? " · passage" : "") + (e.note ? "<br>" + esc(e.note) : "") + "</div></div>";
+    });
+    h += "</div>";
+    h += '<div class="card"><h3>Move your progress</h3><p class="note">Progress saves in the browser you use. To carry it between your phone, your laptop, the GitHub copy and the Claude copy, copy the code here and load it on the other one.</p><div class="row"><button class="btn sm" data-act="copyProgress">Copy progress code</button><span class="note" id="cpMsg" role="status"></span></div><div class="field"><label class="lab" for="impIn">Paste a progress code</label><textarea id="impIn" rows="3" spellcheck="false" autocomplete="off"></textarea></div><div class="row"><button class="btn sm" data-act="importProgress">' + (ui.pendingImport ? "Tap again to replace this device\'s progress" : "Load progress") + '</button><span class="note" id="impMsg" role="alert"></span></div></div>';
+    $("#view-logbook").innerHTML = h;
+  }
+
+  /* ---------- coach ---------- */
+  var samplePromise = null;
+  function getSample() { if (!samplePromise) samplePromise = (window.claude && typeof window.claude.use === "function") ? window.claude.use("sample") : Promise.resolve(null); return samplePromise; }
+  function coachBrief() {
+    var t = totals(), cur = Math.min(currentPhaseIndex(), 5), ph = C.phases[cur];
+    var passed = C.modules.filter(quizPassed).map(function (m) { return m.t; });
+    return "You are the sailing instructor inside a training app called Two Hulls. You coach one adult who started as a complete beginner. Their goal: within two to three years, own a cruising catamaran based in Dalmatia, Croatia, spend two months island hopping, and cross the Adriatic to Italy as skipper.\n" +
+      "Their plan has six phases: ground school at home; first sails on a small keelboat (ASA 101, 103); bareboat and catamaran courses (ASA 104, 114, VHF certificate, IPC); a Dalmatia apprenticeship season on charter cats; passage making including the Adriatic crossing and RYA Yachtmaster Coastal; then ownership.\n" +
+      "Where they are now: phase " + cur + " (" + ph.name + "). Lessons read: " + lessonsDone() + " of " + allLessons().length + ". Module checks passed: " + (passed.length ? passed.join(", ") : "none yet") + ". Logbook: " + fmt(t.nm) + " nautical miles, " + fmt(t.days) + " days, " + fmt(t.skipper) + " days as skipper, " + fmt(t.night) + " night hours.\n" +
+      "How to answer: plain text only, no markdown symbols, no headings. Short paragraphs. Under 170 words unless asked for more. Explain every sailing term the first time you use it. Be specific to cruising catamarans and to the Croatian Adriatic (maestral, bura, jugo, nevera, stern-to berthing with lazy lines). Use knots, nautical miles and metres. When the topic is law, licences, border rules or anything safety-critical, say plainly what they must confirm with a school, the harbourmaster or the current regulations, and never invent a regulation, a channel or a number. If they ask for a scenario drill, describe one realistic situation in a few sentences, ask what they would do, and stop. When they answer, tell them what was right, what was missing, and the textbook response. End most answers with one short question that checks understanding.";
+  }
+  function renderCoach() {
+    var h = '<div class="stack"><span class="lab">Coach</span><h1>Ask anything, or ask to be tested</h1><p class="lede">The coach knows your plan and your progress. It is Claude answering, so treat it as a knowledgeable tutor and confirm anything legal or safety-critical before relying on it.</p></div>';
+    h += '<div class="chips">' + ["Give me a scenario drill", "Quiz me on what I have read so far", "What should I do this week?", "Explain bura to a beginner", "Critique my plan for Split to Vis"].map(function (q) { return '<button class="chip" data-act="quick">' + q + "</button>"; }).join("") + "</div>";
+    h += '<div class="chat" id="chat" aria-live="polite"></div><form class="ask" id="askForm"><textarea id="askIn" rows="2" placeholder="Why do catamarans struggle to tack?" aria-label="Your question"></textarea><button class="btn go" type="submit" id="askBtn">Send</button></form>';
+    $("#view-coach").innerHTML = h;
+    var chat = $("#chat");
+    if (!ui.chat.length) addBubble(chat, "sys", "Try a scenario drill first. The coach describes a situation on the water, you say what you would do, and it tells you what you missed.");
+    ui.chat.forEach(function (m) { addBubble(chat, m.role === "user" ? "u" : "c", m.content); });
+  }
+  function addBubble(chat, cls, text) { var d = document.createElement("div"); d.className = "msg " + cls; d.textContent = text; chat.appendChild(d); return d; }
+  function sendCoach(text) {
+    text = (text || "").trim(); if (!text || ui.busy) return;
+    var chat = $("#chat"); if (!chat) return;
+    ui.busy = true; $("#askBtn").disabled = true; $("#askIn").value = "";
+    ui.chat.push({ role: "user", content: text }); addBubble(chat, "u", text);
+    var bubble = addBubble(chat, "c", "Thinking…");
+    bubble.scrollIntoView({ block: "nearest" });
+    var hist = ui.chat.slice(-11); while (hist.length && hist[0].role !== "user") hist.shift();
+    var msgs = hist.map(function (m, i) { return { role: m.role, content: i === 0 ? coachBrief() + "\n\nThe learner says: " + m.content : m.content }; });
+    function finish() { ui.busy = false; var b = $("#askBtn"); if (b) b.disabled = false; }
+    getSample().then(function (sample) {
+      if (!sample) { ui.chat.pop(); bubble.className = "msg sys"; bubble.textContent = "The coach runs inside Claude, so it does not answer in this copy. Open the Claude copy of Two Hulls to use it: " + CLAUDE_URL; return finish(); }
+      return sample(msgs, { cache: false, onText: function (e) { if (e && e.text) bubble.textContent = e.text; } }).then(function (res) {
+        var out = (res && res.text) || bubble.textContent; bubble.textContent = out; ui.chat.push({ role: "assistant", content: out }); finish();
+      });
+    }).catch(function (e) {
+      ui.chat.pop(); bubble.className = "msg sys";
+      bubble.textContent = e && e.code === "rate_limited" ? "The coach is busy. Wait a minute, then ask again." : e && e.code === "not_granted" ? "The coach was not given permission to answer here. Reload and allow it when asked." : "The coach could not answer just now. Try again in a moment.";
+      finish();
+    });
+  }
+
+  /* ---------- routing and events ---------- */
+  function render() {
+    if (ui.view === "plan") renderPlan(); else if (ui.view === "learn") renderLearn(); else if (ui.view === "practice") renderPractice(); else if (ui.view === "logbook") renderLogbook(); else renderCoach();
+  }
+  function show(view, keepScroll) {
+    if (VIEWS.indexOf(view) < 0) view = "plan";
+    if (view !== "practice") stopSim();
+    ui.view = view;
+    VIEWS.forEach(function (v) { $("#view-" + v).hidden = v !== view; });
+    $$(".tabs a").forEach(function (a) { var on = a.dataset.tab === view; a.classList.toggle("on", on); if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+    render(); if (!keepScroll) window.scrollTo(0, 0);
+  }
+  function go(view) { if (location.hash === "#" + view) show(view); else location.hash = view; }
+
+  var actions = {
+    openLesson: function (t, id) { ui.lessonId = id; ui.quiz = null; var f = findLesson(id); if (f) ui.moduleId = f.m.id; if (ui.view === "learn") { renderLearn(); window.scrollTo(0, 0); } else go("learn"); },
+    closeLesson: function () { ui.lessonId = null; renderLearn(); window.scrollTo(0, 0); },
+    toggleDone: function (t, id) { if (state.done[id]) delete state.done[id]; else state.done[id] = 1; touch(); },
+    startQuiz: function (t, id) { var m = C.modules.filter(function (x) { return x.id === id; })[0]; if (!m) return; ui.moduleId = id; ui.lessonId = null; ui.quiz = { m: m, order: shuffle(m.quiz.map(function (_, i) { return i; })), i: 0, score: 0, picked: null }; renderLearn(); window.scrollTo(0, 0); },
+    pick: function (t, id) { var q = ui.quiz; if (!q || q.picked != null) return; q.picked = +id; if (q.picked === q.m.quiz[q.order[q.i]].c) q.score++; renderLearn(); },
+    quizNext: function () { var q = ui.quiz; if (!q) return; q.i++; q.picked = null; if (q.i >= q.order.length) { var prev = state.quiz[q.m.id]; if (prev == null || q.score > prev) { state.quiz[q.m.id] = q.score; touch(false); } } renderLearn(); window.scrollTo(0, 0); },
+    closeQuiz: function () { ui.quiz = null; renderLearn(); window.scrollTo(0, 0); },
+    askCoach: function (t, id) { var f = findLesson(id); if (!f) return; ui.pendingAsk = 'Explain the lesson "' + f.l.t + '" from module ' + f.m.n + " in a different way from a textbook, with one concrete example on a catamaran in Dalmatia, then ask me two questions to check I understood."; go("coach"); },
+    tool: function (t, id) { ui.tool = id; ui.drill = null; renderPractice(); },
+    simReset: function () { if (!sim) return; var w = sim.wind, raf = sim.raf; sim = simFresh(w); sim.raf = raf; $$(".eng button").forEach(function (b) { b.classList.toggle("on", b.dataset.v === "0"); }); },
+    drillPick: function (t, id) { var d = ui.drill; if (!d || d.picked != null) return; d.picked = +id; if (d.picked === C[d.kind][d.order[d.i]].c) d.score++; toolDrill($("#tool")); },
+    drillNext: function () { var d = ui.drill; if (!d) return; d.i++; d.picked = null; if (d.i >= d.order.length) { var prev = state.drills[d.kind]; if (prev == null || d.score > prev) { state.drills[d.kind] = d.score; touch(false); } } toolDrill($("#tool")); },
+    drillAgain: function () { ui.drill = null; toolDrill($("#tool")); },
+    delLog: function (t, id) { if (ui.pendingDel !== id) { ui.pendingDel = id; renderLogbook(); return; } ui.pendingDel = null; state.log = state.log.filter(function (e) { return e.id !== id; }); touch(); },
+    quick: function (t) { sendCoach(t.textContent); },
+    copyProgress: function () {
+      var code = JSON.stringify(state), msg = $("#cpMsg"), box = $("#impIn");
+      function fallback() { box.value = code; box.focus(); box.select(); msg.textContent = "Selected below. Copy it with your device's copy command."; }
+      try { navigator.clipboard.writeText(code).then(function () { msg.textContent = "Copied. Paste it into the other copy of the app."; }, fallback); } catch (e) { fallback(); }
+    },
+    importProgress: function () {
+      var raw = ($("#impIn").value || "").trim(), msg = $("#impMsg"), data;
+      try { data = JSON.parse(raw); } catch (e) { data = null; }
+      if (!data || typeof data !== "object" || !data.done || !Array.isArray(data.log)) { ui.pendingImport = null; msg.textContent = "That is not a progress code. Copy it again from the other device."; return; }
+      if (ui.pendingImport !== raw) { ui.pendingImport = raw; var b = $('[data-act="importProgress"]'); if (b) b.textContent = "Tap again to replace this device's progress"; return; }
+      ui.pendingImport = null; state = normalize(data); touch();
+    }
+  };
+
+  document.addEventListener("click", function (e) {
+    var eng = e.target.closest("[data-eng]"); if (eng) { setEngine(eng.dataset.eng, +eng.dataset.v); return; }
+    var tab = e.target.closest(".tabs a"); if (tab && tab.dataset.tab === ui.view) { e.preventDefault(); ui.lessonId = null; ui.quiz = null; render(); window.scrollTo(0, 0); return; }
+    var t = e.target.closest("[data-act]"); if (!t) return;
+    var fn = actions[t.dataset.act]; if (fn) { e.preventDefault(); fn(t, t.dataset.id); }
+  });
+  document.addEventListener("change", function (e) {
+    var t = e.target, k = t.dataset && t.dataset.chg; if (!k) return;
+    var bag = k === "step" ? state.steps : state.knots;
+    if (t.checked) bag[t.dataset.id] = 1; else delete bag[t.dataset.id];
+    touch(k === "step");
+    if (k === "knot") { var lab = $("#tool .lab.num"); if (lab) lab.textContent = C.knots.filter(function (x) { return state.knots[x.id]; }).length + " of " + C.knots.length + " learned"; }
+  });
+  document.addEventListener("input", function (e) {
+    var id = e.target.id;
+    if (id === "ang") drawDial(+e.target.value);
+    else if (id === "wind") { if (sim) sim.wind = +e.target.value; $("#windv").textContent = e.target.value; }
+    else if (id && id.indexOf("md") === 0) mayday();
+  });
+  document.addEventListener("toggle", function (e) {
+    var d = e.target; if (!d.dataset) return;
+    if (d.dataset.phase) ui.openPhase[d.dataset.phase] = d.open;
+    else if (d.dataset.mod && d.open) ui.moduleId = d.dataset.mod;
+  }, true);
+  document.addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (e.target.id === "askForm") return sendCoach($("#askIn").value);
+    if (e.target.id !== "logForm") return;
+    var nm = num($("#lgNm").value), days = num($("#lgDays").value), err = $("#lgErr");
+    if (!nm && !days) { err.textContent = "Enter the miles or the days for this entry."; return; }
+    state.log.push({ id: "e" + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36), date: $("#lgDate").value || new Date().toISOString().slice(0, 10), route: $("#lgRoute").value.trim().slice(0, 120), nm: nm, days: days, night: num($("#lgNight").value), role: $("#lgRole").value === "skipper" ? "skipper" : "crew", boat: $("#lgBoat").value, note: $("#lgNote").value.trim().slice(0, 240), passage: $("#lgPass").checked ? 1 : 0 });
+    touch();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.target.id === "askIn" && e.key === "Enter" && !e.shiftKey) { e.preventDefault(); return sendCoach(e.target.value); }
+    if (!sim || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+    var map = { q: ["p", 1], a: ["p", 0], z: ["p", -1], e: ["s", 1], d: ["s", 0], c: ["s", -1] }, m = map[e.key.toLowerCase()];
+    if (m) setEngine(m[0], m[1]);
+  });
+  window.addEventListener("hashchange", function () { show(location.hash.slice(1)); if (ui.view === "coach" && ui.pendingAsk) { var q = ui.pendingAsk; ui.pendingAsk = null; sendCoach(q); } });
+
+  if (window.claude && window.claude.hot && typeof window.claude.hot.snapshot === "function") {
+    window.claude.hot.snapshot(function () { return { moduleId: ui.moduleId, lessonId: ui.lessonId, tool: ui.tool }; });
+  }
+  show(location.hash.slice(1) || "plan", true);
+  initCloud();
+})();

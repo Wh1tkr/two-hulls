@@ -1,0 +1,32 @@
+# Instructions for coding agents (Codex, Claude Code)
+
+Two Hulls is a static, single-page training app for a beginner learning to skipper a cruising catamaran in Croatia. It is served by GitHub Pages from the repository root. Keep it that way: plain HTML, CSS and JavaScript, no build step, no frameworks, no npm dependencies.
+
+## Where things live
+
+- `content.js` sets `window.COURSE`. All teaching content is data here: `phases`, `modules` (each with `lessons` and `quiz`), `knots`, `giveway`, `lights`, `licences`, `sources`.
+- `app.js` renders everything from `window.COURSE`. Add content in `content.js`; change `app.js` only for new behaviour.
+- `index.html` holds the layout and all CSS. Colours are CSS variables in `:root`, with a dark theme block. Use the variables, never raw colours.
+
+## Content shapes
+
+- Lesson: `{ id, t, mins, body: [paragraph | [bullet, ...]], drill, verify? }`. Body strings may contain `<b>` and `<em>` only.
+- Quiz item: `{ q, a: [4 options], c: index of the correct option, why }`.
+- Ids must be unique and must never be renamed: saved progress is keyed by them. Add new ids instead.
+
+## Accuracy rules
+
+- Every licence rule, regulation, radio channel, phone number or border rule must be backed by an entry in `sources`. If you cannot cite it, do not add it.
+- Anything that may change (licence limits, broadcast schedules, Schengen rules) gets a `verify` note on its lesson.
+- Use nautical miles, knots and metres. Europe uses IALA buoyage Region A (red to port entering harbour).
+- Write in plain, active English for a beginner. Explain each term the first time it appears.
+
+## Saving
+
+Progress is stored in `localStorage` under `twohulls.v1`. Inside Claude the app also syncs through `window.claude.use("db")`, and the Coach uses `window.claude.use("sample")`. Both are optional: the code must keep working when `window.claude` is absent, as it is on GitHub Pages.
+
+## Before you commit
+
+1. `node --check content.js && node --check app.js`
+2. Open `index.html` in a browser at phone width (390 px). Check there is no sideways scrolling and no console errors.
+3. Every quiz `c` index must point at an existing option.
