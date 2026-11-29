@@ -94,7 +94,7 @@ window.COURSE = {
         ],
         [
           "p2d",
-          "Apply for the IPC, the International Proficiency Certificate that lets an ASA sailor skipper rented boats in Europe"
+          "Apply for the ASA IPC, the International Proficiency Certificate that lets an ASA sailor skipper rented boats in Europe"
         ],
         [
           "p2e",
@@ -102,7 +102,7 @@ window.COURSE = {
         ],
         [
           "p2f",
-          "Power: US Powerboating Inshore Powerboat Cruising (a live-aboard course), then ask US Sailing for a combined sail and power IPC",
+          "Power: US Powerboating Inshore Powerboat Cruising (a live-aboard course), then apply to US Sailing for a power IPC (boats 26 to 52 feet). It sits alongside your ASA IPC for sail",
           "power"
         ]
       ]
@@ -266,7 +266,7 @@ window.COURSE = {
     ],
     [
       "ASA IPC (International Proficiency Certificate)",
-      "Yes",
+      "Yes, up to 500 GT, any area",
       "Yes"
     ],
     [
@@ -281,7 +281,7 @@ window.COURSE = {
     ],
     [
       "RYA Yachtmaster Offshore",
-      "Yes, no limit",
+      "Yes, up to 500 GT, any area",
       "Yes"
     ],
     [
@@ -391,6 +391,14 @@ window.COURSE = {
     [
       "About the UK ICC issued by the RYA",
       "https://www.rya.org.uk/our-services/icc/about/"
+    ],
+    [
+      "US Sailing IPC application: sail and power requirements",
+      "https://www.ussailing.org/wp-content/uploads/2023/04/US-SAILING-INTERNATIONAL-PROFICIENCY-CERTIFICATE-4.23-1.pdf"
+    ],
+    [
+      "European black and grey water rules, Noonsite",
+      "https://www.noonsite.com/report/european-black-and-grey-water-regulations/"
     ]
   ],
   "modules": [
@@ -427,7 +435,7 @@ window.COURSE = {
             "The <b>mast</b> is the tall pole standing up from the boat. The <b>boom</b> is the pole that sticks out sideways from the mast, just above head height.",
             "A cruising cat has two sails. The <b>mainsail</b> (or <b>main</b>) is the big sail behind the mast; its bottom edge is fixed along the boom. The <b>genoa</b>, also called the <b>jib</b>, is the sail in front of the mast. On most cats it rolls up around a wire like a window blind.",
             "Wires hold the mast up: the <b>shrouds</b> at the sides and the <b>forestay</b> at the front. The mast, boom and wires together are the <b>rig</b>.",
-            "On a boat, ropes are called <b>lines</b>, and each line has a job:",
+            "On a boat, ropes are called <b>lines</b>. These are the lines, and the fittings that work them, that you will use most:",
             [
               "<b>Halyard</b>: pulls a sail up the mast.",
               "<b>Sheet</b>: pulls a sail in or lets it out, so it meets the wind at the right angle. A sheet is a rope, not a sail.",
@@ -449,7 +457,7 @@ window.COURSE = {
             [
               "Two <b>diesel engines</b>, one at the back of each hull. Each turns its own <b>propeller</b>: the spinning blades under the water that push the boat.",
               "Two <b>rudders</b>: flat blades under the back of each hull that steer the boat. One wheel turns both.",
-              "Tanks for drinking water, for diesel fuel, and a <b>holding tank</b> for each toilet, which stores the waste until you can empty it far out at sea.",
+              "Tanks for drinking water, for diesel fuel, and a <b>holding tank</b> for each toilet, which stores the waste until you can pump it out at a marina or empty it well offshore (lesson 8.5).",
               "<b>House batteries</b> run the lights, fridge and instruments. The engines, solar panels and <b>shore power</b> (a cable plugged in at the marina) charge them.",
               "A <b>windlass</b>: the electric winch at the front that raises and lowers the anchor.",
               "The <b>bilge</b>: the lowest space inside each hull, where any leaking water collects. <b>Bilge pumps</b> pump it out.",
@@ -505,10 +513,10 @@ window.COURSE = {
         {
           "q": "A catamaran is carrying too much sail. How does it warn you?",
           "a": [
-            "It heels sharply",
+            "It leans over sharply",
             "It barely warns you at all",
-            "The wheel locks",
-            "An alarm sounds"
+            "The wheel gets very light",
+            "The bows lift out of the water"
           ],
           "c": 1,
           "why": "A cat stays flat. You reef from wind speed numbers, not from feel."
@@ -517,9 +525,9 @@ window.COURSE = {
           "q": "What is a seacock?",
           "a": [
             "A valve where a pipe passes through the hull",
-            "A type of anchor",
-            "The engine cooling pump",
-            "A knot"
+            "A pump that clears water from the bilge",
+            "The tap that turns the engine's fuel on",
+            "A metal fitting on deck for tying lines to"
           ],
           "c": 0,
           "why": "If a hose fails, closing its seacock stops the water coming in."
@@ -527,10 +535,10 @@ window.COURSE = {
         {
           "q": "In a marina at slow speed, what moves a cruising cat most?",
           "a": [
-            "The rudders",
-            "The keel",
+            "The rudders, even at slow speed",
+            "The weight of the crew",
             "Wind on its high sides",
-            "The tide"
+            "The current in the harbour"
           ],
           "c": 2,
           "why": "Windage dominates at low speed, so you steer with the two engines."
@@ -652,10 +660,10 @@ window.COURSE = {
         {
           "q": "Your cat stops halfway through a tack, pointing straight into the wind. What is this called, and the simplest fix?",
           "a": [
-            "A gybe; let the main out",
+            "A gybe; let the mainsail right out",
             "In irons; use an engine to finish the turn",
-            "A reef; drop the anchor",
-            "A capsize; do nothing"
+            "Stalled; turn the wheel hard and wait",
+            "A reef; roll away half of the jib"
           ],
           "c": 1,
           "why": "Cats stall in tacks more easily than monohulls. A touch of engine pushes the bow through."
@@ -663,10 +671,10 @@ window.COURSE = {
         {
           "q": "Before a gybe you should…",
           "a": [
-            "Let the mainsheet right out",
+            "Let the mainsheet right out so the boom swings freely",
             "Pull the mainsheet in and centre the traveller",
-            "Lower the jib",
-            "Speed up as much as possible"
+            "Slide the traveller right out to one side",
+            "Roll the jib away and speed up"
           ],
           "c": 1,
           "why": "A short swing means a gentle gybe. A long swing is violent."
@@ -685,10 +693,10 @@ window.COURSE = {
         {
           "q": "On a catamaran, when do you reef?",
           "a": [
-            "When the boat leans past 20 degrees",
-            "When the builder's table says so for the wind speed, and before dark",
-            "Only above Force 8",
-            "When the crew complain"
+            "When the boat starts to lean past 20 degrees",
+            "When the builder's table says so, and before dark",
+            "Only once the wind reaches gale force",
+            "Once the wheel feels heavy, and not before"
           ],
           "c": 1,
           "why": "No heel means no natural warning. You go by the numbers."
@@ -886,7 +894,7 @@ window.COURSE = {
               "Same tack: the windward boat (the one nearer the wind) gives way.",
               "Overtaking: the boat coming up from behind keeps clear, whatever the tacks. This applies to every vessel."
             ],
-            "If you're on port tack and can't tell which tack the other boat is on, assume you give way.",
+            "If you're on port tack and see a sailboat upwind of you, but can't tell which tack she is on, assume you give way.",
             "When you give way, do it early and make it obvious: a big turn the other skipper can't miss. The other boat must <b>stand on</b>: keep the same course and speed so you can predict it."
           ],
           "drill": "Work through Who gives way under Practice until you score ten out of ten twice in a row."
@@ -913,7 +921,7 @@ window.COURSE = {
           "body": [
             "Vessels that find it harder to get out of the way have priority. From most priority to least:",
             [
-              "<b>Not under command</b>: can't steer, for example broken down.",
+              "<b>Not under command</b>: can't steer, for example broken down. By day she hangs two black balls, one above the other; at night, two red lights.",
               "<b>Restricted in ability to manoeuvre</b>: doing work that stops it moving freely, such as dredging (digging the seabed) or supporting divers.",
               "<b>Constrained by draught</b>: a big, deep ship that must stay in deep water.",
               "<b>Fishing</b> with nets, or with a <b>trawl</b> (a net dragged behind the boat).",
@@ -977,10 +985,10 @@ window.COURSE = {
         {
           "q": "You are motoring with the mainsail up. A yacht under sail alone is converging. Who gives way?",
           "a": [
-            "She does, you have a sail up",
-            "You do, you are a power-driven vessel",
+            "She does: you have a sail up",
+            "You do: you are a power-driven vessel",
             "Whoever is on port tack",
-            "Nobody"
+            "The larger of the two boats"
           ],
           "c": 1,
           "why": "An engine driving the boat makes you power-driven, whatever is hoisted."
@@ -988,10 +996,10 @@ window.COURSE = {
         {
           "q": "Both under engine. A motorboat is crossing from your starboard side. You should…",
           "a": [
-            "Hold course and speed",
-            "Give way: slow down or turn to pass behind her",
-            "Speed up to cross ahead",
-            "Sound five blasts"
+            "Hold your course and speed",
+            "Give way: slow down or pass behind her",
+            "Speed up and cross ahead of her",
+            "Turn to port and pass ahead of her"
           ],
           "c": 1,
           "why": "The vessel that has the other on her own starboard side gives way."
@@ -999,10 +1007,10 @@ window.COURSE = {
         {
           "q": "A ferry sounds five short blasts at you. What is it saying?",
           "a": [
-            "Thank you",
+            "I am turning to starboard",
             "I am turning to port",
-            "I do not understand your intentions, get clear",
-            "I am at anchor"
+            "I don't understand what you're doing",
+            "My engines are going astern"
           ],
           "c": 2,
           "why": "Five or more short blasts is the doubt and danger signal."
@@ -1163,10 +1171,10 @@ window.COURSE = {
         {
           "q": "What is the chartplotter trap when planning a route?",
           "a": [
-            "It shows too many rocks",
+            "It only works with a phone signal",
             "Small hazards disappear when you zoom out",
-            "It only works in daylight",
-            "It uses kilometres"
+            "It loses your route when you zoom in",
+            "It can't show buoys or lights"
           ],
           "c": 1,
           "why": "Always zoom in along the whole route before trusting it."
@@ -1174,10 +1182,10 @@ window.COURSE = {
         {
           "q": "Why does the plan include a week in tidal waters?",
           "a": [
-            "Croatia requires it",
-            "The Adriatic is nearly tideless, and Yachtmaster expects tidal experience",
-            "Catamarans need tides to float",
-            "It is cheaper"
+            "Croatian law requires it for all skippers",
+            "The Adriatic has almost no tide, and Yachtmaster expects it",
+            "Catamarans need practice in deeper water",
+            "Rented boats are cheaper outside Croatia"
           ],
           "c": 1,
           "why": "Tides and strong currents are a skill you cannot learn in Dalmatia."
@@ -1199,7 +1207,7 @@ window.COURSE = {
             [
               "<b>DHMZ</b>, Croatia's national weather service, publishes a sea forecast for the Adriatic in English, with warnings.",
               "The VHF radio broadcasts the same forecast several times a day (lesson 6.6).",
-              "Apps such as Windy or PredictWind show the wind on a map, hour by hour. In them, choose the <b>ALADIN</b> model: it is the detailed local forecast for Croatia."
+              "Apps such as Windy or PredictWind show the wind on a map, hour by hour. Compare them with DHMZ's own <b>ALADIN</b> model on its website: a detailed computer forecast made for Croatia's coast and islands."
             ],
             "Read a forecast in this order: warnings first, then the general situation (where areas of high and low air pressure are), then the wind for your area, then the trend for the next few days.",
             "Watch the <b>barometer</b>, the instrument that measures air pressure. Falling pressure brings wind and bad weather; a fast fall means wind is coming soon, often the jugo. Pay more attention to forecast gusts than to the average wind."
@@ -1268,7 +1276,7 @@ window.COURSE = {
           "body": [
             "<b>Coast radio stations</b> read the Adriatic forecast and warnings in Croatian and English on the VHF radio. VHF uses numbered <b>channels</b>, like stations on a car radio.",
             [
-              "<b>Split Radio</b> covers central Dalmatia. It reads forecasts three times a day on its working channels, which include 07, 21, 23, 28, 81 and 84.",
+              "<b>Split Radio</b> covers central Dalmatia. It reads forecasts four times a day on its working channels, which include 07, 21, 23, 28, 81 and 84.",
               "The <b>harbourmaster</b> offices (the government port authority for each area) broadcast a forecast on a constant loop: channel 67 near Split, 73 near Šibenik and Dubrovnik, and 69 near Rijeka.",
               "Channel 16 is for calling and emergencies. Warnings are announced there first, then read out on a working channel."
             ],
@@ -1315,10 +1323,10 @@ window.COURSE = {
         {
           "q": "You sheltered from jugo on the north side of an island. The front passes. What is the risk?",
           "a": [
-            "None",
-            "The wind swings to the north and you are now exposed",
-            "The tide drops",
-            "Fog"
+            "None: the front makes the wind die away",
+            "The wind swings north and you are now exposed",
+            "The sea level drops and you may touch bottom",
+            "Thick fog rolls in for the rest of the day"
           ],
           "c": 1,
           "why": "After a jugo the wind often swings to north-west or bura within minutes."
@@ -1326,10 +1334,10 @@ window.COURSE = {
         {
           "q": "At anchor on a hot afternoon, a dark anvil cloud builds to the west. First action?",
           "a": [
-            "Go for a swim",
+            "Raise the anchor and sail out of the bay",
             "Let out more chain and start the engines",
-            "Hoist the mainsail",
-            "Turn off the VHF"
+            "Go ashore until it has passed",
+            "Hoist the mainsail to steady the boat"
           ],
           "c": 1,
           "why": "A nevera can hit 40 knots in minutes. More chain and engines ready."
@@ -1400,7 +1408,7 @@ window.COURSE = {
             [
               "Mayday, Mayday, Mayday.",
               "This is [boat name], [boat name], [boat name], and your MMSI.",
-              "Mayday [boat name].",
+              "Mayday [boat name], and your MMSI again.",
               "My position is…",
               "What is wrong.",
               "What help you need.",
@@ -1418,7 +1426,7 @@ window.COURSE = {
           "mins": 5,
           "body": [
             "<b>Fire:</b> shout, get everyone outside in lifejackets, turn off the fuel and gas supply, fight the fire only if it is small, and call for help early. Know where each extinguisher is before you need it. Turn the gas off at the bottle after every meal.",
-            "<b>Leaks:</b> find where the water is coming in. Taste it: fresh water means a tank or water hose is leaking; salty means the sea is getting in. Close the seacocks, and plug any hole with the wooden <b>bungs</b> (cone-shaped plugs) kept beside each seacock. A cat with one hull damaged normally stays afloat.",
+            "<b>Leaks:</b> find where the water is coming in. Taste it: fresh water means a tank or water hose is leaking; salty means the sea is getting in. Close the seacocks: a seacock is open when its handle lines up with the pipe, and closed when the handle sits across it. Plug any hole with the wooden <b>bungs</b> (cone-shaped plugs) kept beside each seacock. A cat with one hull damaged normally stays afloat.",
             "<b>Engine failure:</b> you still have a second engine. On one engine the boat turns away from the working side, so steer against it with the rudders and keep some speed on. The usual causes are simple: a blocked fuel filter, a worn <b>impeller</b> (the rubber pump wheel that pushes cooling seawater through the engine), or a rope round the propeller.",
             "If a rope is round a propeller, stop that engine at once. Don't try to power through it."
           ],
@@ -1447,10 +1455,10 @@ window.COURSE = {
         {
           "q": "Someone falls overboard. What is the first thing to do?",
           "a": [
-            "Jump in after them",
-            "Shout \"Man overboard\" and have someone point at them",
-            "Lower the anchor",
-            "Call the marina"
+            "Jump in to help them",
+            "Shout \"Man overboard\" and have someone point",
+            "Call the coast guard on the radio",
+            "Turn the boat around straight away"
           ],
           "c": 1,
           "why": "Alert the crew and never lose sight of the casualty. Then throw flotation and press MOB."
@@ -1469,10 +1477,10 @@ window.COURSE = {
         {
           "q": "The DSC distress button is used by…",
           "a": [
-            "Pressing once briefly",
+            "Pressing it once, briefly",
             "Lifting the cover and holding it about five seconds",
-            "Turning the radio off and on",
-            "Selecting channel 67"
+            "Holding it down while you speak on channel 16",
+            "Pressing it three times in a row"
           ],
           "c": 1,
           "why": "Holding it sends your identity and position. Then you speak on channel 16."
@@ -1491,10 +1499,10 @@ window.COURSE = {
         {
           "q": "Water is rising in a hull. It tastes salty. Next step?",
           "a": [
-            "Ignore it",
+            "Wait to see whether it keeps rising",
             "Check and close the seacocks in that hull",
-            "Fill the water tank",
-            "Open all hatches"
+            "Taste it again in an hour",
+            "Open the hatches to let air in"
           ],
           "c": 1,
           "why": "Salt water means the sea is coming in. Seacocks and hoses are the usual source."
@@ -1502,10 +1510,10 @@ window.COURSE = {
         {
           "q": "Caught in rising wind near an unfamiliar harbour with a narrow entrance open to the waves. Often the safer choice is…",
           "a": [
-            "Run in at full speed",
+            "Run in fast before it gets worse",
             "Stay in open water with room to manoeuvre",
-            "Anchor in the entrance",
-            "Switch off the instruments"
+            "Anchor just outside the entrance",
+            "Follow the coast closely to the next bay"
           ],
           "c": 1,
           "why": "Sea room is safety. A dangerous entrance is worse than open water."
@@ -1600,24 +1608,25 @@ window.COURSE = {
               "Weather: check it every morning and evening. Move on good days; stay put on doubtful ones.",
               "Water: the tanks last a few days if you're careful. Refill at marinas and town quays.",
               "Power: solar panels cover most needs at anchor in summer. Check the battery level every day.",
-              "Holding tanks: empty them well out at sea, never in a bay.",
+              "Holding tanks: never empty them in a harbour, marina or bay. Use a <b>pump-out station</b> (a marina hose that sucks the tank empty) where there is one, or empty the tank well offshore; at least 3 nautical miles out is the usual guide.",
               "Nights: mix anchoring, mooring buoys, town quays and marinas. Marinas cost the most, and cats pay extra for their width.",
               "Maintenance: one hour a week on engine checks, bilges, the rigging, and anything that has started to squeak."
             ],
             "One natural loop from Split: north to the Šibenik islands and the Kornati, back through Šolta, Brač, Hvar and Vis, then south to Korčula, Lastovo and Mljet, and on to the Elaphiti islands near Dubrovnik before working home.",
             "July and August are crowded and expensive. June and September have the same warm sea and half the boats."
           ],
-          "drill": "Sketch a two-month route with a safe harbour for bura and one for jugo near every stop. This is the final exercise of the plan."
+          "drill": "Sketch a two-month route with a safe harbour for bura and one for jugo near every stop. This is the final exercise of the plan.",
+          "verify": "Croatia's rules for emptying small boats' holding tanks are not clearly published. Ask the marina or harbourmaster what applies, and where the nearest pump-out station is."
         }
       ],
       "quiz": [
         {
           "q": "On passage, when should the watch wake the skipper?",
           "a": [
-            "Only in an emergency",
+            "Only in a real emergency",
             "Whenever they are unsure of anything",
-            "Never",
-            "Only at watch change"
+            "Only at the change of watch",
+            "Only if a ship comes within 200 metres"
           ],
           "c": 1,
           "why": "Being woken early is always better than being woken late."
@@ -1636,10 +1645,10 @@ window.COURSE = {
         {
           "q": "The right weather for a first crossing is…",
           "a": [
-            "Bura, for speed",
+            "A steady bura, for a fast sail",
             "The day after a jugo starts",
-            "Settled high pressure with no warnings",
-            "Any day you have booked"
+            "Settled high pressure, no warnings",
+            "Any day you have planned for"
           ],
           "c": 2,
           "why": "Wait for a settled window. A deadline is the most common cause of bad decisions at sea."
@@ -1647,10 +1656,10 @@ window.COURSE = {
         {
           "q": "How should you cross a shipping lane?",
           "a": [
-            "Along it, slowly",
+            "Along it, slowly, keeping to the edge",
             "At a right angle, passing behind ships",
             "Diagonally, ahead of ships",
-            "Anchored"
+            "At night, when ships are fewer"
           ],
           "c": 1,
           "why": "A right angle gets you across fastest, and passing behind them removes any doubt."
@@ -1659,9 +1668,9 @@ window.COURSE = {
           "q": "Sailing a private boat from Croatia to Italy, the border formalities are…",
           "a": [
             "Full customs clearance out and in",
-            "None for pleasure craft, as both are in Schengen, but carry all documents",
-            "A visa on arrival",
-            "Impossible by sea"
+            "None for pleasure boats, but carry all documents",
+            "A visa, checked on arrival in Italy",
+            "An exit stamp from the Croatian police"
           ],
           "c": 1,
           "why": "No border control for pleasure craft between Schengen countries since 2023. Documents must still be aboard."
@@ -1691,8 +1700,8 @@ window.COURSE = {
           "mins": 4,
           "body": [
             "Croatian rules limit what each skipper certificate lets you take charge of, by the boat's length and by its <b>gross tonnage</b> (<b>GT</b>). Despite the name, GT measures the space inside a boat, not its weight.",
-            "Catamarans have lots of space for their length. Cats longer than about 42 feet can be over 30 GT, which is beyond what basic licences allow.",
-            "On the Croatian ministry's list, ASA 104 covers yachts up to 18 m, ASA 106 up to 24 m, and the RYA Coastal Skipper and Yachtmaster certificates up to 500 GT.",
+            "Catamarans have lots of space for their length. Cats longer than about 42 feet can be over 30 GT, the limit of Croatia's own basic boat licence (category B). That matters if you later take a Croatian licence. Most foreign certificates on the list are limited by length instead.",
+            "On the Croatian ministry's list, ASA 104 covers yachts up to 18 m, ASA 106 up to 24 m, the ASA IPC up to 500 GT, and the RYA Coastal Skipper and Yachtmaster certificates up to 500 GT.",
             "So choose the boat and the certificate together. Ask the seller for the boat's official GT in writing, and show it with your certificate at the harbourmaster's office before you pay a deposit.",
             "Croatia announced changes to its licence rules in 2026, including compulsory practical training. Expect the details to change before you buy."
           ],
@@ -1767,10 +1776,10 @@ window.COURSE = {
         {
           "q": "Before paying a deposit on a catamaran in Croatia you should…",
           "a": [
-            "Check that your certificate covers its length and GT",
-            "Repaint it",
-            "Rename it",
-            "Sell your logbook"
+            "Check your certificate covers its length and GT",
+            "Have it repainted so the survey is easier",
+            "Register it in your name to hold the price",
+            "Book a marina berth for it near Split"
           ],
           "c": 0,
           "why": "A licence that does not cover the boat means you cannot legally skipper it."
@@ -1778,10 +1787,10 @@ window.COURSE = {
         {
           "q": "Why does VAT status matter on a used boat?",
           "a": [
-            "It affects sail trim",
-            "Without proof of payment you may owe it",
-            "It sets the boat's speed",
-            "It does not matter"
+            "It decides which licence you need",
+            "Without proof it was paid, you may owe it",
+            "It sets the marina fees you pay",
+            "It only matters for charter boats"
           ],
           "c": 1,
           "why": "An unpaid VAT liability can transfer to the buyer."
@@ -1800,10 +1809,10 @@ window.COURSE = {
         {
           "q": "After taking delivery, the first cruise should be…",
           "a": [
-            "Straight to Italy",
+            "Straight across to Italy",
             "Two weeks within a day's sail of home",
-            "A night crossing",
-            "A race"
+            "A night passage to test the lights",
+            "A long trip out to the far islands"
           ],
           "c": 1,
           "why": "Faults show up early on a new-to-you boat. Find them near your marina."
@@ -1867,7 +1876,7 @@ window.COURSE = {
               "Boats under 15 metres must stay at least 50 metres from the shore (bigger boats further). This applies to sailing boats too."
             ],
             "Some harbours and bays post their own lower limits, so read the signs and the pilot book.",
-            "At speed, everything happens faster. At 20 knots you cover a nautical mile in three minutes, so the lookout matters even more. Watch especially for swimmers, divers (they show a red or blue-and-white flag; keep well clear) and small boats.",
+            "At speed, everything happens faster. At 20 knots you cover a nautical mile in three minutes, so the lookout matters even more. Watch especially for swimmers, divers (they show a red flag with a white diagonal stripe, or a blue-and-white flag; keep well clear) and small boats.",
             "Your boat's <b>wash</b> (the waves it leaves behind) can throw people and dishes around on other boats. Slow right down when passing anchored boats, small boats and harbour walls.",
             "Slow down before tight turns, not during them, and warn the crew before any big change of speed."
           ],
@@ -1905,7 +1914,7 @@ window.COURSE = {
           "mins": 5,
           "body": [
             "You still need two things in Croatia: a recognised skipper certificate that covers power boats, and a VHF radio certificate.",
-            "<b>American route.</b> US Sailing's sister programme, <b>US Powerboating</b>, runs the power courses. With its Basic Powerboat Cruising and Inshore Powerboat Cruising certificates, you can get a power IPC. If you also hold the sailing certificates, you can get a combined sail and power IPC.",
+            "<b>American route.</b> US Sailing's sister programme, <b>US Powerboating</b>, runs the power courses. With its Basic Powerboat Cruising and Inshore Powerboat Cruising certificates, US Sailing will issue a power IPC, for boats 26 to 52 feet long. A combined sail and power IPC needs US Sailing's own sailing certificates. If your sailing courses are ASA, as in this plan, you hold two IPCs: the ASA one for sail and the US Sailing one for power.",
             "<b>British route.</b> The RYA's motor cruising courses build up step by step: Start Motor Cruising, Helmsman, then <b>Day Skipper Motor</b> (a four-day course), <b>Coastal Skipper Motor</b> (five days), and finally the Yachtmaster Power exams.",
             "<b>The ICC.</b> The International Certificate of Competence is a certificate many European countries recognise. The RYA can issue it to US citizens, with endorsements for power, sail or both. On Croatia's list, an RYA ICC for power covering coastal waters, up to 24 metres, allows trips across the Adriatic.",
             "Watch the limits. On Croatia's list, the RYA's smaller-boat certificates (Powerboat Level 2 and Advanced Powerboat) cover boats up to 18 metres in Croatian waters only, so not the trip to Italy.",
@@ -1918,10 +1927,10 @@ window.COURSE = {
         {
           "q": "What is a flybridge?",
           "a": [
-            "A gangway to the quay",
-            "A second steering position up on the roof",
-            "A type of anchor",
-            "A bridge between two marinas"
+            "A walkway from the boat to the quay",
+            "A second steering position on the roof",
+            "The deck joining the two hulls",
+            "A raised platform at the bow"
           ],
           "c": 1,
           "why": "It gives a wide view all round, but you often can't see the stern corners from it."
@@ -1940,10 +1949,10 @@ window.COURSE = {
         {
           "q": "Within 300 metres of the Croatian coast, a power cat must…",
           "a": [
-            "Go as fast as is safe",
+            "Go as fast as is safe for the conditions",
             "Stay at or under 8 knots and not plane",
-            "Stop its engines",
-            "Use only one engine"
+            "Keep to 15 knots or less",
+            "Switch off one engine to save fuel"
           ],
           "c": 1,
           "why": "Croatia's 2025 rules: 8 knots maximum and no planing within 300 m of the coast."

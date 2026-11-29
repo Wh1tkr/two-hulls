@@ -218,7 +218,7 @@
   }];
 
   F.m2l2 = [(function () {
-    var cx = 180, cy = 132, R = 92, g = G.water(250);
+    var cx = 180, cy = 132, R = 92, g = G.water(262);
     g += pa("M" + cx + " " + cy + "L" + r(cx - R * Math.sin(50 * Math.PI / 180)) + " " + r(cy - R * Math.cos(50 * Math.PI / 180)) + "A" + R + " " + R + " 0 0 1 " + r(cx + R * Math.sin(50 * Math.PI / 180)) + " " + r(cy - R * Math.cos(50 * Math.PI / 180)) + "Z", "fm op1");
     g += '<circle cx="' + cx + '" cy="' + cy + '" r="' + R + '" class="sl fn" style="stroke-width:1"/>';
     g += G.windArrows(180, 18, 0, 1, 0, 22) + tx(196, 20, "WIND", "tl c2");
@@ -229,7 +229,7 @@
       g += cat(x, y, p[0], 0.5, { boom: p[0] > 0 ? b : -b });
       if (p[2]) { var lx = cx + (R + 30) * Math.sin(a), ly = cy - (R + 22) * Math.cos(a); g += tx(lx, ly + 3, p[1], "tl", p[0] === 180 ? "middle" : p[0] > 0 ? "start" : "end"); }
     });
-    return { cap: "The wind blows down the page. Turn away from it and the sails (magenta) go further out. A catamaran's no-go zone is a little wider than a monohull's.", svg: svg(250, "Points of sail around the wind", g) };
+    return { cap: "The wind blows down the page. Turn away from it and the sails (magenta) go further out. A catamaran's no-go zone is a little wider than a monohull's.", svg: svg(262, "Points of sail around the wind", g) };
   })()];
 
   F.m2l3 = [{

@@ -19,7 +19,8 @@ Two Hulls is a static, single-page training app for a beginner learning to skipp
 - Lesson: `{ id, t, mins, body: [paragraph | [bullet, ...]], drill, verify? }`. Body strings may contain `<b>` and `<em>` only.
 - Quiz item: `{ q, a: [4 options], c: index of the correct option, why }`.
 - Ids must be unique and must never be renamed: saved progress is keyed by them. Add new ids instead.
-- Lesson quiz item: same shape as a module quiz item. Options are shuffled on screen, so never write "all of the above".
+- Lesson quiz item: same shape as a module quiz item. Options are shuffled on screen in every quiz and drill, so never write "all of the above".
+- Wrong answers must be believable to a beginner and about the same length as the right one. No joke options, and the right answer must not be the obviously longest.
 
 ## Figures
 
@@ -38,7 +39,7 @@ Two Hulls is a static, single-page training app for a beginner learning to skipp
 
 ## Saving
 
-Progress is stored in `localStorage` under `twohulls.v1`. Inside Claude the app also syncs through `window.claude.use("db")`, and the Coach uses `window.claude.use("sample")`. Both are optional: the code must keep working when `window.claude` is absent, as it is on GitHub Pages.
+Progress is stored in `localStorage` under `twohulls.v1`. Copies from different devices are combined with `merge()` in `app.js`, never overwritten: every tick or un-tick records its time in `state.t` (call `stamp(bag, id)`), deleted logbook ids go in `state.gone`, and scores keep the best. Any new progress field must be added to `blank()`, `normalize()` and `merge()`. Inside Claude the app also syncs through `window.claude.use("db")`, and the Coach uses `window.claude.use("sample")`. Both are optional: the code must keep working when `window.claude` is absent, as it is on GitHub Pages.
 
 ## Before you commit
 

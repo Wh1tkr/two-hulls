@@ -14,14 +14,30 @@
   function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
 
   /* ---------- state ---------- */
-  function blank() { return { v: 1, done: {}, quiz: {}, lq: {}, steps: {}, knots: {}, drills: {}, log: [], updatedAt: 0 }; }
+  function blank() { return { v: 1, done: {}, quiz: {}, lq: {}, steps: {}, knots: {}, drills: {}, log: [], t: {}, gone: {}, updatedAt: 0 }; }
   function normalize(o) {
     var b = blank(); if (!o || typeof o !== "object") return b;
-    ["done", "quiz", "lq", "steps", "knots", "drills"].forEach(function (k) { if (o[k] && typeof o[k] === "object") b[k] = o[k]; });
+    ["done", "quiz", "lq", "steps", "knots", "drills", "t", "gone"].forEach(function (k) { if (o[k] && typeof o[k] === "object" && !Array.isArray(o[k])) b[k] = o[k]; });
     if (Array.isArray(o.log)) b.log = o.log.filter(function (e) { return e && typeof e === "object"; });
     b.updatedAt = +o.updatedAt || 0; return b;
   }
   function loadLocal() { try { return normalize(JSON.parse(localStorage.getItem(LS_KEY))); } catch (e) { return blank(); } }
+  /* Combine two copies of progress (this device and the cloud, or a pasted code) without losing work from either.
+     Ticks use the most recent change per item (state.t), so an un-tick on one device is not undone by the other.
+     Scores keep the best result. Logbook entries are joined by id; deleted ids are remembered in state.gone. */
+  function merge(a, b) {
+    a = normalize(a); b = normalize(b); var o = blank(), k;
+    for (k in a.t) o.t[k] = a.t[k]; for (k in b.t) o.t[k] = Math.max(o.t[k] || 0, b.t[k]);
+    for (k in a.gone) o.gone[k] = a.gone[k]; for (k in b.gone) o.gone[k] = Math.max(o.gone[k] || 0, b.gone[k]);
+    ["done", "steps", "knots"].forEach(function (bag) {
+      var keys = {}; for (k in a[bag]) keys[k] = 1; for (k in b[bag]) keys[k] = 1; for (k in a.t) if (k.indexOf(bag + ":") === 0) keys[k.slice(bag.length + 1)] = 1; for (k in b.t) if (k.indexOf(bag + ":") === 0) keys[k.slice(bag.length + 1)] = 1;
+      for (k in keys) { var ta = a.t[bag + ":" + k] || 0, tb = b.t[bag + ":" + k] || 0; var on = ta === tb ? (a[bag][k] || b[bag][k]) : (tb > ta ? b[bag][k] : a[bag][k]); if (on) o[bag][k] = 1; }
+    });
+    ["quiz", "lq", "drills"].forEach(function (bag) { for (k in a[bag]) o[bag][k] = a[bag][k]; for (k in b[bag]) if (o[bag][k] == null || b[bag][k] > o[bag][k]) o[bag][k] = b[bag][k]; });
+    var seen = {}; a.log.concat(b.log).forEach(function (e) { if (!e.id || seen[e.id] || o.gone[e.id]) return; seen[e.id] = 1; o.log.push(e); });
+    o.updatedAt = Math.max(a.updatedAt, b.updatedAt); return o;
+  }
+  function stamp(bag, id) { state.t[bag + ":" + id] = Date.now(); }
   function saveLocal() { try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (e) { /* storage unavailable: cloud copy still applies */ } }
 
   var state = loadLocal();
@@ -55,14 +71,20 @@
       });
     }).then(function (snap) {
       if (!snap) return;
-      cloudOn = true;
-      var remote = snap.exists ? snap.data() : null;
-      if (remote && (+remote.updatedAt || 0) > state.updatedAt) {
-        state = normalize(JSON.parse(JSON.stringify(remote))); saveLocal(); render();
-        setSync(true, "Saved to your account");
-      } else if (state.updatedAt > ((remote && +remote.updatedAt) || 0)) { queueCloud(); }
-      else { setSync(true, "Saved to your account"); }
+      cloudOn = true; applyRemote(snap);
+      document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") pull(); });
     }).catch(function () { setSync(false, "Saving on this device only"); });
+  }
+  function applyRemote(snap) {
+    var remote = snap && snap.exists ? JSON.parse(JSON.stringify(snap.data())) : null;
+    var merged = remote ? merge(state, remote) : state, changed = JSON.stringify(merged) !== JSON.stringify(state);
+    state = merged;
+    if (changed) { saveLocal(); if (!ui.quiz && !(ui.lq && Object.keys(ui.lq.picks).length) && ui.view !== "coach") render(); }
+    if (!remote || JSON.stringify(merged) !== JSON.stringify(normalize(remote))) { dirty = true; queueCloud(); } else setSync(true, "Saved to your account");
+  }
+  function pull() {
+    if (!cloudOn || !docRef || saving) return;
+    withTimeout(docRef.get(), 10000).then(applyRemote, function () { /* offline: keep working locally */ });
   }
   function touch(rerender) { state.updatedAt = Date.now(); saveLocal(); queueCloud(); if (rerender !== false) render(); }
 
@@ -147,12 +169,12 @@
     h += "</div>";
 
     h += '<div class="card"><h3>What the law asks for</h3><p>To be in charge of a boat in Croatia you need two things: a skipper certificate that Croatia\'s Ministry of the Sea recognises, <b>and</b> a certificate to use the boat\'s VHF radio. For a power cat, the certificate must cover power boats. To go on to Italy, it must also allow trips between countries.</p><div class="tblwrap"><table><thead><tr><th>Certificate</th><th>Croatia</th><th>To Italy</th></tr></thead><tbody>';
-    C.licences.forEach(function (r) { h += "<tr><td>" + (r[3] === "power" ? '<span class="tag pw">Power</span> ' : "") + esc(r[0]) + "</td><td>" + esc(r[1]) + '</td><td class="' + (r[2] === "Yes" ? "yes" : "no") + '">' + r[2] + "</td></tr>"; });
-    h += '</tbody></table></div><p class="note">GT (gross tonnage) measures the space inside a boat. Catamarans are roomy, and cats over about 42 feet can be over 30 GT, so choose the boat and the certificate together.</p><p class="note">US powerboat certificates are not named in Croatia\'s table. Before relying on a power IPC, confirm with the charter company and the harbourmaster.</p><p class="verify">Read from the ministry table filed May 2026. Croatia announced a licence reform in June 2026 with compulsory practical training, so confirm at the harbourmaster\'s office before you rely on any row.</p></div>';
+    C.licences.forEach(function (r) { h += "<tr><td>" + (r[3] === "power" ? '<span class="tag pw">Power</span> ' : "") + esc(r[0]).replace(/(\d) (m|GT)\b/g, "$1&nbsp;$2") + "</td><td>" + esc(r[1]).replace(/(\d) (m|GT)\b/g, "$1&nbsp;$2") + '</td><td class="' + (r[2] === "Yes" ? "yes" : r[2] === "No" ? "no" : "maybe") + '">' + r[2] + "</td></tr>"; });
+    h += '</tbody></table></div><p class="note">GT (gross tonnage) measures the space inside a boat. Catamarans are roomy: cats over about 42 feet can be over 30 GT, the limit of Croatia\'s own basic licence. Choose the boat and the certificate together.</p><p class="note">US powerboat certificates are not named in Croatia\'s table. Before relying on a power IPC, confirm with the charter company and the harbourmaster.</p><p class="verify">Read from the ministry table filed May 2026. Croatia announced a licence reform in June 2026 with compulsory practical training, so confirm at the harbourmaster\'s office before you rely on any row.</p></div>';
 
-    h += '<div class="card"><h3>American or British certificates?</h3><p>Start with the <b>ASA</b> (American Sailing Association). Its courses, numbered 101, 103, 104 and 114, are easy to book in the US. They lead to the IPC, a certificate that Croatian boat-rental companies accept. Once you are spending seasons in Croatia, add courses from the British <b>RYA</b> (Royal Yachting Association) there. Its top qualification, the <b>Yachtmaster</b>, is the one European insurers and examiners know best, and it is this plan\'s measure of "expert".</p><p>For power cats the same pattern works: <b>US Powerboating</b> courses at home (they lead to a power IPC), then the RYA\'s motor cruising courses in Croatia. Lesson 10.6 has both routes.</p></div>';
+    h += '<div class="card"><h3>American or British certificates?</h3><p>Start with the <b>ASA</b> (American Sailing Association). Its courses, numbered 101, 103, 104 and 114, are easy to book in the US. They lead to the IPC, a certificate that Croatian boat-rental companies accept. Once you are spending seasons in Croatia, add courses from the British <b>RYA</b> (Royal Yachting Association) there. Its top qualification, the <b>Yachtmaster</b>, is the one European insurers and examiners know best, and it is this plan\'s measure of "expert".</p><p>For power cats the same pattern works: <b>US Powerboating</b> courses at home (they lead to a power IPC from US Sailing, which sits alongside your ASA IPC for sail), then the RYA\'s motor cruising courses in Croatia. Lesson 10.6 has both routes.</p></div>';
 
-    h += '<div class="card"><h3>What "expert" means here</h3><p>The sailing experience the RYA requires before it will test you for its Yachtmaster Offshore qualification: <b>2,500 nautical miles sailed, 50 days aboard, 5 days as skipper, and 5 trips longer than 60 nautical miles</b>, two of them overnight. (A nautical mile is 1,852 metres, a little longer than a road mile.) The Logbook tab adds up your progress.</p><div class="row"><a class="btn" href="#logbook">Open the logbook</a></div></div>';
+    h += '<div class="card"><h3>What "expert" means here</h3><p>The sailing experience the RYA requires before it will test you for its Yachtmaster Offshore qualification: <b>2,500 nautical miles sailed, 50 days aboard, 5 days as skipper, and 5 trips longer than 60 nautical miles</b>, two of them overnight and two as skipper. (A nautical mile is 1,852 metres, a little longer than a road mile.) The Logbook tab adds up your progress.</p><div class="row"><a class="btn" href="#logbook">Open the logbook</a></div></div>';
 
     h += '<div class="card"><h3>Sources</h3><ul class="src">';
     C.sources.forEach(function (s) { h += '<li><a href="' + esc(s[1]) + '">' + esc(s[0]) + "</a></li>"; });
@@ -212,7 +234,7 @@
       h += '</div><div class="row"><button class="link" data-act="askCoach" data-id="' + f.l.id + '">Ask the coach to explain this another way</button></div></div>';
       v.innerHTML = h; glossify(v); return;
     }
-    var out = '<div class="stack"><span class="lab">Ground school</span><h1>' + C.modules.length + ' modules, ' + allLessons().length + ' short lessons</h1><p class="lede">Read each lesson and its diagrams, answer the three questions at the end, and do its practice task when you are next on a boat. Every module ends with a longer check: four out of five correct is a pass. Tap any underlined word to see what it means.</p><div class="row"><button class="btn sm" data-act="words">Words A–Z: every term explained</button></div><p class="lede" hidden></p></div>';
+    var out = '<div class="stack"><span class="lab">Ground school</span><h1>' + C.modules.length + ' modules, ' + allLessons().length + ' short lessons</h1><p class="lede">Read each lesson and its diagrams, answer the three questions at the end, and do its practice task when you are next on a boat. Every module ends with a longer check: 80% correct is a pass. Tap any underlined word to see what it means.</p><div class="row"><button class="btn sm" data-act="words">Words A–Z: every term explained</button></div><p class="lede" hidden></p></div>';
     C.modules.forEach(function (m) {
       var d = m.lessons.filter(function (l) { return state.done[l.id]; }).length, sc = state.quiz[m.id];
       var open = ui.moduleId === m.id || (!ui.moduleId && nextLesson() && nextLesson().m === m);
@@ -232,8 +254,8 @@
     }
     var item = m.quiz[q.order[q.i]];
     var h = '<div class="stack"><button class="link" data-act="closeQuiz">← Leave the check</button><span class="lab">Module ' + m.n + " check · question " + (q.i + 1) + " of " + q.order.length + '</span><div class="prog"><i style="width:' + (q.i / q.order.length * 100) + '%"></i></div><h2>' + esc(item.q) + '</h2></div><div class="opts">';
-    item.a.forEach(function (a, i) {
-      var cls = "opt"; if (q.picked != null) { if (i === item.c) cls += " right"; else if (i === q.picked) cls += " wrong"; }
+    q.opts[q.order[q.i]].forEach(function (i) {
+      var a = item.a[i], cls = "opt"; if (q.picked != null) { if (i === item.c) cls += " right"; else if (i === q.picked) cls += " wrong"; }
       h += '<button class="' + cls + '" data-act="pick" data-id="' + i + '"' + (q.picked != null ? " disabled" : "") + ">" + esc(a) + "</button>";
     });
     h += "</div>";
@@ -451,7 +473,7 @@
   }
   function toolDrill(box) {
     var kind = ui.tool, set = C[kind];
-    if (!ui.drill || ui.drill.kind !== kind) ui.drill = { kind: kind, order: shuffle(set.map(function (_, i) { return i; })), i: 0, score: 0, picked: null };
+    if (!ui.drill || ui.drill.kind !== kind) ui.drill = { kind: kind, order: shuffle(set.map(function (_, i) { return i; })), opts: set.map(function (sc) { return shuffle(sc.a.map(function (_, i) { return i; })); }), i: 0, score: 0, picked: null };
     var d = ui.drill, best = state.drills[kind];
     var title = kind === "giveway" ? "Who gives way?" : "What are you looking at?";
     if (d.i >= d.order.length) {
@@ -460,7 +482,7 @@
     }
     var sc = set[d.order[d.i]];
     var h = '<div class="card sit' + (kind === "lights" ? " night" : "") + '"><div class="row" style="justify-content:space-between"><span class="lab">' + title + " · " + (d.i + 1) + " of " + d.order.length + "</span>" + (best != null ? '<span class="note num">Best ' + best + "/" + set.length + "</span>" : "") + "</div>" + (kind === "giveway" ? situationSvg(sc) + "<p>" + esc(sc.note) + "</p>" : lightsSvg(sc) + "<p>It is night. You see these lights ahead.</p>") + '<div class="opts">';
-    sc.a.forEach(function (a, i) { var cls = "opt"; if (d.picked != null) { if (i === sc.c) cls += " right"; else if (i === d.picked) cls += " wrong"; } h += '<button class="' + cls + '" data-act="drillPick" data-id="' + i + '"' + (d.picked != null ? " disabled" : "") + ">" + esc(a) + "</button>"; });
+    d.opts[d.order[d.i]].forEach(function (i) { var a = sc.a[i], cls = "opt"; if (d.picked != null) { if (i === sc.c) cls += " right"; else if (i === d.picked) cls += " wrong"; } h += '<button class="' + cls + '" data-act="drillPick" data-id="' + i + '"' + (d.picked != null ? " disabled" : "") + ">" + esc(a) + "</button>"; });
     h += "</div>";
     if (d.picked != null) h += '<div class="fb"><b class="' + (d.picked === sc.c ? "r" : "x") + '">' + (d.picked === sc.c ? "Correct." : "Not quite.") + "</b> " + esc(sc.why) + '</div><div class="row"><button class="btn go" data-act="drillNext">Next</button></div>';
     box.innerHTML = h + "</div>";
@@ -495,13 +517,14 @@
     out.textContent = "Time: " + hh + " h " + mm + " min\nFuel per mile: " + perNm.toFixed(1) + " L\nFuel for this trip: " + Math.round(need) + " L\nSafe range (two thirds of the tank): " + Math.round(range) + " nm\n" + (need <= usable ? "OK: you keep at least a third in reserve." : "Not enough: slow down, or plan a fuel stop.");
   }
   function toolMayday(box) {
-    box.innerHTML = '<div class="card"><div class="stack"><h3>Mayday builder</h3><p class="note">Fill in a practice boat, then read the script aloud, slowly. Never transmit a practice Mayday on a real radio.</p></div><div class="grid2"><div class="field"><label class="lab" for="mdName">Boat name</label><input id="mdName" value="Maestral" autocomplete="off"></div><div class="field"><label class="lab" for="mdId">Call sign or MMSI</label><input id="mdId" value="238123456" autocomplete="off"></div></div><div class="field"><label class="lab" for="mdPos">Position</label><input id="mdPos" value="two miles south of Hvar town, 43 degrees 08 north, 016 degrees 26 east" autocomplete="off"></div><div class="field"><label class="lab" for="mdType">Type of boat</label><select id="mdType"><option>sailing catamaran</option><option>motor catamaran</option><option>sailing yacht</option><option>motor yacht</option></select></div><div class="grid2"><div class="field"><label class="lab" for="mdWhat">What has happened</label><select id="mdWhat"><option>on fire</option><option>taking on water and sinking</option><option>aground and breaking up</option><option>a person overboard, not recovered</option><option>a crew member with a life-threatening injury</option></select></div><div class="field"><label class="lab" for="mdPob">People aboard</label><input id="mdPob" type="number" min="1" value="4" inputmode="numeric"></div></div><div class="script" id="mdOut"></div><p class="note">Radio first: lift the red cover and hold the distress button for about five seconds, then speak on channel 16. In Croatia the sea rescue centre also answers the phone on 195.</p></div>';
+    box.innerHTML = '<div class="card"><div class="stack"><h3>Mayday builder</h3><p class="note">Fill in a practice boat, then read the script aloud, slowly. Never transmit a practice Mayday on a real radio.</p></div><div class="grid2"><div class="field"><label class="lab" for="mdName">Boat name</label><input id="mdName" value="Maestral" autocomplete="off"></div><div class="field"><label class="lab" for="mdId">Call sign or MMSI</label><input id="mdId" value="238123456" autocomplete="off"></div></div><div class="field"><label class="lab" for="mdPos">Position</label><input id="mdPos" value="two miles south of Hvar town, 43 degrees 08 north, 016 degrees 26 east" autocomplete="off"></div><div class="field"><label class="lab" for="mdType">Type of boat</label><select id="mdType"><option>sailing catamaran</option><option>motor catamaran</option><option>sailing yacht</option><option>motor yacht</option></select></div><div class="grid2"><div class="field"><label class="lab" for="mdWhat">What has happened</label><select id="mdWhat"><option>I am on fire</option><option>I am taking on water and sinking</option><option>I am aground and breaking up</option><option>I have a person overboard, not recovered</option><option>I have a crew member with a life-threatening injury</option></select></div><div class="field"><label class="lab" for="mdPob">People aboard</label><input id="mdPob" type="number" min="1" value="4" inputmode="numeric"></div></div><div class="script" id="mdOut"></div><p class="note">Radio first: lift the red cover and hold the distress button for about five seconds, then speak on channel 16. In Croatia the sea rescue centre also answers the phone on 195.</p></div>';
     mayday();
   }
   function mayday() {
     var out = $("#mdOut"); if (!out) return;
     var n = ($("#mdName").value || "boat name").trim().toUpperCase(), id = $("#mdId").value.trim(), pos = $("#mdPos").value.trim() || "position", what = $("#mdWhat").value, pob = $("#mdPob").value || "?";
-    out.textContent = "MAYDAY, MAYDAY, MAYDAY.\nThis is " + ($("#mdType") ? $("#mdType").value : "sailing catamaran") + " " + n + ", " + n + ", " + n + (id ? ", " + id.split("").join(" ") : "") + ".\nMAYDAY " + n + ".\nMy position is " + pos + ".\nI am " + what + ".\nI require immediate assistance.\n" + pob + " persons on board.\nOver.";
+    var mm = id ? ", " + id.split("").join(" ") : "", type = $("#mdType") ? $("#mdType").value : "sailing catamaran";
+    out.textContent = "MAYDAY, MAYDAY, MAYDAY.\nThis is " + n + ", " + n + ", " + n + mm + ".\nMAYDAY " + n + mm + ".\nMy position is " + pos + ".\n" + what + ".\nI require immediate assistance.\n" + pob + " persons on board.\nWe are a " + type + ".\nOver.";
   }
 
   /* ---------- logbook ---------- */
@@ -522,7 +545,7 @@
       h += '<div class="entry"><div><b>' + esc(e.route || "Day sail") + '</b> <span class="pill' + (e.role === "skipper" ? " sk" : "") + '">' + (e.role === "skipper" ? "Skipper" : "Crew") + "</span></div>" + '<button class="link" data-act="delLog" data-id="' + esc(e.id) + '">' + (ui.pendingDel === e.id ? "Tap again to delete" : "Delete") + '</button><div class="meta num">' + esc(e.date) + " · " + fmt(num(e.nm)) + " nm · " + fmt(num(e.days)) + (num(e.days) === 1 ? " day" : " days") + (num(e.night) ? " · " + fmt(num(e.night)) + " night hrs" : "") + " · " + esc(e.boat || "") + (e.passage ? " · passage" : "") + (e.note ? "<br>" + esc(e.note) : "") + "</div></div>";
     });
     h += "</div>";
-    h += '<div class="card"><h3>Move your progress</h3><p class="note">Progress saves in the browser you use. To carry it between your phone, your laptop, the GitHub copy and the Claude copy, copy the code here and load it on the other one.</p><div class="row"><button class="btn sm" data-act="copyProgress">Copy progress code</button><span class="note" id="cpMsg" role="status"></span></div><div class="field"><label class="lab" for="impIn">Paste a progress code</label><textarea id="impIn" rows="3" spellcheck="false" autocomplete="off"></textarea></div><div class="row"><button class="btn sm" data-act="importProgress">' + (ui.pendingImport ? "Tap again to replace this device\'s progress" : "Load progress") + '</button><span class="note" id="impMsg" role="alert"></span></div></div>';
+    h += '<div class="card"><h3>Move your progress</h3><p class="note">Progress saves in the browser you use. To carry it between your phone, your laptop, the GitHub copy and the Claude copy, copy the code here and load it on the other one. Loading combines the two: nothing already on this device is lost.</p><div class="row"><button class="btn sm" data-act="copyProgress">Copy progress code</button><span class="note" id="cpMsg" role="status"></span></div><div class="field"><label class="lab" for="impIn">Paste a progress code</label><textarea id="impIn" rows="3" spellcheck="false" autocomplete="off"></textarea></div><div class="row"><button class="btn sm" data-act="importProgress">Load and combine</button><span class="note" id="impMsg" role="alert"></span></div></div>';
     $("#view-logbook").innerHTML = h;
   }
 
@@ -533,7 +556,7 @@
     var t = totals(), cur = Math.min(currentPhaseIndex(), 5), ph = C.phases[cur];
     var passed = C.modules.filter(quizPassed).map(function (m) { return m.t; });
     return "You are the sailing instructor inside a training app called Two Hulls. You coach one adult who started as a complete beginner. Their goal: within two to three years, own a cruising catamaran based in Dalmatia, Croatia (they are learning both sailing catamarans and power catamarans, and will choose between them), spend two months island hopping, and cross the Adriatic to Italy as skipper.\n" +
-      "Their plan has six phases: ground school at home; first sails on a small keelboat (ASA 101, 103); bareboat and catamaran courses (ASA 104, 114, VHF certificate, IPC); a Dalmatia apprenticeship season on charter cats; passage making including the Adriatic crossing and RYA Yachtmaster Coastal; then ownership. A power-cat track runs alongside: US Powerboating Basic and Inshore Powerboat Cruising, a sail and power IPC, RYA Day Skipper Motor and an RYA ICC for power, a week on a rented power cat, Coastal Skipper Motor. Croatia limits all boats to 8 knots within 300 m of the coast and in narrow channels, with no planing there.\n" +
+      "Their plan has six phases: ground school at home; first sails on a small keelboat (ASA 101, 103); bareboat and catamaran courses (ASA 104, 114, VHF certificate, IPC); a Dalmatia apprenticeship season on charter cats; passage making including the Adriatic crossing and RYA Yachtmaster Coastal; then ownership. A power-cat track runs alongside: US Powerboating Basic and Inshore Powerboat Cruising, a US Sailing power IPC next to the ASA sailing IPC, RYA Day Skipper Motor and an RYA ICC for power, a week on a rented power cat, Coastal Skipper Motor. Croatia limits all boats to 8 knots within 300 m of the coast and in narrow channels, with no planing there.\n" +
       "Where they are now: phase " + cur + " (" + ph.name + "). Lessons read: " + lessonsDone() + " of " + allLessons().length + ". Module checks passed: " + (passed.length ? passed.join(", ") : "none yet") + ". Logbook: " + fmt(t.nm) + " nautical miles, " + fmt(t.days) + " days, " + fmt(t.skipper) + " days as skipper, " + fmt(t.night) + " night hours (" + fmt(t.power.nm) + " nm of that under power).\n" +
       "How to answer: plain text only, no markdown symbols, no headings. Short paragraphs. Under 170 words unless asked for more. Explain every sailing term the first time you use it. Be specific to cruising catamarans and to the Croatian Adriatic (maestral, bura, jugo, nevera, stern-to berthing with lazy lines). Use knots, nautical miles and metres. When the topic is law, licences, border rules or anything safety-critical, say plainly what they must confirm with a school, the harbourmaster or the current regulations, and never invent a regulation, a channel or a number. If they ask for a scenario drill, describe one realistic situation in a few sentences, ask what they would do, and stop. When they answer, tell them what was right, what was missing, and the textbook response. End most answers with one short question that checks understanding.";
   }
@@ -558,7 +581,7 @@
     var msgs = hist.map(function (m, i) { return { role: m.role, content: i === 0 ? coachBrief() + "\n\nThe learner says: " + m.content : m.content }; });
     function finish() { ui.busy = false; var b = $("#askBtn"); if (b) b.disabled = false; }
     getSample().then(function (sample) {
-      if (!sample) { ui.chat.pop(); bubble.className = "msg sys"; bubble.textContent = "The coach runs inside Claude, so it does not answer in this copy. Open the Claude copy of Two Hulls to use it: " + CLAUDE_URL; return finish(); }
+      if (!sample) { ui.chat.pop(); bubble.className = "msg sys"; bubble.textContent = "The coach runs inside Claude, so it does not answer in this copy. "; var a = document.createElement("a"); a.href = CLAUDE_URL; a.target = "_blank"; a.rel = "noopener"; a.textContent = "Open the Claude copy of Two Hulls"; bubble.appendChild(a); bubble.appendChild(document.createTextNode(" to use it. Your progress moves across with Logbook → Move your progress.")); return finish(); }
       return sample(msgs, { cache: false, onText: function (e) { if (e && e.text) bubble.textContent = e.text; } }).then(function (res) {
         var out = (res && res.text) || bubble.textContent; bubble.textContent = out; ui.chat.push({ role: "assistant", content: out }); finish();
       });
@@ -576,6 +599,7 @@
   function show(view, keepScroll) {
     if (VIEWS.indexOf(view) < 0) view = "plan";
     if (view !== "practice") stopSim();
+    var gl = $("#gl"); if (gl) gl.hidden = true;
     ui.view = view;
     VIEWS.forEach(function (v) { $("#view-" + v).hidden = v !== view; });
     $$(".tabs a").forEach(function (a) { var on = a.dataset.tab === view; a.classList.toggle("on", on); if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
@@ -587,8 +611,8 @@
     fuPreset: function (t, id) { var v = id.split(","); $("#fuKn").value = v[0]; $("#fuLph").value = v[1]; fuel(); },
     openLesson: function (t, id) { ui.lessonId = id; ui.quiz = null; ui.lq = null; ui.words = false; var f = findLesson(id); if (f) ui.moduleId = f.m.id; if (ui.view === "learn") { renderLearn(); window.scrollTo(0, 0); } else go("learn"); },
     closeLesson: function () { ui.lessonId = null; renderLearn(); window.scrollTo(0, 0); },
-    toggleDone: function (t, id) { if (state.done[id]) delete state.done[id]; else state.done[id] = 1; touch(); },
-    startQuiz: function (t, id) { var m = C.modules.filter(function (x) { return x.id === id; })[0]; if (!m) return; ui.moduleId = id; ui.lessonId = null; ui.quiz = { m: m, order: shuffle(m.quiz.map(function (_, i) { return i; })), i: 0, score: 0, picked: null }; renderLearn(); window.scrollTo(0, 0); },
+    toggleDone: function (t, id) { if (state.done[id]) delete state.done[id]; else state.done[id] = 1; stamp("done", id); touch(); },
+    startQuiz: function (t, id) { var m = C.modules.filter(function (x) { return x.id === id; })[0]; if (!m) return; ui.moduleId = id; ui.lessonId = null; ui.quiz = { m: m, order: shuffle(m.quiz.map(function (_, i) { return i; })), opts: m.quiz.map(function (it) { return shuffle(it.a.map(function (_, i) { return i; })); }), i: 0, score: 0, picked: null }; renderLearn(); window.scrollTo(0, 0); },
     pick: function (t, id) { var q = ui.quiz; if (!q || q.picked != null) return; q.picked = +id; if (q.picked === q.m.quiz[q.order[q.i]].c) q.score++; renderLearn(); },
     quizNext: function () { var q = ui.quiz; if (!q) return; q.i++; q.picked = null; if (q.i >= q.order.length) { var prev = state.quiz[q.m.id]; if (prev == null || q.score > prev) { state.quiz[q.m.id] = q.score; touch(false); } } renderLearn(); window.scrollTo(0, 0); },
     lqPick: function (t, id) {
@@ -598,7 +622,7 @@
       if (n === Q.length) {
         var right = Q.filter(function (it, k) { return lq.picks[k] === it.c; }).length;
         if (state.lq[lq.id] == null || right > state.lq[lq.id]) state.lq[lq.id] = right;
-        if (right >= 2) state.done[lq.id] = 1;
+        if (right >= 2 && !state.done[lq.id]) { state.done[lq.id] = 1; stamp("done", lq.id); }
         touch(false);
       }
       renderLearn();
@@ -611,7 +635,7 @@
     drillPick: function (t, id) { var d = ui.drill; if (!d || d.picked != null) return; d.picked = +id; if (d.picked === C[d.kind][d.order[d.i]].c) d.score++; toolDrill($("#tool")); },
     drillNext: function () { var d = ui.drill; if (!d) return; d.i++; d.picked = null; if (d.i >= d.order.length) { var prev = state.drills[d.kind]; if (prev == null || d.score > prev) { state.drills[d.kind] = d.score; touch(false); } } toolDrill($("#tool")); },
     drillAgain: function () { ui.drill = null; toolDrill($("#tool")); },
-    delLog: function (t, id) { if (ui.pendingDel !== id) { ui.pendingDel = id; renderLogbook(); return; } ui.pendingDel = null; state.log = state.log.filter(function (e) { return e.id !== id; }); touch(); },
+    delLog: function (t, id) { if (ui.pendingDel !== id) { ui.pendingDel = id; renderLogbook(); return; } ui.pendingDel = null; state.log = state.log.filter(function (e) { return e.id !== id; }); state.gone[id] = Date.now(); touch(); },
     quick: function (t) { sendCoach(t.textContent); },
     gloss: function (t, id) { showGloss(+id); },
     glClose: function () { $("#gl").hidden = true; },
@@ -625,9 +649,10 @@
     importProgress: function () {
       var raw = ($("#impIn").value || "").trim(), msg = $("#impMsg"), data;
       try { data = JSON.parse(raw); } catch (e) { data = null; }
-      if (!data || typeof data !== "object" || !data.done || !Array.isArray(data.log)) { ui.pendingImport = null; msg.textContent = "That is not a progress code. Copy it again from the other device."; return; }
-      if (ui.pendingImport !== raw) { ui.pendingImport = raw; var b = $('[data-act="importProgress"]'); if (b) b.textContent = "Tap again to replace this device's progress"; return; }
-      ui.pendingImport = null; state = normalize(data); touch();
+      if (!data || typeof data !== "object" || !data.done || !Array.isArray(data.log)) { msg.textContent = "That is not a progress code. Copy it again from the other device."; return; }
+      var before = lessonsDone(), logs = state.log.length;
+      state = merge(state, data); touch(); $("#impIn").value = "";
+      var m2 = $("#impMsg"); if (m2) m2.textContent = "Combined. Lessons learned: " + before + " → " + lessonsDone() + ". Logbook entries: " + logs + " → " + state.log.length + ".";
     }
   };
 
@@ -641,6 +666,7 @@
     var t = e.target, k = t.dataset && t.dataset.chg; if (!k) return;
     var bag = k === "step" ? state.steps : state.knots;
     if (t.checked) bag[t.dataset.id] = 1; else delete bag[t.dataset.id];
+    stamp(k === "step" ? "steps" : "knots", t.dataset.id);
     touch(k === "step");
     if (k === "knot") { var lab = $("#tool .lab.num"); if (lab) lab.textContent = C.knots.filter(function (x) { return state.knots[x.id]; }).length + " of " + C.knots.length + " learned"; }
   });

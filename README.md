@@ -12,7 +12,7 @@ A training app that takes a complete beginner to skippering a cruising catamaran
 - **Logbook:** sea miles, days, skipper days, night hours and passages, split into sail (measured against RYA Yachtmaster Offshore) and power (measured against RYA Coastal Skipper Motor entry requirements).
 - **Coach:** a Claude tutor that knows your progress. It works only in the Claude copy: https://claude.ai/artifact/8zSeJrRqtMFdF4WdGQrubH
 
-Progress saves in the browser you use. To move it between devices, use **Logbook → Move your progress**.
+Progress saves in the browser you use. To move it between devices, use **Logbook → Move your progress**; loading a code combines it with what is already there, so nothing is lost. In the Claude copy, progress also syncs to your Claude account and is combined the same way across devices.
 
 ## Files
 
