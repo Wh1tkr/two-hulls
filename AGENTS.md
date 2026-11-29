@@ -9,6 +9,7 @@ Two Hulls is a static, single-page training app for a beginner learning to skipp
 - `app.js` renders everything from `window.COURSE`. Add content in `content.js`; change `app.js` only for new behaviour.
 - `index.html` holds the layout and all CSS. Colours are CSS variables in `:root`, with a dark theme block. Use the variables, never raw colours.
 - `graphics.js` sets `window.FIGS[lessonId]` = array of `{ svg, cap }`: hand-drawn inline SVG diagrams built with the helpers in `window.G` (boats, arrows, labels, chevrons, a real-coordinate Adriatic map). Theme classes for figures are in `index.html` under "lesson figures".
+- `photos.js` sets `window.PHOTOS[lessonId]` = `{ src, w, h, cap, alt }`: one AI-generated lead photo per lesson, stored in `photos/` as 1200 x 800 JPEG. Rules and prompts are in `codex/PHOTO_PROMPTS.md`. Never let a photo show something the lesson says is wrong; no text in photos.
 - `quizzes.js` sets `window.LESSON_QUIZ[lessonId]` = exactly 3 questions per lesson. Two of three correct marks the lesson learned.
 - `glossary.js` sets `window.GLOSSARY`: every sailing term with a plain definition.
 - `codex/GRAPHICS_TASKS.md` lists one ready prompt per lesson for adding an extra figure.
@@ -41,6 +42,6 @@ Progress is stored in `localStorage` under `twohulls.v1`. Inside Claude the app 
 
 ## Before you commit
 
-1. `node --check content.js && node --check graphics.js && node --check quizzes.js && node --check glossary.js && node --check app.js`
+1. `node --check content.js && node --check graphics.js && node --check photos.js && node --check quizzes.js && node --check glossary.js && node --check app.js`
 2. Open `index.html` in a browser at phone width (390 px). Check there is no sideways scrolling and no console errors.
 3. Every quiz `c` index must point at an existing option.

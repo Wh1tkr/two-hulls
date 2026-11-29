@@ -166,6 +166,8 @@
     var blocks = l.body.map(function (b) { return Array.isArray(b) ? "<ul>" + b.map(function (x) { return "<li>" + x + "</li>"; }).join("") + "</ul>" : "<p>" + b + "</p>"; });
     var figs = (window.FIGS && window.FIGS[l.id]) || [], out = [], at = {};
     figs.forEach(function (fg, k) { var pos = Math.min(blocks.length, 1 + k * 2); (at[pos] = at[pos] || []).push(fg); });
+    var ph = window.PHOTOS && window.PHOTOS[l.id];
+    if (ph) out.push('<figure class="fig photo"><img src="' + esc(ph.src) + '" width="' + ph.w + '" height="' + ph.h + '" alt="' + esc(ph.alt) + '" loading="lazy" decoding="async"><figcaption>' + esc(ph.cap) + ' <span class="ai">AI-generated photo. Details may differ from a real boat.</span></figcaption></figure>');
     for (var i = 0; i <= blocks.length; i++) {
       (at[i] || []).forEach(function (fg) { out.push('<figure class="fig">' + fg.svg + "<figcaption>" + esc(fg.cap) + "</figcaption></figure>"); });
       if (i < blocks.length) out.push(blocks[i]);

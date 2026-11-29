@@ -198,6 +198,8 @@ input[type=range]{width:100%;accent-color:var(--magenta)}
 /* lesson figures */
 .fig{margin:0;background:var(--card);border:1px solid var(--line);border-radius:5px;overflow:hidden}
 .fig svg{display:block;width:100%;height:auto}
+.fig.photo img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;background:var(--line)}
+.fig .ai{display:block;margin-top:3px;font-size:.78rem;color:var(--ink2);opacity:.85}
 .fig figcaption{padding:8px 12px 10px;font-size:.9rem;line-height:1.4;color:var(--ink2);border-top:1px solid var(--line)}
 .fsh{fill:var(--shoal)} .fla{fill:var(--land)} .fk{fill:var(--ink)} .fc{fill:var(--card)} .fm{fill:var(--magenta)} .fp{fill:var(--port)} .fg{fill:var(--stbd)} .fw{fill:var(--warn)} .f2{fill:var(--ink2)} .fl{fill:var(--line)} .fn{fill:none}
 .op1{fill-opacity:.12} .op2{fill-opacity:.22}
@@ -251,6 +253,7 @@ input[type=range]{width:100%;accent-color:var(--magenta)}
 </div></nav>
 <script src="content.js"></script>
 <script src="graphics.js"></script>
+<script src="photos.js"></script>
 <script src="quizzes.js"></script>
 <script src="glossary.js"></script>
 <script src="app.js"></script>
