@@ -1,15 +1,15 @@
 # Two Hulls
 
-A training app that takes a complete beginner to skippering a cruising catamaran in Dalmatia, Croatia, island hopping for two months, and crossing the Adriatic to Italy.
+A training app that takes a complete beginner to skippering a cruising catamaran, sailing or power, in Dalmatia, Croatia, island hopping for two months, and crossing the Adriatic to Italy.
 
 **Open it:** https://wh1tkr.github.io/two-hulls/
 
 ## What's in it
 
-- **Plan:** six waypoints from ground school (winter 2026) to owning the boat (2029), with checklists and logbook targets for each.
-- **Learn:** 45 short lessons in 9 modules, written for complete beginners, with tap-to-explain words, a Words A–Z page, 57 diagrams, a 3-question check after every lesson, and a longer check after every module.
-- **Practice:** twin-engine berthing simulator, points of sail, who gives way, lights at night, six knots, and a Mayday script builder.
-- **Logbook:** sea miles, days, skipper days, night hours and passages, measured against RYA Yachtmaster Offshore sea time.
+- **Plan:** six waypoints from ground school (winter 2026) to owning the boat (2029), with checklists and logbook targets for each. Steps marked Power make up the power-catamaran track.
+- **Learn:** 51 short lessons in 10 modules (module 10 covers power catamarans), written for complete beginners, with tap-to-explain words, a Words A–Z page, 68 diagrams, a 3-question check after every lesson, and a longer check after every module.
+- **Practice:** twin-engine berthing simulator, points of sail, who gives way, lights at night, six knots, a fuel planner, and a Mayday script builder.
+- **Logbook:** sea miles, days, skipper days, night hours and passages, split into sail (measured against RYA Yachtmaster Offshore) and power (measured against RYA Coastal Skipper Motor entry requirements).
 - **Coach:** a Claude tutor that knows your progress. It works only in the Claude copy: https://claude.ai/artifact/8zSeJrRqtMFdF4WdGQrubH
 
 Progress saves in the browser you use. To move it between devices, use **Logbook → Move your progress**.

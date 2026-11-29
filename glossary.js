@@ -173,5 +173,17 @@ window.GLOSSARY = [
   { t: "Windward", d: "The side the wind hits first.", l: "1.1" },
   { t: "WOBBLE", d: "The engine check before starting: Water, Oil, Belts, Bilges, Look for leaks, Electrics.", l: "1.3" },
   { t: "Yachtmaster", d: "The RYA's respected skipper qualification. Yachtmaster Offshore is this plan's benchmark for expert.", l: "5.6" },
-  { t: "Jugo", m: ["sirocco"], d: "A warm, damp south-easterly wind that builds slowly over a day or two and raises big waves.", l: "6.4" }
+  { t: "Jugo", m: ["sirocco"], d: "A warm, damp south-easterly wind that builds slowly over a day or two and raises big waves.", l: "6.4" },
+  { t: "Power catamaran", m: ["power catamarans", "power cat", "power cats", "powercat"], d: "A catamaran with no mast or sails. Its two engines are its only way of moving.", l: "10.1" },
+  { t: "Flybridge", m: ["flybridges"], d: "A second steering position on the roof of a motor boat, with a wide view all round. You often can't see the stern corners from it.", l: "10.1" },
+  { t: "Displacement speed", d: "The slow, economical speed at which a boat's hulls push through the water rather than skim over it.", l: "10.2" },
+  { t: "Planing", m: ["plane", "planes"], d: "Going fast enough that the boat rises up and skims over the surface. It takes far more fuel. In Croatia it is banned within 300 m of the coast.", l: "10.2" },
+  { t: "Fuel reserve", m: ["in reserve"], d: "The fuel you plan not to use: keep at least a third of the tank for weather, detours and wrong gauges.", l: "10.2" },
+  { t: "Wash", m: ["wake"], d: "The waves a moving boat leaves behind. A big wash can throw people and things about on other boats.", l: "10.3" },
+  { t: "Head sea", d: "Waves coming towards the front of the boat. Driving fast into them makes the boat slam.", l: "10.4" },
+  { t: "Following sea", d: "Waves coming from behind the boat. Keep speed steady and the boat pointing straight.", l: "10.4" },
+  { t: "Idle", d: "The engine's lowest running speed, used in marinas with short shifts into gear and back to neutral.", l: "10.5" },
+  { t: "Bow thruster", m: ["bow thrusters"], d: "A small propeller in a tunnel near the bow that pushes the front of the boat sideways. Weak, and it overheats if used for long.", l: "10.5" },
+  { t: "ICC", m: ["International Certificate of Competence"], d: "A boating certificate many European countries recognise. The British RYA can issue it to US citizens, endorsed for power, sail or both.", l: "10.6" },
+  { t: "US Powerboating", d: "US Sailing's sister programme that runs power-boat courses, such as Basic and Inshore Powerboat Cruising.", l: "10.6" },
 ];

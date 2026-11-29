@@ -4,6 +4,7 @@ Two Hulls is a static, single-page training app for a beginner learning to skipp
 
 ## Where things live
 
+- Phase steps are `[id, text]` or `[id, text, "power"]` for the power-catamaran track. Licence rows may end with `"power"`. Log entries count as power when `boat` contains "power".
 - `content.js` sets `window.COURSE`. All teaching content is data here: `phases`, `modules` (each with `lessons` and `quiz`), `knots`, `giveway`, `lights`, `licences`, `sources`.
 - `app.js` renders everything from `window.COURSE`. Add content in `content.js`; change `app.js` only for new behaviour.
 - `index.html` holds the layout and all CSS. Colours are CSS variables in `:root`, with a dark theme block. Use the variables, never raw colours.

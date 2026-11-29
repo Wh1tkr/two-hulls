@@ -817,3 +817,130 @@
       }).join("") + tx(8, 24, "EACH STEP UNLOCKS THE NEXT", "tl c2"))
   }];
 })();
+(function () {
+  "use strict";
+  var G = window.G, F = G.F, svg = G.svg, tx = G.tx, ln = G.ln, ar = G.ar, grp = G.grp, cat = G.cat, pa = G.pa, r = G.r;
+
+  /* power cat, top view, bow up: two hulls, wide cabin, flybridge, no mast */
+  function pcatBody() {
+    var g = "";
+    [-11, 11].forEach(function (hx) { g += '<path d="M' + hx + " -30Q" + (hx + 5.5) + " -16 " + (hx + 4.5) + " 28L" + (hx - 4.5) + " 28Q" + (hx - 5.5) + " -16 " + hx + ' -30Z" class="fk"/>'; });
+    g += '<rect x="-13" y="-16" width="26" height="38" rx="3" class="fc sk" style="stroke-width:1.2"/><rect x="-9" y="-10" width="18" height="16" rx="2" class="fl"/>';
+    return g;
+  }
+  function pcat(x, y, rot, s, op) { return grp(x, y, rot, s, pcatBody(), op); }
+  function waves(x0, y, n, gap, cls) { var g = ""; for (var i = 0; i < n; i++) { var x = x0 + i * gap; g += pa("M" + x + " " + y + "q6 -6 12 0t12 0", "fn " + (cls || "s2"), 1.2); } return g; }
+
+  /* ---------- 10.1 ---------- */
+  F.m10l1 = [{
+    cap: "Seen from above. Same two hulls, but the power cat has no mast or sails, a roof-top steering position, and much bigger engines.",
+    svg: svg(210, "Sailing catamaran and power catamaran compared from above",
+      G.water(210) +
+      cat(90, 92, 0, 1.6, { boom: 0.15 }) + '<circle cx="90" cy="82" r="4" class="fm"/>' +
+      tx(90, 24, "SAILING CAT", "tl", "middle") + tx(90, 168, "mast + sails", "ts", "middle") + tx(90, 181, "2 small engines", "ts", "middle") + tx(90, 194, "can sail home if engines fail", "ts cg", "middle") +
+      pcat(270, 92, 0, 1.6) + tx(270, 24, "POWER CAT", "tl", "middle") + tx(270, 168, "no mast, flybridge on top", "ts", "middle") + tx(270, 181, "2 big engines", "ts", "middle") + tx(270, 194, "engines are the only way to move", "ts cp", "middle") +
+      G.lbl(90, 82, "MAST", 130, 60, "tl cm") + G.lbl(278, 80, "FLYBRIDGE", 296, 54, "tl"))
+  }, {
+    cap: "Seen from the side. You can steer from the flybridge on the roof or from the lower helm inside. The flybridge sees further, but not the stern corners.",
+    svg: svg(190, "Side view of a power catamaran showing flybridge and lower helm",
+      '<rect x="0" y="130" width="360" height="60" class="fsh"/>' +
+      pa("M40 118H300Q326 118 336 104L330 132H54Q42 132 40 118Z", "fk") +
+      pa("M70 118V86H250L282 118Z", "fc sk", 1.2) + pa("M100 86V62H220L236 86Z", "fc sk", 1.2) +
+      '<rect x="92" y="94" width="30" height="14" class="fl"/><rect x="132" y="94" width="40" height="14" class="fl"/><rect x="182" y="94" width="40" height="14" class="fl"/>' +
+      '<circle cx="190" cy="72" r="6" class="fn sk" style="stroke-width:1.4"/><circle cx="236" cy="102" r="5" class="fn sk" style="stroke-width:1.4"/>' +
+      G.lbl(190, 66, "FLYBRIDGE (UPPER STEERING)", 200, 28, "tl") + G.lbl(240, 104, "LOWER HELM", 300, 74, "tl") +
+      tx(352, 182, "STERN ← · → BOW", "tl tiny c2", "end") +
+      ar(60, 160, 46, 126, "p", 1.2) + tx(14, 176, "stern corners: hidden from the flybridge", "ts cp"))
+  }];
+
+  /* ---------- 10.2 ---------- */
+  F.m10l2 = [{
+    cap: "Fuel for every nautical mile, from published tests of one 14 m power cat. Going fast costs several times more per mile.",
+    svg: svg(176, "Bar chart of litres per nautical mile at three speeds",
+      [["5.2 knots", 4.3 / 5.2, "fg"], ["8 knots", 12.4 / 8, "fg"], ["20 knots", 112 / 20, "fp"]].map(function (b, i) {
+        var y = 34 + i * 40, w = b[1] / 6 * 200;
+        return tx(10, y + 15, b[0].toUpperCase(), "tl") + '<rect x="82" y="' + y + '" width="' + r(w) + '" height="22" rx="2" class="' + b[2] + '"/>' + tx(88 + w, y + 15, b[1].toFixed(1) + " L per nm", "tl");
+      }).join("") + tx(10, 18, "LITRES OF DIESEL PER NAUTICAL MILE", "tl c2") + tx(10, 168, "Figures: Leopard 46 Powercat tests. Your boat will differ.", "ts"))
+  }, {
+    cap: "Slow is economical: the hulls push through the water. Fast means planing: the boat rises and skims, and needs far more power.",
+    svg: svg(190, "Displacement speed versus planing, side view",
+      '<rect x="0" y="66" width="360" height="24" class="fsh"/><rect x="0" y="166" width="360" height="24" class="fsh"/>' +
+      pa("M40 60H200Q218 60 226 50L224 72H54Q42 72 40 60Z", "fk") + pa("M224 70q10 -10 22 0", "fn s2", 1.4) +
+      tx(250, 50, "DISPLACEMENT SPEED", "tl") + tx(250, 63, "pushes through the water", "ts") + tx(250, 76, "slow, little fuel", "ts cg") +
+      grp(130, 156, -5, 1, pa("M-90 0H70Q88 0 96 -10L94 12H-76Q-88 12 -90 0Z", "fk")) + pa("M30 168q30 -8 60 0q30 8 60 0", "fn s2", 1.2) +
+      tx(250, 140, "PLANING", "tl") + tx(250, 153, "rises and skims the top", "ts") + tx(250, 166, "fast, lots of fuel", "ts cp"))
+  }, {
+    cap: "The fuel rule: plan to use no more than two thirds of the tank. The last third is your reserve.",
+    svg: svg(120, "Fuel tank divided into thirds",
+      '<rect x="20" y="30" width="320" height="44" rx="6" class="fc sk" style="stroke-width:1.4"/>' +
+      '<rect x="22" y="32" width="211" height="40" rx="5" class="fg" opacity=".8"/>' + '<rect x="233" y="32" width="105" height="40" rx="5" class="fw" opacity=".8"/>' +
+      tx(128, 57, "PLAN TO USE: 2/3", "tl cc", "middle") + tx(286, 57, "RESERVE: 1/3", "tl cc", "middle") +
+      tx(20, 20, "TANK", "tl c2") + tx(20, 96, "Reserve covers bad weather, detours, a slower speed,", "ts") + tx(20, 109, "and fuel gauges that read wrong.", "ts"))
+  }];
+
+  /* ---------- 10.3 ---------- */
+  F.m10l3 = [{
+    cap: "Croatia's 2025 rules near the coast. Inside 300 m: 8 knots at most, and no planing. Boats under 15 m must stay at least 50 m off. Some bays post lower limits.",
+    svg: svg(230, "Zones from the shore: 50 metres, 300 metres, and open water",
+      '<rect x="0" y="0" width="360" height="34" class="fla"/>' + tx(10, 22, "SHORE", "tl") +
+      '<rect x="0" y="34" width="360" height="24" class="fp" opacity=".25"/>' + ln(0, 58, 360, 58, "p", 1.2, 1) + tx(352, 50, "50 m", "tl cp", "end") + tx(10, 50, "NO CLOSER (BOATS UNDER 15 m)", "tl cp") +
+      '<rect x="0" y="58" width="360" height="92" class="fw" opacity=".18"/>' + ln(0, 150, 360, 150, "w", 1.2, 1) + tx(352, 144, "300 m", "tl cw", "end") +
+      tx(10, 84, "MAX 8 KNOTS", "tl cw") + tx(10, 98, "no planing", "ts") + tx(10, 112, "slow right down near swimmers and anchored boats", "ts") +
+      pcat(250, 104, 90, 0.7) + tx(250, 132, "≤ 8 kn", "tl", "middle") +
+      '<rect x="0" y="150" width="360" height="80" class="fsh"/>' + tx(10, 176, "OPEN WATER", "tl") + tx(10, 190, "planing allowed when safe", "ts") +
+      pcat(270, 190, 90, 0.7) + ar(296, 190, 340, 190, "k", 1.4) + tx(10, 214, "Also 8 kn max: narrow channels, harbour and anchorage approaches.", "ts"))
+  }, {
+    cap: "Your wash is your responsibility. Slow down well before you pass anchored boats, small boats and harbour walls.",
+    svg: svg(150, "A fast boat's wash reaching an anchored boat",
+      G.water(150) + pcat(70, 75, 90, 0.8) +
+      pa("M48 60L10 30M48 90L10 120", "fn s2", 1.2) + pa("M48 62Q120 40 220 22M48 88Q120 110 220 128", "fn s2 dsh", 1) +
+      G.mono(250, 116, 0, 0.6) + tx(280, 120, "ANCHORED", "tl") + tx(280, 133, "rolls hard", "ts cp") +
+      tx(110, 74, "FAST = BIG WASH", "tl") + tx(110, 88, "slow down early, not at the last second", "ts"))
+  }];
+
+  /* ---------- 10.4 ---------- */
+  F.m10l4 = [{
+    cap: "Into waves (a head sea), slow down until the boat rides softly. With waves from behind (a following sea), hold a steady speed and keep straight.",
+    svg: svg(200, "Head sea and following sea compared",
+      G.water(200) + ln(180, 10, 180, 190, "l", 1) +
+      tx(90, 22, "HEAD SEA", "tl", "middle") + waves(30, 44, 5, 24) + ar(90, 60, 90, 48, "2", 1.2) + pcat(90, 110, 0, 0.9) +
+      tx(90, 160, "waves hit the front", "ts", "middle") + tx(90, 174, "SLOW DOWN", "tl cp", "middle") + tx(90, 187, "until the slamming stops", "ts", "middle") +
+      tx(270, 22, "FOLLOWING SEA", "tl", "middle") + pcat(270, 80, 0, 0.9) + waves(210, 140, 5, 24) + ar(270, 132, 270, 118, "2", 1.2) +
+      tx(270, 160, "waves come from behind", "ts", "middle") + tx(270, 174, "STEADY AND STRAIGHT", "tl cg", "middle") + tx(270, 187, "don't let the stern swing", "ts", "middle"))
+  }];
+
+  /* ---------- 10.5 ---------- */
+  F.m10l5 = [{
+    cap: "A bow thruster pushes the front of the boat sideways. Use short bursts: it is weak, and it overheats if you hold it on.",
+    svg: svg(200, "Bow thruster pushing the bow sideways against the wind",
+      G.water(200) + G.windArrows(50, 140, -90, 3, 20, 34, [50, 112]) +
+      pcat(150, 104, 0, 1.6) + '<rect x="126" y="62" width="48" height="6" class="fm"/>' +
+      ar(124, 65, 84, 65, "m", 2) + tx(10, 44, "BOW PUSHED SIDEWAYS", "tl cm") +
+      G.lbl(170, 65, "THRUSTER TUNNEL", 220, 34, "tl") + tx(150, 180, "short bursts only", "ts", "middle") + tx(150, 193, "the stern still needs the two engines", "ts", "middle"))
+  }, {
+    cap: "Agree hand signals before you come in, because from the flybridge you may not hear the crew or see the stern corners.",
+    svg: svg(130, "Three crew hand signals: stop, slow, metres left",
+      G.water(130) + [["STOP", "fist held up", "fp"], ["SLOW", "flat hand, patting down", "fw"], ["3 METRES", "three fingers up", "fg"]].map(function (s, i) {
+        var x = 8 + i * 118, g = '<rect x="' + x + '" y="12" width="110" height="106" rx="4" class="fc sl" style="stroke-width:1"/>';
+        var cx = x + 55;
+        if (i === 0) g += '<rect x="' + (cx - 14) + '" y="30" width="28" height="30" rx="8" class="' + s[2] + '"/>';
+        else if (i === 1) g += '<rect x="' + (cx - 20) + '" y="40" width="40" height="12" rx="5" class="' + s[2] + '"/>' + ar(cx, 56, cx, 72, "w", 1.6);
+        else [-10, 0, 10].forEach(function (d) { g += '<rect x="' + (cx + d - 3.5) + '" y="26" width="7" height="26" rx="3.5" class="' + s[2] + '"/>'; });
+        if (i === 2) g += '<rect x="' + (cx - 16) + '" y="48" width="32" height="18" rx="6" class="' + s[2] + '"/>';
+        return g + tx(cx, 92, s[0], "tl", "middle") + tx(cx, 106, s[1], "ts", "middle");
+      }).join(""))
+  }];
+
+  /* ---------- 10.6 ---------- */
+  F.m10l6 = [{
+    cap: "Two ways to qualify for power. Do one route, or mix them, but always check the final certificate is on Croatia's list for the boat and the trip.",
+    svg: svg(260, "American and British power-boat certificate routes",
+      G.water(260) + tx(90, 20, "AMERICAN ROUTE", "tl", "middle") + tx(270, 20, "BRITISH ROUTE (RYA)", "tl", "middle") +
+      [["SAFE POWERBOAT", "HANDLING"], ["BASIC POWERBOAT", "CRUISING"], ["INSHORE POWERBOAT", "CRUISING"], ["IPC: POWER, OR", "SAIL + POWER"]].map(function (b, i) {
+        var y = 30 + i * 54, last = i === 3; return '<rect x="14" y="' + y + '" width="152" height="40" rx="3" class="' + (last ? "fm" : "fc sl") + '" style="stroke-width:1"/>' + tx(90, y + 17, b[0], "tl" + (last ? " cc" : ""), "middle") + tx(90, y + 30, b[1], "tl" + (last ? " cc" : ""), "middle") + (last ? "" : ar(90, y + 41, 90, y + 53, "2", 1.2));
+      }).join("") +
+      [["START MOTOR CRUISING", "then HELMSMAN"], ["DAY SKIPPER MOTOR", "4 days, then the ICC"], ["COASTAL SKIPPER MOTOR", "5 days"], ["YACHTMASTER", "exam for motor boats"]].map(function (b, i) {
+        var y = 30 + i * 54, last = i === 3; return '<rect x="194" y="' + y + '" width="152" height="40" rx="3" class="' + (last ? "fm" : "fc sl") + '" style="stroke-width:1"/>' + tx(270, y + 17, b[0], "tl" + (last ? " cc" : ""), "middle") + tx(270, y + 30, b[1], last ? "tl cc" : "ts", "middle") + (last ? "" : ar(270, y + 41, 270, y + 53, "2", 1.2));
+      }).join("") + tx(352, 254, "CONFIRM WITH THE HARBOURMASTER", "tl tiny cw", "end"))
+  }];
+})();

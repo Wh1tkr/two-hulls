@@ -73,14 +73,20 @@
   function phaseDone(p) { return p.steps.filter(function (s) { return state.steps[s[0]]; }).length; }
   function currentPhaseIndex() { for (var i = 0; i < C.phases.length; i++) if (phaseDone(C.phases[i]) < C.phases[i].steps.length) return i; return C.phases.length; }
   function totals() {
-    var t = { nm: 0, days: 0, skipper: 0, night: 0, passages: 0 };
+    var t = { nm: 0, days: 0, skipper: 0, night: 0, passages: 0, sail: blank(), power: blank() };
+    function blank() { return { nm: 0, days: 0, skipper: 0, night: 0, passages: 0 }; }
     state.log.forEach(function (e) {
+      var b = isPower(e) ? t.power : t.sail;
+      b.nm += num(e.nm); b.days += num(e.days); b.night += num(e.night);
+      if (e.role === "skipper") b.skipper += num(e.days);
+      if (e.passage && num(e.nm) >= 60) b.passages += 1;
       t.nm += num(e.nm); t.days += num(e.days); t.night += num(e.night);
       if (e.role === "skipper") t.skipper += num(e.days);
       if (e.passage && num(e.nm) >= 60) t.passages += 1;
     });
     return t;
   }
+  function isPower(e) { return /power/i.test(e.boat || ""); }
   function quizPassed(m) { var s = state.quiz[m.id]; return s != null && s / m.quiz.length >= 0.8; }
 
   /* ---------- plan view ---------- */
@@ -118,7 +124,7 @@
 
   function renderPlan() {
     var cur = currentPhaseIndex(), t = totals(), done = lessonsDone(), total = allLessons().length;
-    var h = '<div class="stack"><span class="lab">Passage plan · 2026 to 2029</span><h1>From the dock to Italy</h1><p class="lede">Six stages, called waypoints, take you from never having sailed to being the skipper (the person in charge) of your own catamaran, a boat with two hulls, all the way to Italy. Courses make you legal. Time on the water makes you good. This plan tracks both. Tap any underlined word to see what it means.</p></div>';
+    var h = '<div class="stack"><span class="lab">Passage plan · 2026 to 2029</span><h1>From the dock to Italy</h1><p class="lede">Six stages, called waypoints, take you from never having sailed to being the skipper (the person in charge) of your own catamaran, a boat with two hulls, all the way to Italy. You learn to skipper both kinds: sailing catamarans and power catamarans (no sails, just engines). Steps marked Power are for the power-cat track. Courses make you legal. Time on the water makes you good. This plan tracks both. Tap any underlined word to see what it means.</p></div>';
     h += '<div class="stats"><div><b class="num">' + done + "/" + total + '</b><span class="lab">Lessons</span></div><div><b class="num">' + fmt(t.nm) + '</b><span class="lab">Sea miles</span></div><div><b class="num">' + fmt(t.days) + '</b><span class="lab">Days at sea</span></div><div><b class="num">WP' + Math.min(cur, 5) + '</b><span class="lab">Position</span></div></div>';
     h += '<div class="chart">' + chartSvg(cur) + "</div>";
 
@@ -133,18 +139,18 @@
     C.phases.forEach(function (p, i) {
       var d = phaseDone(p), open = ui.openPhase[p.id] != null ? ui.openPhase[p.id] : i === cur;
       h += '<details class="phase' + (i === cur ? " now" : "") + (d === p.steps.length ? " done" : "") + '" data-phase="' + p.id + '"' + (open ? " open" : "") + '><summary><span class="wpt">' + p.wp + "</span><h3>" + esc(p.name) + '</h3><span class="pct num">' + d + "/" + p.steps.length + '</span><span class="when">' + esc(p.when) + " · " + esc(p.where) + '</span></summary><div class="in"><p>' + esc(p.why) + '</p><ul class="checks">';
-      p.steps.forEach(function (s) { h += '<li><label><input type="checkbox" data-chg="step" data-id="' + s[0] + '"' + (state.steps[s[0]] ? " checked" : "") + "><span>" + esc(s[1]) + "</span></label></li>"; });
+      p.steps.forEach(function (s) { var pw = s[2] === "power", tx = pw ? s[1].replace(/^Power:\s*(.)/, function (m, c) { return c.toUpperCase(); }) : s[1]; h += '<li' + (pw ? ' class="pw"' : "") + '><label><input type="checkbox" data-chg="step" data-id="' + s[0] + '"' + (state.steps[s[0]] ? " checked" : "") + "><span>" + (pw ? '<span class="tag pw">Power</span> ' : "") + esc(tx) + "</span></label></li>"; });
       h += "</ul>";
       if (p.target) h += '<p class="note"><span class="lab">Logbook by the end</span><br>' + p.target.days + " days · " + p.target.nm.toLocaleString("en-US") + " nm" + (p.target.night ? " · " + p.target.night + " night hours" : "") + "</p>";
       h += "</div></details>";
     });
     h += "</div>";
 
-    h += '<div class="card"><h3>What the law asks for</h3><p>To be in charge of a boat in Croatia you need two things: a sailing certificate that Croatia\'s Ministry of the Sea recognises, <b>and</b> a certificate to use the boat\'s VHF radio. To sail on to Italy, the sailing certificate must also allow trips between countries.</p><div class="tblwrap"><table><thead><tr><th>Certificate</th><th>Croatia</th><th>To Italy</th></tr></thead><tbody>';
-    C.licences.forEach(function (r) { h += "<tr><td>" + esc(r[0]) + "</td><td>" + esc(r[1]) + '</td><td class="' + (r[2] === "Yes" ? "yes" : "no") + '">' + r[2] + "</td></tr>"; });
-    h += '</tbody></table></div><p class="note">GT (gross tonnage) measures the space inside a boat. Catamarans are roomy, and cats over about 42 feet can be over 30 GT, so choose the boat and the certificate together.</p><p class="verify">Read from the ministry table filed May 2026. Croatia announced a licence reform in June 2026 with compulsory practical training, so confirm at the harbourmaster\'s office before you rely on any row.</p></div>';
+    h += '<div class="card"><h3>What the law asks for</h3><p>To be in charge of a boat in Croatia you need two things: a skipper certificate that Croatia\'s Ministry of the Sea recognises, <b>and</b> a certificate to use the boat\'s VHF radio. For a power cat, the certificate must cover power boats. To go on to Italy, it must also allow trips between countries.</p><div class="tblwrap"><table><thead><tr><th>Certificate</th><th>Croatia</th><th>To Italy</th></tr></thead><tbody>';
+    C.licences.forEach(function (r) { h += "<tr><td>" + (r[3] === "power" ? '<span class="tag pw">Power</span> ' : "") + esc(r[0]) + "</td><td>" + esc(r[1]) + '</td><td class="' + (r[2] === "Yes" ? "yes" : "no") + '">' + r[2] + "</td></tr>"; });
+    h += '</tbody></table></div><p class="note">GT (gross tonnage) measures the space inside a boat. Catamarans are roomy, and cats over about 42 feet can be over 30 GT, so choose the boat and the certificate together.</p><p class="note">US powerboat certificates are not named in Croatia\'s table. Before relying on a power IPC, confirm with the charter company and the harbourmaster.</p><p class="verify">Read from the ministry table filed May 2026. Croatia announced a licence reform in June 2026 with compulsory practical training, so confirm at the harbourmaster\'s office before you rely on any row.</p></div>';
 
-    h += '<div class="card"><h3>American or British certificates?</h3><p>Start with the <b>ASA</b> (American Sailing Association). Its courses, numbered 101, 103, 104 and 114, are easy to book in the US. They lead to the IPC, a certificate that Croatian boat-rental companies accept. Once you are spending seasons in Croatia, add courses from the British <b>RYA</b> (Royal Yachting Association) there. Its top qualification, the <b>Yachtmaster</b>, is the one European insurers and examiners know best, and it is this plan\'s measure of "expert".</p></div>';
+    h += '<div class="card"><h3>American or British certificates?</h3><p>Start with the <b>ASA</b> (American Sailing Association). Its courses, numbered 101, 103, 104 and 114, are easy to book in the US. They lead to the IPC, a certificate that Croatian boat-rental companies accept. Once you are spending seasons in Croatia, add courses from the British <b>RYA</b> (Royal Yachting Association) there. Its top qualification, the <b>Yachtmaster</b>, is the one European insurers and examiners know best, and it is this plan\'s measure of "expert".</p><p>For power cats the same pattern works: <b>US Powerboating</b> courses at home (they lead to a power IPC), then the RYA\'s motor cruising courses in Croatia. Lesson 10.6 has both routes.</p></div>';
 
     h += '<div class="card"><h3>What "expert" means here</h3><p>The sailing experience the RYA requires before it will test you for its Yachtmaster Offshore qualification: <b>2,500 nautical miles sailed, 50 days aboard, 5 days as skipper, and 5 trips longer than 60 nautical miles</b>, two of them overnight. (A nautical mile is 1,852 metres, a little longer than a road mile.) The Logbook tab adds up your progress.</p><div class="row"><a class="btn" href="#logbook">Open the logbook</a></div></div>';
 
@@ -204,7 +210,7 @@
       h += '</div><div class="row"><button class="link" data-act="askCoach" data-id="' + f.l.id + '">Ask the coach to explain this another way</button></div></div>';
       v.innerHTML = h; glossify(v); return;
     }
-    var out = '<div class="stack"><span class="lab">Ground school</span><h1>Nine modules, forty-five short lessons</h1><p class="lede">Read each lesson and its diagrams, answer the three questions at the end, and do its practice task when you are next on a boat. Every module ends with a longer check: four out of five correct is a pass. Tap any underlined word to see what it means.</p><div class="row"><button class="btn sm" data-act="words">Words A–Z: every term explained</button></div><p class="lede" hidden></p></div>';
+    var out = '<div class="stack"><span class="lab">Ground school</span><h1>' + C.modules.length + ' modules, ' + allLessons().length + ' short lessons</h1><p class="lede">Read each lesson and its diagrams, answer the three questions at the end, and do its practice task when you are next on a boat. Every module ends with a longer check: four out of five correct is a pass. Tap any underlined word to see what it means.</p><div class="row"><button class="btn sm" data-act="words">Words A–Z: every term explained</button></div><p class="lede" hidden></p></div>';
     C.modules.forEach(function (m) {
       var d = m.lessons.filter(function (l) { return state.done[l.id]; }).length, sc = state.quiz[m.id];
       var open = ui.moduleId === m.id || (!ui.moduleId && nextLesson() && nextLesson().m === m);
@@ -280,7 +286,7 @@
   }
 
   /* ---------- practice view ---------- */
-  var TOOLS = [["engines", "Twin engines"], ["sail", "Points of sail"], ["giveway", "Who gives way"], ["lights", "Lights at night"], ["knots", "Knots"], ["mayday", "Mayday"]];
+  var TOOLS = [["engines", "Twin engines"], ["sail", "Points of sail"], ["giveway", "Who gives way"], ["lights", "Lights at night"], ["knots", "Knots"], ["fuel", "Fuel planner"], ["mayday", "Mayday"]];
   function renderPractice() {
     stopSim();
     var h = '<div class="stack"><span class="lab">Practice</span><h1>Drills you can do ashore</h1></div><div class="chips" role="tablist">';
@@ -292,6 +298,7 @@
     else if (ui.tool === "sail") toolSail(box);
     else if (ui.tool === "giveway" || ui.tool === "lights") toolDrill(box);
     else if (ui.tool === "knots") toolKnots(box);
+    else if (ui.tool === "fuel") toolFuel(box);
     else toolMayday(box);
   }
 
@@ -466,14 +473,33 @@
     box.innerHTML = '<div class="stack" style="gap:12px">' + h + "</div>";
   }
 
+  /* fuel planner (power cats, or any boat motoring) */
+  var ROUTES = [["Split to Vis", 29], ["Lastovo to Vieste", 61], ["Lošinj to Ancona", 69], ["Vis to Pescara", 94], ["Dubrovnik to Bari", 106]];
+  function toolFuel(box) {
+    var h = '<div class="card"><div class="stack"><h3>Fuel planner</h3><p class="note">Work out how much diesel a trip needs, and whether it fits the rule: use no more than two thirds of the tank, and keep a third in reserve. Straight-line distances; real routes are longer.</p></div>';
+    h += '<div class="field"><label class="lab" for="fuRoute">Trip</label><select id="fuRoute">' + ROUTES.map(function (r) { return '<option value="' + r[1] + '">' + esc(r[0]) + " · " + r[1] + " nm</option>"; }).join("") + '<option value="">My own distance</option></select></div>';
+    h += '<div class="grid2"><div class="field"><label class="lab" for="fuNm">Distance (nm)</label><input id="fuNm" type="number" min="0" step="1" value="29" inputmode="decimal"></div><div class="field"><label class="lab" for="fuTank">Tank (litres)</label><input id="fuTank" type="number" min="0" step="10" value="1850" inputmode="decimal"></div></div>';
+    h += '<div class="grid2"><div class="field"><label class="lab" for="fuKn">Speed (knots)</label><input id="fuKn" type="number" min="0.5" step="0.5" value="8" inputmode="decimal"></div><div class="field"><label class="lab" for="fuLph">Fuel use (litres per hour)</label><input id="fuLph" type="number" min="0" step="0.1" value="12.4" inputmode="decimal"></div></div>';
+    h += '<div class="chips"><button class="chip" data-act="fuPreset" data-id="5.2,4.3">Slow: 5.2 kn</button><button class="chip" data-act="fuPreset" data-id="8,12.4">Economy: 8 kn</button><button class="chip" data-act="fuPreset" data-id="20,112">Fast: 20 kn</button></div><p class="note">Presets are published test figures for one 14 m power cat, the Leopard 46 Powercat. Use your own boat\'s figures when you have them.</p>';
+    h += '<div class="script" id="fuOut" aria-live="polite"></div></div>';
+    box.innerHTML = h; fuel();
+  }
+  function fuel() {
+    var out = $("#fuOut"); if (!out) return;
+    var nm = num($("#fuNm").value), tank = num($("#fuTank").value), kn = num($("#fuKn").value), lph = num($("#fuLph").value);
+    if (!(kn > 0) || !(lph > 0) || !(tank > 0)) { out.textContent = "Enter a speed, a fuel use and a tank size."; return; }
+    var perNm = lph / kn, hrs = nm / kn, need = perNm * nm, usable = tank * 2 / 3, range = usable / perNm;
+    var hh = Math.floor(hrs), mm = Math.round((hrs - hh) * 60); if (mm === 60) { hh++; mm = 0; }
+    out.textContent = "Time: " + hh + " h " + mm + " min\nFuel per mile: " + perNm.toFixed(1) + " L\nFuel for this trip: " + Math.round(need) + " L\nSafe range (two thirds of the tank): " + Math.round(range) + " nm\n" + (need <= usable ? "OK: you keep at least a third in reserve." : "Not enough: slow down, or plan a fuel stop.");
+  }
   function toolMayday(box) {
-    box.innerHTML = '<div class="card"><div class="stack"><h3>Mayday builder</h3><p class="note">Fill in a practice boat, then read the script aloud, slowly. Never transmit a practice Mayday on a real radio.</p></div><div class="grid2"><div class="field"><label class="lab" for="mdName">Boat name</label><input id="mdName" value="Maestral" autocomplete="off"></div><div class="field"><label class="lab" for="mdId">Call sign or MMSI</label><input id="mdId" value="238123456" autocomplete="off"></div></div><div class="field"><label class="lab" for="mdPos">Position</label><input id="mdPos" value="two miles south of Hvar town, 43 degrees 08 north, 016 degrees 26 east" autocomplete="off"></div><div class="grid2"><div class="field"><label class="lab" for="mdWhat">What has happened</label><select id="mdWhat"><option>on fire</option><option>taking on water and sinking</option><option>aground and breaking up</option><option>a person overboard, not recovered</option><option>a crew member with a life-threatening injury</option></select></div><div class="field"><label class="lab" for="mdPob">People aboard</label><input id="mdPob" type="number" min="1" value="4" inputmode="numeric"></div></div><div class="script" id="mdOut"></div><p class="note">Radio first: lift the red cover and hold the distress button for about five seconds, then speak on channel 16. In Croatia the sea rescue centre also answers the phone on 195.</p></div>';
+    box.innerHTML = '<div class="card"><div class="stack"><h3>Mayday builder</h3><p class="note">Fill in a practice boat, then read the script aloud, slowly. Never transmit a practice Mayday on a real radio.</p></div><div class="grid2"><div class="field"><label class="lab" for="mdName">Boat name</label><input id="mdName" value="Maestral" autocomplete="off"></div><div class="field"><label class="lab" for="mdId">Call sign or MMSI</label><input id="mdId" value="238123456" autocomplete="off"></div></div><div class="field"><label class="lab" for="mdPos">Position</label><input id="mdPos" value="two miles south of Hvar town, 43 degrees 08 north, 016 degrees 26 east" autocomplete="off"></div><div class="field"><label class="lab" for="mdType">Type of boat</label><select id="mdType"><option>sailing catamaran</option><option>motor catamaran</option><option>sailing yacht</option><option>motor yacht</option></select></div><div class="grid2"><div class="field"><label class="lab" for="mdWhat">What has happened</label><select id="mdWhat"><option>on fire</option><option>taking on water and sinking</option><option>aground and breaking up</option><option>a person overboard, not recovered</option><option>a crew member with a life-threatening injury</option></select></div><div class="field"><label class="lab" for="mdPob">People aboard</label><input id="mdPob" type="number" min="1" value="4" inputmode="numeric"></div></div><div class="script" id="mdOut"></div><p class="note">Radio first: lift the red cover and hold the distress button for about five seconds, then speak on channel 16. In Croatia the sea rescue centre also answers the phone on 195.</p></div>';
     mayday();
   }
   function mayday() {
     var out = $("#mdOut"); if (!out) return;
     var n = ($("#mdName").value || "boat name").trim().toUpperCase(), id = $("#mdId").value.trim(), pos = $("#mdPos").value.trim() || "position", what = $("#mdWhat").value, pob = $("#mdPob").value || "?";
-    out.textContent = "MAYDAY, MAYDAY, MAYDAY.\nThis is sailing catamaran " + n + ", " + n + ", " + n + (id ? ", " + id.split("").join(" ") : "") + ".\nMAYDAY " + n + ".\nMy position is " + pos + ".\nI am " + what + ".\nI require immediate assistance.\n" + pob + " persons on board.\nOver.";
+    out.textContent = "MAYDAY, MAYDAY, MAYDAY.\nThis is " + ($("#mdType") ? $("#mdType").value : "sailing catamaran") + " " + n + ", " + n + ", " + n + (id ? ", " + id.split("").join(" ") : "") + ".\nMAYDAY " + n + ".\nMy position is " + pos + ".\nI am " + what + ".\nI require immediate assistance.\n" + pob + " persons on board.\nOver.";
   }
 
   /* ---------- logbook ---------- */
@@ -484,8 +510,10 @@
   function renderLogbook() {
     var t = totals(), E = C.expert, today = new Date().toISOString().slice(0, 10);
     var h = '<div class="stack"><span class="lab">Logbook</span><h1>Sea time is the real qualification</h1><p class="lede">Log every day afloat. Examiners, insurers and charter bases all ask for it, and you cannot reconstruct it later.</p></div>';
-    h += '<div class="card"><div class="row" style="justify-content:space-between"><h3>Towards Yachtmaster Offshore</h3><span class="note">▍marks Yachtmaster Coastal</span></div>' + barRow("Nautical miles", t.nm, E.nm, 800, "nm") + barRow("Days at sea", t.days, E.days, 30, "days") + barRow("Days as skipper", t.skipper, E.skipper, 2, "days") + barRow("Night hours", t.night, E.night, 0, "hours") + barRow("Passages over 60 nm", t.passages, E.passages, 0, "") + '<p class="note">At least half of Yachtmaster sea time should be in tidal waters, which Dalmatia cannot give you.</p></div>';
-    h += '<form class="card" id="logForm" novalidate><h3>Add a day or a trip</h3><div class="grid2"><div class="field"><label class="lab" for="lgDate">Date</label><input type="date" id="lgDate" value="' + today + '"></div><div class="field"><label class="lab" for="lgRole">Your role</label><select id="lgRole"><option value="crew">Crew</option><option value="skipper">Skipper</option></select></div></div><div class="field"><label class="lab" for="lgRoute">From and to</label><input id="lgRoute" placeholder="Trogir to Maslinica" autocomplete="off"></div><div class="grid3"><div class="field"><label class="lab" for="lgNm">Miles</label><input id="lgNm" type="number" min="0" step="0.1" inputmode="decimal"></div><div class="field"><label class="lab" for="lgDays">Days</label><input id="lgDays" type="number" min="0" step="0.5" value="1" inputmode="decimal"></div><div class="field"><label class="lab" for="lgNight">Night hrs</label><input id="lgNight" type="number" min="0" step="0.5" inputmode="decimal"></div></div><div class="grid2"><div class="field"><label class="lab" for="lgBoat">Boat</label><select id="lgBoat"><option>Catamaran</option><option>Monohull</option><option>Dinghy or other</option></select></div><div class="field"><label class="lab" for="lgNote">Notes</label><input id="lgNote" placeholder="2 stern-to berths, reefed once" autocomplete="off"></div></div><ul class="checks"><li><label><input type="checkbox" id="lgPass"><span>This was one non-stop passage</span></label></li></ul><div class="row"><button class="btn go" type="submit">Add to logbook</button><span class="note" id="lgErr" role="alert"></span></div></form>';
+    var S = t.sail, P = t.power;
+    h += '<div class="card"><div class="row" style="justify-content:space-between"><h3>Sail: towards Yachtmaster Offshore</h3><span class="note">▍marks Yachtmaster Coastal</span></div>' + barRow("Nautical miles", S.nm, E.nm, 800, "nm") + barRow("Days at sea", S.days, E.days, 30, "days") + barRow("Days as skipper", S.skipper, E.skipper, 2, "days") + barRow("Night hours", S.night, E.night, 0, "hours") + barRow("Passages over 60 nm", S.passages, E.passages, 0, "") + '<p class="note">Counts sailing boats only. At least half of Yachtmaster sea time should be in tidal waters, which Dalmatia cannot give you.</p></div>';
+    h += '<div class="card"><h3>Power: ready for RYA Coastal Skipper Motor</h3>' + barRow("Nautical miles", P.nm, 300, 0, "nm") + barRow("Days at sea", P.days, 15, 0, "days") + barRow("Days as skipper", P.skipper, 2, 0, "days") + barRow("Night hours", P.night, 8, 0, "hours") + '<p class="note">Counts power boats only. These are the RYA\'s entry requirements for the five-day Coastal Skipper Motor course.</p></div>';
+    h += '<form class="card" id="logForm" novalidate><h3>Add a day or a trip</h3><div class="grid2"><div class="field"><label class="lab" for="lgDate">Date</label><input type="date" id="lgDate" value="' + today + '"></div><div class="field"><label class="lab" for="lgRole">Your role</label><select id="lgRole"><option value="crew">Crew</option><option value="skipper">Skipper</option></select></div></div><div class="field"><label class="lab" for="lgRoute">From and to</label><input id="lgRoute" placeholder="Trogir to Maslinica" autocomplete="off"></div><div class="grid3"><div class="field"><label class="lab" for="lgNm">Miles</label><input id="lgNm" type="number" min="0" step="0.1" inputmode="decimal"></div><div class="field"><label class="lab" for="lgDays">Days</label><input id="lgDays" type="number" min="0" step="0.5" value="1" inputmode="decimal"></div><div class="field"><label class="lab" for="lgNight">Night hrs</label><input id="lgNight" type="number" min="0" step="0.5" inputmode="decimal"></div></div><div class="grid2"><div class="field"><label class="lab" for="lgBoat">Boat</label><select id="lgBoat"><option>Sailing catamaran</option><option>Sailing monohull</option><option>Power catamaran</option><option>Other power boat</option><option>Dinghy or other</option></select></div><div class="field"><label class="lab" for="lgNote">Notes</label><input id="lgNote" placeholder="2 stern-to berths, reefed once" autocomplete="off"></div></div><ul class="checks"><li><label><input type="checkbox" id="lgPass"><span>This was one non-stop passage</span></label></li></ul><div class="row"><button class="btn go" type="submit">Add to logbook</button><span class="note" id="lgErr" role="alert"></span></div></form>';
     h += '<div class="card"><h3>Entries</h3>';
     if (!state.log.length) h += '<p class="note">Nothing logged yet. Your first entry will be the guest sail in Phase 0.</p>';
     state.log.slice().sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); }).forEach(function (e) {
@@ -502,14 +530,14 @@
   function coachBrief() {
     var t = totals(), cur = Math.min(currentPhaseIndex(), 5), ph = C.phases[cur];
     var passed = C.modules.filter(quizPassed).map(function (m) { return m.t; });
-    return "You are the sailing instructor inside a training app called Two Hulls. You coach one adult who started as a complete beginner. Their goal: within two to three years, own a cruising catamaran based in Dalmatia, Croatia, spend two months island hopping, and cross the Adriatic to Italy as skipper.\n" +
-      "Their plan has six phases: ground school at home; first sails on a small keelboat (ASA 101, 103); bareboat and catamaran courses (ASA 104, 114, VHF certificate, IPC); a Dalmatia apprenticeship season on charter cats; passage making including the Adriatic crossing and RYA Yachtmaster Coastal; then ownership.\n" +
-      "Where they are now: phase " + cur + " (" + ph.name + "). Lessons read: " + lessonsDone() + " of " + allLessons().length + ". Module checks passed: " + (passed.length ? passed.join(", ") : "none yet") + ". Logbook: " + fmt(t.nm) + " nautical miles, " + fmt(t.days) + " days, " + fmt(t.skipper) + " days as skipper, " + fmt(t.night) + " night hours.\n" +
+    return "You are the sailing instructor inside a training app called Two Hulls. You coach one adult who started as a complete beginner. Their goal: within two to three years, own a cruising catamaran based in Dalmatia, Croatia (they are learning both sailing catamarans and power catamarans, and will choose between them), spend two months island hopping, and cross the Adriatic to Italy as skipper.\n" +
+      "Their plan has six phases: ground school at home; first sails on a small keelboat (ASA 101, 103); bareboat and catamaran courses (ASA 104, 114, VHF certificate, IPC); a Dalmatia apprenticeship season on charter cats; passage making including the Adriatic crossing and RYA Yachtmaster Coastal; then ownership. A power-cat track runs alongside: US Powerboating Basic and Inshore Powerboat Cruising, a sail and power IPC, RYA Day Skipper Motor and an RYA ICC for power, a week on a rented power cat, Coastal Skipper Motor. Croatia limits all boats to 8 knots within 300 m of the coast and in narrow channels, with no planing there.\n" +
+      "Where they are now: phase " + cur + " (" + ph.name + "). Lessons read: " + lessonsDone() + " of " + allLessons().length + ". Module checks passed: " + (passed.length ? passed.join(", ") : "none yet") + ". Logbook: " + fmt(t.nm) + " nautical miles, " + fmt(t.days) + " days, " + fmt(t.skipper) + " days as skipper, " + fmt(t.night) + " night hours (" + fmt(t.power.nm) + " nm of that under power).\n" +
       "How to answer: plain text only, no markdown symbols, no headings. Short paragraphs. Under 170 words unless asked for more. Explain every sailing term the first time you use it. Be specific to cruising catamarans and to the Croatian Adriatic (maestral, bura, jugo, nevera, stern-to berthing with lazy lines). Use knots, nautical miles and metres. When the topic is law, licences, border rules or anything safety-critical, say plainly what they must confirm with a school, the harbourmaster or the current regulations, and never invent a regulation, a channel or a number. If they ask for a scenario drill, describe one realistic situation in a few sentences, ask what they would do, and stop. When they answer, tell them what was right, what was missing, and the textbook response. End most answers with one short question that checks understanding.";
   }
   function renderCoach() {
     var h = '<div class="stack"><span class="lab">Coach</span><h1>Ask anything, or ask to be tested</h1><p class="lede">The coach knows your plan and your progress. It is Claude answering, so treat it as a knowledgeable tutor and confirm anything legal or safety-critical before relying on it.</p></div>';
-    h += '<div class="chips">' + ["Give me a scenario drill", "Quiz me on what I have read so far", "What should I do this week?", "Explain bura to a beginner", "Critique my plan for Split to Vis"].map(function (q) { return '<button class="chip" data-act="quick">' + q + "</button>"; }).join("") + "</div>";
+    h += '<div class="chips">' + ["Give me a scenario drill", "Quiz me on what I have read so far", "What should I do this week?", "Explain bura to a beginner", "Critique my plan for Split to Vis", "Sail cat or power cat for me?"].map(function (q) { return '<button class="chip" data-act="quick">' + q + "</button>"; }).join("") + "</div>";
     h += '<div class="chat" id="chat" aria-live="polite"></div><form class="ask" id="askForm"><textarea id="askIn" rows="2" placeholder="Why do catamarans struggle to tack?" aria-label="Your question"></textarea><button class="btn go" type="submit" id="askBtn">Send</button></form>';
     $("#view-coach").innerHTML = h;
     var chat = $("#chat");
@@ -554,6 +582,7 @@
   function go(view) { if (location.hash === "#" + view) show(view); else location.hash = view; }
 
   var actions = {
+    fuPreset: function (t, id) { var v = id.split(","); $("#fuKn").value = v[0]; $("#fuLph").value = v[1]; fuel(); },
     openLesson: function (t, id) { ui.lessonId = id; ui.quiz = null; ui.lq = null; ui.words = false; var f = findLesson(id); if (f) ui.moduleId = f.m.id; if (ui.view === "learn") { renderLearn(); window.scrollTo(0, 0); } else go("learn"); },
     closeLesson: function () { ui.lessonId = null; renderLearn(); window.scrollTo(0, 0); },
     toggleDone: function (t, id) { if (state.done[id]) delete state.done[id]; else state.done[id] = 1; touch(); },
@@ -618,6 +647,8 @@
     if (id === "ang") drawDial(+e.target.value);
     else if (id === "wind") { if (sim) sim.wind = +e.target.value; $("#windv").textContent = e.target.value; }
     else if (id && id.indexOf("md") === 0) mayday();
+    else if (id === "fuRoute") { if (e.target.value) $("#fuNm").value = e.target.value; fuel(); }
+    else if (id && id.indexOf("fu") === 0) fuel();
     else if (id === "glQ") { var qv = e.target.value.trim().toLowerCase(); $$("#wordList .word").forEach(function (d) { d.hidden = qv && d.dataset.k.indexOf(qv) < 0 && d.textContent.toLowerCase().indexOf(qv) < 0; }); }
   });
   document.addEventListener("toggle", function (e) {

@@ -25,6 +25,11 @@ window.COURSE = {
         [
           "p0d",
           "Go out once as a guest on any sailboat: a sailing club open day or a friend's boat"
+        ],
+        [
+          "p0e",
+          "Power: go out once as a guest on a motor boat, or take a one-day powerboat taster",
+          "power"
         ]
       ]
     },
@@ -55,6 +60,11 @@ window.COURSE = {
         [
           "p1d",
           "Steer through a tack, a gybe and a person-overboard rescue with no help"
+        ],
+        [
+          "p1e",
+          "Power: US Powerboating Safe Powerboat Handling, then Basic Powerboat Cruising (a twin-engine cruising boat)",
+          "power"
         ]
       ]
     },
@@ -89,6 +99,11 @@ window.COURSE = {
         [
           "p2e",
           "One week in Dalmatia with a hired skipper who coaches you while you steer"
+        ],
+        [
+          "p2f",
+          "Power: US Powerboating Inshore Powerboat Cruising (a live-aboard course), then ask US Sailing for a combined sail and power IPC",
+          "power"
         ]
       ]
     },
@@ -128,6 +143,16 @@ window.COURSE = {
         [
           "p3f",
           "Wait out a forecast bura or jugo (strong local winds) in a safe harbour, then note what you saw"
+        ],
+        [
+          "p3g",
+          "Power: RYA Day Skipper Motor (a four-day course), taught in Croatia, then an RYA ICC endorsed for power",
+          "power"
+        ],
+        [
+          "p3h",
+          "Power: skipper a rented power catamaran for a week, keeping to 8 knots within 300 m of the coast",
+          "power"
         ]
       ]
     },
@@ -167,6 +192,16 @@ window.COURSE = {
         [
           "p4f",
           "Reach Yachtmaster Offshore sailing time: 2,500 nautical miles, 50 days aboard, 5 days as skipper"
+        ],
+        [
+          "p4g",
+          "Power: cross to Italy under power once, with a fuel plan that keeps a third of the tank in reserve",
+          "power"
+        ],
+        [
+          "p4h",
+          "Power: RYA Coastal Skipper Motor (five days), then the RYA Yachtmaster exam for motor boats",
+          "power"
         ]
       ]
     },
@@ -179,6 +214,11 @@ window.COURSE = {
       "why": "By now buying is a decision about the boat, not a gamble on your skills.",
       "target": null,
       "steps": [
+        [
+          "p5g",
+          "Decide: sailing cat or power cat, after a full week skippering each",
+          "power"
+        ],
         [
           "p5a",
           "Check your certificate covers the boat's length and gross tonnage (its official size) before you sign"
@@ -243,6 +283,24 @@ window.COURSE = {
       "RYA Yachtmaster Offshore",
       "Yes, no limit",
       "Yes"
+    ],
+    [
+      "RYA Powerboat Level 2 or Advanced Powerboat",
+      "Yes, up to 18 m",
+      "No",
+      "power"
+    ],
+    [
+      "RYA ICC for power, coastal, up to 24 m",
+      "Yes, up to 24 m",
+      "Yes",
+      "power"
+    ],
+    [
+      "US Sailing IPC for power (from US Powerboating)",
+      "Not named: confirm",
+      "Confirm",
+      "power"
     ]
   ],
   "sources": [
@@ -301,6 +359,38 @@ window.COURSE = {
     [
       "Navigation light arcs, COLREG Rule 21 (33 CFR 83.21)",
       "https://www.law.cornell.edu/cfr/text/33/83.21"
+    ],
+    [
+      "Croatia navigation safety rules NN 52/2025: speed and distance limits (SeaHelp)",
+      "https://www.sea-help.eu/en/?p=70547"
+    ],
+    [
+      "Croatia 2025 rules summary: distances, 8 knots, no planing within 300 m (Be Blue Sailing)",
+      "https://www.bebluesailing.com/en/Traveller-services/legislation-Croatia-2025"
+    ],
+    [
+      "Leopard 46 Powercat test figures (Motor Boat & Yachting)",
+      "https://www.mby.com/?p=120297"
+    ],
+    [
+      "Leopard 46 Powercat test at 8 knots (Boote)",
+      "https://www.boote-magazin.de/en/boats/catamarans/test-leopard-46-powercat-double-hull-is-the-trump-card/"
+    ],
+    [
+      "US Sailing dual Sail/Power IPC",
+      "https://shop.ussailing.org/international-proficiency-certificate.html"
+    ],
+    [
+      "RYA motor cruising courses",
+      "https://www.rya.org.uk/training/motor-cruising"
+    ],
+    [
+      "RYA Coastal Skipper Motor requirements",
+      "https://www.rya.org.uk/course-finder/coastal-skipper-practical-motor-cruising-course/"
+    ],
+    [
+      "About the UK ICC issued by the RYA",
+      "https://www.rya.org.uk/our-services/icc/about/"
     ]
   ],
   "modules": [
@@ -1717,6 +1807,168 @@ window.COURSE = {
           ],
           "c": 1,
           "why": "Faults show up early on a new-to-you boat. Find them near your marina."
+        }
+      ]
+    },
+    {
+      "id": "m10",
+      "n": 10,
+      "t": "Power catamarans",
+      "sub": "Two hulls, no sails",
+      "lessons": [
+        {
+          "id": "m10l1",
+          "t": "What a power catamaran is",
+          "mins": 4,
+          "body": [
+            "A <b>power catamaran</b> (or <b>power cat</b>) has the same two hulls as a sailing cat, but no mast and no sails. Its two engines are its only way of moving, so they are much bigger.",
+            "Most cruising power cats have a <b>flybridge</b>: a second steering position up on the roof, with a wide view all round. There is usually a second wheel downstairs as well.",
+            "A popular example, the Leopard 46 Powercat, is 14 metres long, cruises at around 16 to 17 knots and has a top speed of about 23 knots. It draws under a metre, even less than a sailing cat.",
+            "Everything in modules 3 to 9 still applies: parking with two engines, anchoring, the rules of the road, charts, weather, safety and the paperwork. What changes is speed, fuel, and how you handle waves.",
+            [
+              "<b>Faster.</b> Split to Vis takes under two hours instead of five.",
+              "<b>Simpler to drive.</b> No sails to set, trim or reef.",
+              "<b>Fuel is the big cost.</b> Every mile is on diesel, and fast miles use a lot of it (lesson 10.2).",
+              "<b>No back-up.</b> A sailing cat with two broken engines can still sail home. A power cat can't."
+            ],
+            "Under the rules of the road, a power cat is always a <b>power-driven vessel</b>. It gives way to boats under sail alone (lesson 4.3)."
+          ],
+          "drill": "Watch a power cat being parked in a marina, or a video of one. Notice where the skipper stands and how the crew tell them how far the quay is."
+        },
+        {
+          "id": "m10l2",
+          "t": "Speed and fuel",
+          "mins": 5,
+          "body": [
+            "Fuel use rises very steeply with speed. Going two and a half times as fast (from 8 to 20 knots) uses about nine times as much fuel per hour.",
+            "Real test figures for a Leopard 46 Powercat, with a fuel tank of about 1,850 litres:",
+            [
+              "At 5.2 knots: 4.3 litres per hour, a range of about 1,785 nautical miles.",
+              "At 8 knots: about 12.4 litres per hour.",
+              "At 20 knots: 112 litres per hour, a range of about 264 nautical miles."
+            ],
+            "Sailors call the slow, economical speed <b>displacement speed</b>: the hulls push through the water rather than skimming over it. Faster speeds lift the boat partly or fully onto the surface, called <b>planing</b>, which takes far more power.",
+            "To plan a trip, work out the fuel per nautical mile: litres per hour divided by speed. At 20 knots that boat burns about 5.6 litres for every mile; at 8 knots, about 1.6.",
+            "The fuel rule: plan to use no more than <b>two thirds</b> of the fuel in the tank, and keep a third in reserve for bad weather, detours or a slower speed than expected.",
+            "Example: Vis to Pescara is about 94 nautical miles. At 20 knots it takes under 5 hours and burns about 530 litres. At 8 knots it takes about 12 hours and burns about 150 litres.",
+            "Fuel gauges on boats are often wrong. Know your tank in litres, note the engine hours, and fill up whenever you can."
+          ],
+          "drill": "Use the Fuel planner under Practice. Try the Vis to Pescara crossing at both speeds and see how much fuel each needs."
+        },
+        {
+          "id": "m10l3",
+          "t": "Driving fast safely",
+          "mins": 5,
+          "body": [
+            "Croatia has strict rules for fast boats, introduced in 2025:",
+            [
+              "Within 300 metres of the coast, in narrow channels, and in the approaches to harbours and anchorages: no faster than <b>8 knots</b>.",
+              "No planing (going fast enough to skim the surface) within 300 metres of the coast.",
+              "Boats under 15 metres must stay at least 50 metres from the shore (bigger boats further). This applies to sailing boats too."
+            ],
+            "Some harbours and bays post their own lower limits, so read the signs and the pilot book.",
+            "At speed, everything happens faster. At 20 knots you cover a nautical mile in three minutes, so the lookout matters even more. Watch especially for swimmers, divers (they show a red or blue-and-white flag; keep well clear) and small boats.",
+            "Your boat's <b>wash</b> (the waves it leaves behind) can throw people and dishes around on other boats. Slow right down when passing anchored boats, small boats and harbour walls.",
+            "Slow down before tight turns, not during them, and warn the crew before any big change of speed."
+          ],
+          "drill": "On your first power-cat trip, call out \"300 metres\" every time you cross that distance from the shore, and check your speed is 8 knots or less inside it."
+        },
+        {
+          "id": "m10l4",
+          "t": "Waves and weather under power",
+          "mins": 4,
+          "body": [
+            "Speed is your friend in waves only up to a point. Driving fast into waves coming towards you (a <b>head sea</b>) makes the boat slam, and the underside of the bridgedeck takes a beating.",
+            "Find the speed where the boat rides softly. It may be well below normal cruising speed. Slowing from 18 to 10 knots can turn a violent ride into a comfortable one.",
+            "With waves coming from behind (a <b>following sea</b>), keep your speed steady and keep the boat pointing straight, so a wave can't swing the stern round.",
+            "Speed gives you more weather choices. A crossing to Italy that takes 13 hours under sail can take 5 under power, so a short settled spell is enough. But never plan to outrun bad weather: engines can fail.",
+            "The Adriatic weather in module 6 matters just as much: a power cat in a bura or a nevera is in the same danger as any other boat."
+          ],
+          "drill": "With an instructor, drive into waves at three speeds and note where the ride feels best. Write that speed down for that boat."
+        },
+        {
+          "id": "m10l5",
+          "t": "Parking a power cat",
+          "mins": 4,
+          "body": [
+            "You steer a power cat in a marina exactly as in lesson 3.1: wheel centred, two throttles. The difference is power: its engines are several times stronger, so the boat reacts faster.",
+            "Use the lowest engine speed, called <b>idle</b>, with short shifts into gear and back to neutral. Avoid adding power in a marina unless you must.",
+            "A power cat's high sides and flybridge catch even more wind than a sailing cat. Ask where the wind will push you before every move (lesson 3.2).",
+            "Some power cats have a <b>bow thruster</b>: a small propeller in a tunnel near the bow that pushes the front of the boat sideways. It helps in crosswinds, but it is weak and overheats if used for long.",
+            "From the flybridge you often can't see the stern corners. Agree hand signals with your crew before you come in, for example a raised hand with fingers for metres left to the quay."
+          ],
+          "drill": "Before your first power-cat parking, agree three hand signals with your crew: stop, go slow, and metres left. Practise them on the quay first."
+        },
+        {
+          "id": "m10l6",
+          "t": "Power licences and courses",
+          "mins": 5,
+          "body": [
+            "You still need two things in Croatia: a recognised skipper certificate that covers power boats, and a VHF radio certificate.",
+            "<b>American route.</b> US Sailing's sister programme, <b>US Powerboating</b>, runs the power courses. With its Basic Powerboat Cruising and Inshore Powerboat Cruising certificates, you can get a power IPC. If you also hold the sailing certificates, you can get a combined sail and power IPC.",
+            "<b>British route.</b> The RYA's motor cruising courses build up step by step: Start Motor Cruising, Helmsman, then <b>Day Skipper Motor</b> (a four-day course), <b>Coastal Skipper Motor</b> (five days), and finally the Yachtmaster Power exams.",
+            "<b>The ICC.</b> The International Certificate of Competence is a certificate many European countries recognise. The RYA can issue it to US citizens, with endorsements for power, sail or both. On Croatia's list, an RYA ICC for power covering coastal waters, up to 24 metres, allows trips across the Adriatic.",
+            "Watch the limits. On Croatia's list, the RYA's smaller-boat certificates (Powerboat Level 2 and Advanced Powerboat) cover boats up to 18 metres in Croatian waters only, so not the trip to Italy.",
+            "US powerboat certificates are not named on Croatia's list. Before relying on the power IPC, confirm with your charter company and the harbourmaster that it covers the boat and the trip you plan."
+          ],
+          "drill": "Find the nearest school offering US Powerboating or RYA motor cruising courses, and note the dates of the next beginner course."
+        }
+      ],
+      "quiz": [
+        {
+          "q": "What is a flybridge?",
+          "a": [
+            "A gangway to the quay",
+            "A second steering position up on the roof",
+            "A type of anchor",
+            "A bridge between two marinas"
+          ],
+          "c": 1,
+          "why": "It gives a wide view all round, but you often can't see the stern corners from it."
+        },
+        {
+          "q": "A power cat burns 12 L per hour at 8 knots. Roughly how much fuel does it need per nautical mile?",
+          "a": [
+            "About 1.5 L",
+            "About 12 L",
+            "About 96 L",
+            "About 0.1 L"
+          ],
+          "c": 0,
+          "why": "Litres per hour divided by speed: 12 ÷ 8 = 1.5 litres per mile."
+        },
+        {
+          "q": "Within 300 metres of the Croatian coast, a power cat must…",
+          "a": [
+            "Go as fast as is safe",
+            "Stay at or under 8 knots and not plane",
+            "Stop its engines",
+            "Use only one engine"
+          ],
+          "c": 1,
+          "why": "Croatia's 2025 rules: 8 knots maximum and no planing within 300 m of the coast."
+        },
+        {
+          "q": "You're driving fast into waves and the boat is slamming. What do you do?",
+          "a": [
+            "Speed up to get through faster",
+            "Slow down until the boat rides softly",
+            "Turn off one engine",
+            "Nothing, slamming is normal"
+          ],
+          "c": 1,
+          "why": "Find the speed where the boat rides softly; it may be well below cruising speed."
+        },
+        {
+          "q": "How much of the tank should you plan to use on a trip?",
+          "a": [
+            "All of it",
+            "No more than two thirds",
+            "Exactly half",
+            "As much as you like if the gauge says so"
+          ],
+          "c": 1,
+          "why": "Keep a third in reserve for weather, detours and gauges that are wrong."
         }
       ]
     }
