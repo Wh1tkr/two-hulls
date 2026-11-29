@@ -6,9 +6,8 @@ A training app that takes a complete beginner to skippering a cruising catamaran
 
 ## What's in it
 
-- **Plan:** six waypoints from ground school (winter 2026) to owning the boat (2029), with checklists and logbook targets for each. Steps marked Power make up the power-catamaran track.
+- **Plan:** a schematic chart of the voyage from Split to Vieste, and six waypoints from ground school (winter 2026) to owning the boat (2029), with checklists and logbook targets for each. Steps marked Power make up the power-catamaran track.
 - **Home:** opens on every visit, with your next lesson, where you are on the six-waypoint voyage, and a door to each section. Add it to your phone's home screen and it opens full-screen like an app.
-- **Plan:** a schematic chart of the voyage from Split to Vieste, and a checklist for each waypoint.
 - **Learn:** 51 short lessons in 10 modules (module 10 covers power catamarans), written for complete beginners, with tap-to-explain words, a Words A–Z page, a realistic photo opening every lesson, 119 diagrams (at least two per lesson), a 3-question check after every lesson, and a longer check after every module.
 - **Practice:** twin-engine berthing simulator, points of sail, who gives way, lights at night, six knots, a fuel planner, and a Mayday script builder.
 - **Logbook:** sea miles, days, skipper days, night hours and passages, split into sail (measured against RYA Yachtmaster Offshore) and power (measured against RYA Coastal Skipper Motor entry requirements).
