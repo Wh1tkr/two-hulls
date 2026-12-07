@@ -285,7 +285,8 @@ input[type=range]{width:100%;accent-color:var(--magenta)}
 .gl{border-bottom:1.5px dotted var(--magenta);cursor:pointer;color:inherit}
 .gl:hover,.gl:focus-visible{background:var(--shoal)}
 .glsheet{position:fixed;left:0;right:0;bottom:calc(62px + env(safe-area-inset-bottom));z-index:9;padding:0 10px}
-.glsheet[hidden]{display:none}
+.glsheet{width:100%;max-width:none;margin:auto 0 0;top:auto;border:0;background:transparent;color:var(--ink)}
+.glsheet::backdrop{background:rgb(0 0 0 / .25)}
 .glsheet .in{max-width:700px;margin:0 auto;background:var(--card);border:1px solid var(--magenta);border-radius:8px;padding:14px 16px;box-shadow:0 8px 30px rgba(0,0,0,.25);display:flex;flex-direction:column;gap:6px}
 .glsheet .row{justify-content:flex-end}
 .words{margin:0;display:flex;flex-direction:column}
@@ -296,6 +297,10 @@ input[type=range]{width:100%;accent-color:var(--magenta)}
 @media (prefers-reduced-motion:no-preference){.prog i,.bar .fill{transition:width .3s ease}}
 .tag{display:inline-block;font-size:12px;font-weight:600;letter-spacing:.02em;padding:1px 6px;border-radius:4px;vertical-align:1px}
 .tag.pw{background:var(--warn);color:var(--card);font-family:var(--label)}
+/* A neutral, light backing keeps physical black day shapes legible in dark mode. */
+:root{--mark-backing:#e8e9df;--mark-black:#1d1d1b}
+.mark-inset{fill:var(--mark-backing)}
+.day-shape{fill:var(--mark-black)}
 </style>
 </head>
 <body>
@@ -311,7 +316,7 @@ input[type=range]{width:100%;accent-color:var(--magenta)}
   <section class="view" id="view-logbook" hidden></section>
   <section class="view" id="view-coach" hidden></section>
 </main>
-<div id="gl" class="glsheet" hidden role="dialog" aria-labelledby="glT"><div class="in"><span class="lab">What it means</span><h3 id="glT"></h3><p id="glD"></p><p class="note" id="glL"></p><div class="row"><button class="btn sm" data-act="glClose">Close</button></div></div></div>
+<dialog id="gl" class="glsheet" aria-labelledby="glT" aria-describedby="glD"><div class="in"><span class="lab">What it means</span><h3 id="glT"></h3><p id="glD"></p><p class="note" id="glL"></p><div class="row"><button class="btn sm" data-act="glClose">Close</button></div></div></dialog>
 <nav class="tabs" aria-label="Sections"><div>
   <a href="#home" data-tab="home"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><path d="M12 7v14M8 11h8M5 14c0 4 3 7 7 7s7-3 7-7"/></svg>Home</a>
   <a href="#learn" data-tab="learn"><svg viewBox="0 0 24 24"><path d="M4 5h6a2 2 0 012 2v12a2 2 0 00-2-2H4zM20 5h-6a2 2 0 00-2 2v12a2 2 0 012-2h6z"/></svg>Learn</a>

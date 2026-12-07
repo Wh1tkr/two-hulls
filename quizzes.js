@@ -4,12 +4,12 @@ window.LESSON_QUIZ = {
   {
    "q": "You stand facing the stern. Which side of the boat is on your left?",
    "a": [
-    "Port",
-    "Starboard",
-    "Leeward",
-    "Windward"
+    "Starboard side",
+    "Port side",
+    "Windward side",
+    "Leeward side"
    ],
-   "c": 1,
+   "c": 0,
    "why": "Port and starboard belong to the boat. Facing the stern, the boat's right side, starboard, is on your left."
   },
   {
@@ -61,10 +61,10 @@ window.LESSON_QUIZ = {
   {
    "q": "Why should you never wrap a loaded line around your hand?",
    "a": [
-    "It damages the rope",
-    "It is against the rules of the road",
-    "The load can crush your hand",
-    "It slows the boat"
+    "The rope may twist on the drum",
+    "The rope may slip off the winch",
+    "A sudden load can crush your hand",
+    "The sheet might wear at the cleat"
    ],
    "c": 2,
    "why": "Loads on a cruising cat's lines can break bones."
@@ -72,15 +72,15 @@ window.LESSON_QUIZ = {
  ],
  "m1l3": [
   {
-   "q": "In WOBBLE, what does the first B stand for?",
+   "q": "Before starting a seawater-cooled engine, which check belongs on its checklist?",
    "a": [
-    "Belts",
-    "Batteries",
-    "Bilges",
-    "Bow"
+    "Cooling-water inlet open",
+    "Cooling-water inlet closed",
+    "Fuel return valve closed",
+    "Bilge pump switched off"
    ],
    "c": 0,
-   "why": "Water, Oil, Belts, Bilges, Look, Electrics."
+   "why": "Identify the engine’s cooling-water inlet and check it is open as directed by the engine manual."
   },
   {
    "q": "Once the engine is running, what should you check at the exhaust?",
@@ -96,10 +96,10 @@ window.LESSON_QUIZ = {
   {
    "q": "Where are the engines on a typical cruising catamaran?",
    "a": [
-    "Under the saloon floor",
-    "In the bows",
-    "In the mast",
-    "One in each stern"
+    "One under each bow",
+    "One near each daggerboard",
+    "Both under the saloon",
+    "One near each stern"
    ],
    "c": 3,
    "why": "Each hull has its own engine at the back, which is what makes two-engine steering possible."
@@ -120,10 +120,10 @@ window.LESSON_QUIZ = {
   {
    "q": "Why is a catamaran hard to handle in a marina crosswind?",
    "a": [
-    "Its high sides catch the wind",
-    "It has no engines",
-    "It has a deep keel",
-    "Its rudders are too large"
+    "A crosswind pushes on its high sides",
+    "Its two engines are widely spaced",
+    "The rudders turn at unequal rates",
+    "The bows draw more than the stern"
    ],
    "c": 0,
    "why": "Lots of windage and little underwater area means the wind moves it easily."
@@ -131,10 +131,10 @@ window.LESSON_QUIZ = {
   {
    "q": "What is the big handling advantage of a catamaran's layout?",
    "a": [
-    "It leans over early to warn you of strong wind",
-    "Its deep keel grips the water in a crosswind",
-    "Two engines far apart let it spin in its own length",
-    "Its tall sides shelter it from wind in a marina"
+    "Its wide beam makes the rudders steer at rest",
+    "Its two keels hold the bow still in crosswinds",
+    "Its widely spaced engines can turn it in place",
+    "Its high sides shelter it from wind in a marina"
    ],
    "c": 2,
    "why": "Engines far apart give strong turning power at slow speed."
@@ -144,10 +144,10 @@ window.LESSON_QUIZ = {
   {
    "q": "What is apparent wind?",
    "a": [
-    "The wind speed given in the forecast",
-    "The wind you feel standing still on the quay",
-    "The true wind plus the breeze from your own movement",
-    "The average wind with the gusts taken out"
+    "The wind reported at the nearest harbour",
+    "The wind relative to a boat at rest",
+    "The wind relative to the moving boat",
+    "The average wind over the last minute"
    ],
    "c": 2,
    "why": "It is the wind you actually feel and sail with on a moving boat."
@@ -166,10 +166,10 @@ window.LESSON_QUIZ = {
   {
    "q": "You are sailing downwind and it feels gentle. What should you do before deciding not to reef?",
    "a": [
-    "Check the true wind speed",
-    "Trust how it feels on deck",
-    "Look at the boat speed alone",
-    "Wait until the gusts arrive"
+    "Check the instruments for true wind",
+    "Judge by the breeze in the cockpit",
+    "Use only the speed over the ground",
+    "Wait for the next gust to arrive"
    ],
    "c": 0,
    "why": "Going downwind, your own speed hides some of the wind."
@@ -199,15 +199,15 @@ window.LESSON_QUIZ = {
    "why": "Wind on the beam is a beam reach, often the fastest point of sail on a cat."
   },
   {
-   "q": "Why is a dead run uncomfortable on a cat?",
+   "q": "Why must the helm take particular care on a dead run?",
    "a": [
-    "It is the fastest point of sail, so it feels wild",
-    "The sails are pulled in tight and the boat leans",
-    "Spray blows straight into the cockpit",
-    "It is slow, rolly, and an accidental gybe is close"
+    "Both sails must be sheeted in tightly",
+    "The hulls often steer in different directions",
+    "The bows turn through the no-go zone",
+    "A small change of course can send the boom across"
    ],
    "c": 3,
-   "why": "Steer a broad reach and zigzag downwind instead."
+   "why": "The wind comes from almost directly astern. A small change can take the stern through the wind and send the boom across."
   }
  ],
  "m2l3": [
@@ -225,48 +225,48 @@ window.LESSON_QUIZ = {
   {
    "q": "What should the helm say before tacking?",
    "a": [
-    "\"Ready about?\"",
-    "\"Mayday\"",
-    "\"Gybe now\"",
-    "Nothing"
+    "Ready about?",
+    "Ready to gybe?",
+    "Ready to reef?",
+    "Ready to bear away?"
    ],
    "c": 0,
    "why": "Ready about, wait for \"Ready\", then \"Tacking\"."
   },
   {
-   "q": "How do you make a gybe gentle?",
+   "q": "Which sequence should the helm and crew rehearse for a controlled gybe?",
    "a": [
-    "Let the mainsheet right out before you turn",
-    "Turn as fast as you can so it's over quickly",
-    "Pull the mainsheet in and centre the traveller first",
-    "Roll the jib away and leave the main as it is"
+    "Ease first, turn, then bring the sheet in",
+    "Turn first, then clear the cockpit seats",
+    "Clear the sweep, control the boom, turn and ease",
+    "Move the crew to the new side as the boom crosses"
    ],
    "c": 2,
-   "why": "The boom then has only a short way to swing."
+   "why": "Check everyone is clear of the boom, traveller and mainsheet, control the boom for the turn, then ease and trim on the new tack."
   }
  ],
  "m2l4": [
   {
    "q": "The windward telltale on the jib is lifting. What do you do?",
    "a": [
-    "Ease the sheet",
-    "Trim in or bear away",
-    "Reef",
-    "Head up"
+    "Ease the sheet slightly",
+    "Trim in or bear away a little",
+    "Keep turning into the wind",
+    "Ease the sail farther out"
    ],
    "c": 1,
    "why": "Windward ribbon lifting means you are too close to the wind for the trim."
   },
   {
-   "q": "What is the beginner's rule for trimming?",
+   "q": "What is a practical starting point for setting the sheet in steady wind?",
    "a": [
-    "Always pull in tight",
-    "Never touch the sheets",
-    "When in doubt, let it out",
-    "Trim only in harbour"
+    "Sheet in until the sail flaps",
+    "Trim until the boat heels",
+    "Ease until it just flaps, then trim",
+    "Choose the sheet setting before leaving"
    ],
    "c": 2,
-   "why": "Ease until the front flutters, then trim in just enough to stop it."
+   "why": "Ease the sail until the front edge begins to flutter, then trim it just enough to stop the flutter."
   },
   {
    "q": "What tells you if your trim is actually right?",
@@ -284,24 +284,24 @@ window.LESSON_QUIZ = {
   {
    "q": "Why do you reef a catamaran by numbers rather than feel?",
    "a": [
-    "Cats are faster",
-    "It doesn't heel to warn you",
-    "The law says so",
-    "Reefing lines are hidden"
+    "Its sails flatten in gusts",
+    "It gives little warning by heeling",
+    "Its hulls always run at equal speed",
+    "Its wind indicator measures only gusts"
    ],
    "c": 1,
    "why": "A cat stays flat, so the wind instrument and reefing table are your warning."
   },
   {
-   "q": "When should you put in a reef before a night sail?",
+   "q": "When the main is reefed, which points carry the working load at its new lower corners?",
    "a": [
-    "Before dark",
-    "At midnight",
-    "Only if it rains",
-    "When the crew complain"
+    "The cloth ties halfway up the sail",
+    "The reinforced reef tack and clew",
+    "The topping lift and lazy bag",
+    "The original tack and the sail cover"
    ],
-   "c": 0,
-   "why": "Reefing in daylight is easier and safer."
+   "c": 1,
+   "why": "Use the reef tack and clew fittings on that rig. Intermediate ties, if fitted, gather surplus cloth; they must not carry the sailing load."
   },
   {
    "q": "Where do the reefing wind speeds for your boat come from?",
@@ -319,9 +319,9 @@ window.LESSON_QUIZ = {
   {
    "q": "At slow speed, how do you steer a cruising cat?",
    "a": [
-    "Turn the wheel hard over and use one engine",
-    "Use the sails, with both engines in neutral",
-    "Steer with the wheel, both engines ahead",
+    "Hard over, using one engine",
+    "Turn under sail at low speed",
+    "Both engines ahead, wheel hard over",
     "Wheel centred, using the two throttles"
    ],
    "c": 3,
@@ -343,8 +343,8 @@ window.LESSON_QUIZ = {
    "a": [
     "A wide turn to starboard",
     "A wide turn to port",
-    "Straight astern",
-    "A spin on the spot"
+    "Straight astern with little turn",
+    "A tight pivot around the centre"
    ],
    "c": 0,
    "why": "One engine alone turns the boat away from the working side."
@@ -354,10 +354,10 @@ window.LESSON_QUIZ = {
   {
    "q": "A cat stopped in a crosswind will…",
    "a": [
-    "Stay roughly where it is",
-    "Drift sideways, bows blowing downwind first",
-    "Drift stern first, straight into the wind",
-    "Turn its bows up into the wind"
+    "Hold position with both engines in neutral",
+    "Drift downwind, often bow first",
+    "Drift upwind, with the stern leading",
+    "Turn to point straight into the wind"
    ],
    "c": 1,
    "why": "High bows catch more wind, so they fall off first."
@@ -365,10 +365,10 @@ window.LESSON_QUIZ = {
   {
    "q": "What should you ask before every manoeuvre?",
    "a": [
-    "How fast can I come in and still stop?",
-    "Where will the wind push me if I do nothing?",
-    "Which engine is the stronger of the two?",
-    "How many people are on the quay to help?"
+    "How far can someone reach with a boat hook?",
+    "Where will the wind take us in neutral?",
+    "Which engine can make up the most time?",
+    "How soon can the crew put a line ashore?"
    ],
    "c": 1,
    "why": "Plan so the wind helps you, or so you have room when it doesn't."
@@ -376,10 +376,10 @@ window.LESSON_QUIZ = {
   {
    "q": "An approach to the dock looks wrong. What do you do?",
    "a": [
-    "Add power and push on",
-    "Jump ashore",
-    "Back out and start again",
-    "Drop the anchor"
+    "Power through the turn",
+    "Ask the crew to reach for the quay",
+    "Back out and set up again",
+    "Throw a line before the boat stops"
    ],
    "c": 2,
    "why": "Nobody remembers a second attempt. Everybody remembers a crunch."
@@ -387,79 +387,79 @@ window.LESSON_QUIZ = {
  ],
  "m3l3": [
   {
-   "q": "What is a lazy line?",
+   "q": "In a marina with a laid bow mooring, what is the light lazy line for?",
    "a": [
-    "A spare rope kept coiled in the cockpit",
-    "A rope tied to a seabed block that holds the bow",
-    "The rope that ties the stern to the quay",
-    "A thin rope used to pull up the anchor"
+    "The heavy bow mooring rope",
+    "The pickup rope leading to the bow line",
+    "The stern line holding the boat at the quay",
+    "The spare line for passing a stern spring"
    ],
    "c": 1,
-   "why": "You lift it, walk it forward and cleat it at the bow."
+   "why": "The light line lets you retrieve the heavier bow line attached to the seabed mooring. Secure the load-bearing line as directed."
   },
   {
    "q": "Which stern line goes ashore first in a crosswind?",
    "a": [
-    "The windward one",
-    "The leeward one",
-    "Either",
-    "Neither"
+    "Windward stern line",
+    "Leeward stern line",
+    "Either stern line together with the bow line",
+    "Bow line before either stern line"
    ],
    "c": 0,
    "why": "It stops you blowing down onto the boat beside you."
   },
   {
-   "q": "Why put the engine on the lazy line side in neutral?",
+   "q": "Why keep the pickup line clear of both propellers and keep the nearby propeller stopped?",
    "a": [
-    "To save fuel while you wait",
-    "So the propeller can't catch the line",
-    "So the boat stops drifting backwards",
-    "Because marina rules ban engines there"
+    "Neutral releases the bow line",
+    "A turning propeller can snag the rope",
+    "The wind pushes all lines forwards",
+    "The boat heels if the bow line snags"
    ],
    "c": 1,
-   "why": "A lazy line round a propeller ends your week."
+   "why": "A turning propeller can catch the rope. Keep it clear before engaging either engine."
   }
  ],
  "m3l4": [
   {
-   "q": "How do you secure a cat to a mooring buoy?",
+   "q": "On arriving at an unfamiliar mooring buoy, what do you check first?",
    "a": [
-    "One line from the stern through the ring",
-    "A line from each bow through the ring, in a V",
-    "One line from the middle of the bridgedeck",
-    "The anchor chain tied straight to the ring"
+    "Lead a stern line through the top ring",
+    "Check the approved attachment and boat limit",
+    "Slip a line around the outside of the buoy",
+    "Tie both bow lines straight to the pickup rope"
    ],
    "c": 1,
-   "why": "The bridle shares the load and keeps the boat lying straight."
+   "why": "Use the operator’s marked attachment and vessel limit. The top ring or a small pickup line may serve a different purpose."
   },
   {
-   "q": "Depth is 8 metres in settled weather. Minimum chain?",
+   "q": "At the highest expected water level, depth is 6 m and the bow roller is 1.5 m above water. How much rode gives 5:1 scope?",
    "a": [
-    "8 m",
-    "16 m",
-    "40 m",
-    "80 m"
+    "30.0 m",
+    "32.5 m",
+    "37.5 m",
+    "45.0 m"
    ],
    "c": 2,
-   "why": "At least five times the depth: 5 × 8 = 40 m."
+   "why": "Measure vertically from seabed to bow roller: (6 + 1.5) × 5 = 37.5 m. This example uses a selected scope, not a minimum for all conditions."
   },
   {
    "q": "How do you confirm the anchor is holding?",
    "a": [
-    "Watch two fixed points ashore while reversing",
-    "Listen for the chain going quiet",
-    "Check the compass heading stays the same",
-    "See whether the boat swings to face the wind"
+    "Check shore transits under a careful reverse load",
+    "Wait until the chain comes tight in a straight line",
+    "Check whether the bows point into the wind",
+    "Look for a steady reading on the depth sounder"
    ],
    "c": 0,
-   "why": "If the two shore marks stay lined up, you're holding. Then snorkel over it and set an alarm."
+   "why": "Use shore transits and the boat’s position to check for movement under a controlled load. Keep monitoring after setting."
   }
  ],
  "m3l5": [
   {
    "q": "What do you do with the lazy line before any propeller turns?",
    "a": [
-    "Pull it tight so it is clear of the water",
+    "Hold it clear by hand",
     "Drop it and give it time to sink",
     "Tie it to a stern cleat out of the way",
     "Hold it on the boat hook until you leave"
@@ -494,10 +494,10 @@ window.LESSON_QUIZ = {
   {
    "q": "Which three duties come before any right of way?",
    "a": [
-    "Radio watch, lights on, and the horn ready",
-    "Lookout, safe speed, and deciding early about risk",
-    "Right of way, horn signals, and holding course",
-    "Lifejackets, a safety brief, and a forecast"
+    "Check radio, navigation lights and horn",
+    "Keep lookout, use safe speed and assess risk",
+    "Check tide, steer to the waypoint and call early",
+    "Keep course, identify the other boat and signal"
    ],
    "c": 1,
    "why": "These apply to every vessel at all times."
@@ -511,18 +511,18 @@ window.LESSON_QUIZ = {
     "She is anchored"
    ],
    "c": 2,
-   "why": "Steady bearing, closing range: you are on a collision course."
+   "why": "A steady bearing and closing range indicate risk of collision. Continue taking bearings and act in good time."
   },
   {
-   "q": "If the other vessel doesn't do her part, you…",
+   "q": "You are the stand-on vessel and the other vessel can no longer avoid collision by acting alone. What must you do?",
    "a": [
-    "Hold course no matter what",
-    "Must act to avoid a collision",
-    "Sound a long blast and wait",
-    "Call the marina"
+    "Keep course until they call",
+    "Act to help prevent the collision",
+    "Sound the horn and hold steady",
+    "Wait until they start turning"
    ],
    "c": 1,
-   "why": "No rule gives you the right to hit someone."
+   "why": "The stand-on vessel must take action that will best help to avoid collision when the give-way vessel cannot avoid it alone."
   }
  ],
  "m4l2": [
@@ -551,23 +551,23 @@ window.LESSON_QUIZ = {
   {
    "q": "You are giving way. How should you do it?",
    "a": [
-    "Early and obviously",
-    "At the last moment",
-    "With tiny changes",
-    "By speeding up"
+    "Early, with a clear change",
+    "Late, when both courses are certain",
+    "Gradually, in several small turns",
+    "Only after the other boat signals"
    ],
    "c": 0,
-   "why": "A clear, early turn removes any doubt for the other skipper."
+   "why": "Take early and substantial action that is readily apparent. Keep checking until the other vessel is past and clear."
   }
  ],
  "m4l3": [
   {
    "q": "When does a sailboat become a power-driven vessel under the rules?",
    "a": [
-    "Only when the sails are down",
-    "When its engine is driving it",
-    "Only at night or in fog",
-    "Only inside a harbour"
+    "Only after the sails come down",
+    "When its engine propels it",
+    "When the engine is running in neutral",
+    "Only when steering with the throttles"
    ],
    "c": 1,
    "why": "Even with sails up, an engine in gear makes you power-driven."
@@ -584,36 +584,36 @@ window.LESSON_QUIZ = {
    "why": "Both turn to starboard and pass port to port."
   },
   {
-   "q": "At night under engine you see a red light crossing ahead from your right. You…",
+   "q": "In fog, radar shows a vessel to port that you cannot see. Which decision comes first?",
    "a": [
-    "Stand on",
-    "Give way",
-    "Speed up",
-    "Turn on the deck lights"
+    "Apply the normal starboard crossing rule",
+    "Assess collision risk under the fog rules",
+    "Maintain speed until you see a sidelight",
+    "Stand on because the target is on your port side"
    ],
    "c": 1,
-   "why": "Her red light facing you means she is on your starboard side. Red means stop."
+   "why": "Rule 19 applies when vessels are not in sight of one another in or near restricted visibility. Use safe speed and assess risk; there is no automatic stand-on vessel."
   }
  ],
  "m4l4": [
   {
-   "q": "Who ranks above a sailing vessel?",
+   "q": "In open water and in sight, with no overtaking, which fishing activity normally requires a sailboat to keep clear?",
    "a": [
-    "A motorboat",
-    "A jet ski",
-    "A vessel fishing with nets",
-    "A sailing dinghy"
+    "A yacht towing a lure that does not restrict its handling",
+    "A fishing boat heading to port with its nets stowed",
+    "A vessel whose fishing gear restricts its maneuvering",
+    "A charter boat drifting while passengers fish with rods"
    ],
    "c": 2,
-   "why": "Fishing with nets ranks above sailing, because nets stop her moving freely."
+   "why": "The vessel must be engaged in fishing with gear that restricts its ability to maneuver. A fishing boat in transit has different obligations."
   },
   {
    "q": "In a narrow channel off Split, a ferry can only navigate inside it. You are sailing. What do you do?",
    "a": [
-    "Stand on, you have sails up",
-    "Keep clear and don't impede her",
-    "Cross ahead of her",
-    "Anchor in the channel"
+    "Hold course because sail has priority",
+    "Give her room to use the channel",
+    "Stay just ahead of the ferry in mid-channel",
+    "Wait for the ferry to signal before giving room"
    ],
    "c": 1,
    "why": "Small craft must not impede ships confined to a channel."
@@ -621,13 +621,13 @@ window.LESSON_QUIZ = {
   {
    "q": "What does a vessel showing two black balls in the rigging mean?",
    "a": [
-    "Fishing",
-    "At anchor",
+    "Vessel at anchor",
+    "Restricted in ability to maneuver",
     "Not under command",
-    "Motorsailing"
+    "Vessel constrained by draught"
    ],
    "c": 2,
-   "why": "Two black balls mean not under command: she can't steer, so keep clear."
+   "why": "Two black balls in a vertical line indicate a vessel unable to maneuver as required by the rules because of exceptional circumstances."
   }
  ],
  "m4l5": [
@@ -643,18 +643,18 @@ window.LESSON_QUIZ = {
    "why": "It shines from straight ahead round to just behind the side of the boat."
   },
   {
-   "q": "Which light shows only when a vessel is under engine?",
+   "q": "In fog, your power-driven boat is underway but stopped and making no way through the water. Which signal applies?",
    "a": [
-    "Stern light",
-    "Masthead light",
-    "Red sidelight",
-    "Anchor light"
+    "One prolonged blast",
+    "Two prolonged blasts",
+    "One prolonged and two short",
+    "Two short blasts"
    ],
    "c": 1,
-   "why": "A sailing vessel shows sidelights and stern light, no masthead light."
+   "why": "Two prolonged blasts in succession, about two seconds apart, at intervals of no more than two minutes. When making way, the signal changes to one prolonged blast."
   },
   {
-   "q": "Two short blasts on the horn mean…",
+   "q": "In sight of another vessel under the international rules, you hear two short maneuvering blasts. What do they mean?",
    "a": [
     "I am turning to port",
     "I am turning to starboard",
@@ -689,28 +689,28 @@ window.LESSON_QUIZ = {
    "why": "1,852 metres. A knot is one nautical mile per hour."
   },
   {
-   "q": "What are the small numbers scattered on the water on a chart?",
+   "q": "What does a charted sounding tell you before you allow for the water level?",
    "a": [
-    "Depths in metres",
-    "Distances",
-    "Wind speeds",
-    "Buoy numbers"
+    "Depth below the chart’s stated datum",
+    "Minimum depth at the lowest tide",
+    "Depth below your keel right now",
+    "Depth at the last local high tide"
    ],
    "c": 0,
-   "why": "These are soundings: the depth in metres at the lowest tide."
+   "why": "It is referenced to the chart’s stated datum. Check that datum, the expected water level, draught and the clearance you need."
   }
  ],
  "m5l2": [
   {
    "q": "What is variation?",
    "a": [
-    "The difference between true and magnetic north",
-    "The boat's own effect on the compass",
-    "A change in wind",
-    "The tide"
+    "Angle between true and magnetic north",
+    "Compass error caused by metal on the boat",
+    "Bearing from your bow to a landmark",
+    "Change in compass heading since the last fix"
    ],
    "c": 0,
-   "why": "About 5 degrees east in the Adriatic. The boat's own effect on the compass is called deviation."
+   "why": "Variation is the angle between true and magnetic north. Use the local chart and its date. Deviation is the compass error caused by the boat."
   },
   {
    "q": "Due west in degrees is…",
@@ -726,10 +726,10 @@ window.LESSON_QUIZ = {
   {
    "q": "How do you get a position fix with no electronics?",
    "a": [
-    "Work it out from your speed and the clock alone",
-    "Two bearings on charted landmarks, crossed on the chart",
-    "Follow the depth until it matches the chart",
-    "Ask the nearest boat on the radio"
+    "Advance your last fix by time alone",
+    "Cross bearings on two identified charted objects",
+    "Match one depth reading to the nearest sounding",
+    "Plot the compass direction your bow is pointing in"
    ],
    "c": 1,
    "why": "Where the two bearing lines cross is your position."
@@ -759,15 +759,15 @@ window.LESSON_QUIZ = {
    "why": "6 nm per hour is 1 nm every 10 minutes."
   },
   {
-   "q": "What speed should you use for planning a passage on a cruising cat?",
+   "q": "Which speed is useful when estimating arrival time for a particular passage?",
    "a": [
-    "Her best ever speed",
-    "A cautious 5.5 to 6 knots",
-    "10 knots",
-    "The wind speed"
+    "Its best speed that week",
+    "A conservative speed over ground",
+    "Its speed at maximum engine revolutions",
+    "The wind speed at departure"
    ],
    "c": 1,
-   "why": "Plan conservatively and check fuel for motoring the whole way."
+   "why": "Allow for the boat, conditions and current. Divide planned route distance by your realistic average speed over ground."
   }
  ],
  "m5l4": [
@@ -809,10 +809,10 @@ window.LESSON_QUIZ = {
   {
    "q": "What does APEM stand for?",
    "a": [
-    "Anchor, Port, Engine, Mast",
+    "Assess, Prepare, Estimate, Manoeuvre",
     "Appraise, Plan, Execute, Monitor",
-    "Arrive, Park, Eat, Moor",
-    "Ask, Prepare, Enter, Moor"
+    "Appraise, Plot, Estimate, Modify",
+    "Assess, Position, Enter, Measure"
    ],
    "c": 1,
    "why": "The professional passage planning cycle."
@@ -820,10 +820,10 @@ window.LESSON_QUIZ = {
   {
    "q": "What is the chartplotter trap?",
    "a": [
-    "Rocks vanish when zoomed out",
-    "It shows kilometres",
-    "It needs Wi-Fi",
-    "It only works at night"
+    "Zooming out can hide hazards",
+    "Zooming in removes your waypoints",
+    "Only the deepest areas show soundings",
+    "The boat symbol shows its full turning circle"
    ],
    "c": 0,
    "why": "Zoom in along the whole route before trusting it."
@@ -831,10 +831,10 @@ window.LESSON_QUIZ = {
   {
    "q": "What is a bolt-hole?",
    "a": [
-    "A small hole for draining water off the deck",
-    "A safe harbour you can escape to if weather turns",
-    "A short cut between two islands",
-    "A gap in a harbour wall for small boats"
+    "A safe gap between two visible obstructions",
+    "An alternate place of shelter",
+    "An entrance usable in every wind",
+    "A shortcut to the next port"
    ],
    "c": 1,
    "why": "Every plan should have at least one."
@@ -844,10 +844,10 @@ window.LESSON_QUIZ = {
   {
    "q": "Roughly how much does the tide move in Dalmatia?",
    "a": [
-    "A few tens of centimetres",
-    "About one to two metres",
-    "Three to five metres",
-    "No movement at all"
+    "Often a few tens of centimetres",
+    "Typically as much as three metres",
+    "Usually more than the UK spring range",
+    "Zero on days when there is little wind"
    ],
    "c": 0,
    "why": "It is small, and weather changes sea level more than the tide does."
@@ -864,15 +864,15 @@ window.LESSON_QUIZ = {
    "why": "A long south-easterly pushes water up the Adriatic."
   },
   {
-   "q": "Why does the plan include a tidal week elsewhere?",
+   "q": "Why does the Yachtmaster Offshore plan include time in qualifying tidal waters?",
    "a": [
-    "Croatian law requires a tidal certificate",
-    "Yachtmaster expects tidal experience Dalmatia can't give",
-    "Tidal waters have better winds for practice",
-    "Rented boats cost less in tidal areas"
+    "Croatian licences require an overseas trip",
+    "The exam requires qualifying tidal experience",
+    "Only tidal passages count towards the mileage",
+    "A night entry in Dalmatia counts twice elsewhere"
    ],
    "c": 1,
-   "why": "At least half of Yachtmaster sea time should be in tidal waters."
+   "why": "The RYA requires a tidal component. Check qualifying mileage, days and passages against the exam rules, and record where each occurred."
   }
  ],
  "m6l1": [
@@ -936,10 +936,10 @@ window.LESSON_QUIZ = {
   {
    "q": "What does a maestral day tell you about the weather?",
    "a": [
-    "A storm is near",
-    "Stable, fine weather",
-    "Fog is coming",
-    "Bura tonight"
+    "A cold front is approaching",
+    "A typical settled summer pattern",
+    "A squall is due before nightfall",
+    "A shift to bura is imminent"
    ],
    "c": 1,
    "why": "It goes with settled high pressure."
@@ -960,10 +960,10 @@ window.LESSON_QUIZ = {
   {
    "q": "Which sign warns of bura?",
    "a": [
-    "Haze, and a long swell from the south",
-    "A cloud cap on the mountains and very clear air",
-    "Warm, damp air and a falling barometer",
-    "Tall anvil clouds building to the west"
+    "Haze with a long swell rolling from the south",
+    "A ridge cloud cap and unusually clear air",
+    "Damp air with a slow fall in barometer pressure",
+    "A tall anvil cloud growing over the sea"
    ],
    "c": 1,
    "why": "The cap and clear, cold air are the classic signs."
@@ -971,10 +971,10 @@ window.LESSON_QUIZ = {
   {
    "q": "Bura is forecast tonight. What do you do?",
    "a": [
-    "Anchor off a beach that faces north-east",
-    "Head out early to get ahead of it",
-    "Get sheltered from the north-east, with extra lines, early",
-    "Carry on: summer bura is always mild"
+    "Choose a bay open to the north-east",
+    "Leave the exposed anchorage after the first gusts",
+    "Move early to shelter from the north-east",
+    "Take the shortest route across the strongest gusts"
    ],
    "c": 2,
    "why": "It arrives suddenly and in violent gusts."
@@ -984,7 +984,7 @@ window.LESSON_QUIZ = {
   {
    "q": "How does jugo usually arrive compared with bura?",
    "a": [
-    "Suddenly, in violent gusts",
+    "In a sudden burst of wind",
     "Slowly, over a day or two",
     "Only at night, after a calm day",
     "With a cloud cap on the mountains"
@@ -995,10 +995,10 @@ window.LESSON_QUIZ = {
   {
    "q": "Why does jugo build big waves?",
    "a": [
-    "It blows along the whole length of the Adriatic",
-    "It pours down off the mountains in gusts",
-    "It is cold, and cold air pushes harder",
-    "It arrives suddenly, with no warning"
+    "It blows over a long stretch of open water",
+    "Its gusts descend steeply from the mountains",
+    "It turns from offshore to onshore at sunset",
+    "It pushes water through a narrow harbour mouth"
    ],
    "c": 0,
    "why": "The wind has a long stretch of sea to build waves over."
@@ -1006,10 +1006,10 @@ window.LESSON_QUIZ = {
   {
    "q": "What can happen when a jugo front passes?",
    "a": [
-    "The wind dies and stays calm for days",
-    "The wind can swing to north-west or bura in minutes",
-    "The jugo comes back twice as strong",
-    "Thick fog settles over the islands"
+    "The wind stays southerly as the sea settles",
+    "It can switch rapidly to the north-west or bura",
+    "A period of calm is guaranteed before it turns",
+    "A north-facing anchorage stays sheltered overnight"
    ],
    "c": 1,
    "why": "Plan shelter that works for both directions."
@@ -1019,10 +1019,10 @@ window.LESSON_QUIZ = {
   {
    "q": "What is a nevera?",
    "a": [
-    "A cold winter wind off the mountains",
-    "A summer thunderstorm with a violent squall",
-    "A warm, damp wind from the south-east",
-    "The steady afternoon breeze in summer"
+    "A cold mountain wind with sudden gusts",
+    "A summer thunderstorm with a squall",
+    "A damp south-easterly building over days",
+    "An afternoon breeze that fades by evening"
    ],
    "c": 1,
    "why": "It can bring 40 knots or more but usually lasts under an hour."
@@ -1039,15 +1039,15 @@ window.LESSON_QUIZ = {
    "why": "Watch the western sky on hot, humid afternoons."
   },
   {
-   "q": "At anchor, a dark anvil cloud is building. You…",
+   "q": "At anchor you see a storm building. What should you assess while there is still time?",
    "a": [
-    "Go ashore until it passes",
-    "Let out more chain and start the engines",
-    "Hoist the sails to be ready to leave",
-    "Shorten the chain to swing less"
+    "Go ashore before the first gusts arrive",
+    "Check holding, swing room and escape options",
+    "Pay out more chain without checking nearby boats",
+    "Move into the nearest bay regardless of exposure"
    ],
    "c": 1,
-   "why": "More chain, and engines ready to motor gently forward into the wind."
+   "why": "Check warnings, the expected wind shift, the anchor set, swing room and shelter. Extra chain or moving the boat only helps when there is room and it is safe."
   }
  ],
  "m6l6": [
@@ -1076,10 +1076,10 @@ window.LESSON_QUIZ = {
   {
    "q": "Why listen to the forecast in English each day?",
    "a": [
-    "It is the only language allowed by law",
-    "It builds the weather words examiners expect",
-    "The English forecast has more detail",
-    "The Croatian one only covers the coast"
+    "The English version uses a different time zone",
+    "To practise recognizing warnings and details",
+    "Only the English version gives the wind speed",
+    "It replaces a forecast check before departure"
    ],
    "c": 1,
    "why": "Daily listening makes the terms familiar."
@@ -1100,80 +1100,80 @@ window.LESSON_QUIZ = {
   {
    "q": "When should crew on deck clip on with a tether?",
    "a": [
-    "Only when the boat is under sail",
-    "At night, in rough weather, or whenever they wonder",
-    "Only when going to the front of the boat",
-    "Only in winds over Force 6"
+    "Only after the wind reaches Force 6",
+    "On deck at night or in rough weather",
+    "Only when leaving the cockpit on a passage",
+    "Only when the boat begins to roll strongly"
    ],
    "c": 1,
    "why": "If you are asking yourself whether to clip on, clip on."
   },
   {
-   "q": "When do most overboard cases on cats happen?",
+   "q": "If the skipper falls in, what should the other person have practised before departure?",
    "a": [
-    "In storms, when waves sweep the deck",
-    "In calm weather, when people relax",
-    "During night passages",
-    "While parking in a marina"
+    "Demonstrate where the spare fenders are",
+    "Show how to alert help and stop the boat",
+    "Discuss the mooring fee at the next stop",
+    "Read out the service dates on the engine"
    ],
    "c": 1,
-   "why": "A cat feels like a patio, which is exactly the danger."
+   "why": "Either person may have to respond alone. Show the controls and radio, then rehearse the boat-specific recovery and how to call for help."
   }
  ],
  "m7l2": [
   {
-   "q": "What is the very first thing to do when someone falls overboard?",
+   "q": "Your partner falls overboard and their tether is dragging them alongside. What takes priority?",
    "a": [
-    "Jump in",
-    "Shout \"Man overboard!\"",
-    "Call the marina",
-    "Lower the anchor"
+    "Circle back to the point of the fall",
+    "Stop the boat moving through the water",
+    "Motor slowly towards the nearest pontoon",
+    "Turn downwind to give the casualty shelter"
    ],
    "c": 1,
-   "why": "Alert the crew, then point, throw and press MOB."
+   "why": "Stop the boat urgently and keep the casualty clear of the propellers. Even slow movement can drag their face underwater. Call for help early and recover them using your boat’s plan."
   },
   {
-   "q": "From which direction do you approach the casualty?",
+   "q": "Your only crewmate has fallen clear of the boat. Which response belongs in the immediate plan?",
    "a": [
-    "From upwind at speed",
-    "From downwind, slowly",
-    "Beam on",
-    "Stern first"
+    "Recover the lifebuoy first to clear the water",
+    "Keep sight, throw flotation and alert rescue early",
+    "Finish lowering the sails before calling for help",
+    "Go below to plot a return course before turning"
    ],
    "c": 1,
-   "why": "Heading into the wind lets the boat stop beside them."
+   "why": "Raise the alarm, keep the person in sight, throw flotation and mark their position if possible. Send the distress alert early while controlling the boat."
   },
   {
-   "q": "Where is the easiest place to get someone aboard in waves?",
+   "q": "In waves the stern steps are pitching hard. Which recovery point should you use?",
    "a": [
-    "The steps at the back of a hull",
-    "At the side, near the middle, with a ladder or sling",
-    "Over the bow, up the anchor chain",
-    "Up the back steps, engines still in gear"
+    "The stern steps, even as they rise and fall",
+    "The planned lifting point at a safer side",
+    "The swim platform while holding station astern",
+    "The bow roller as it lifts out of the water"
    ],
    "c": 1,
-   "why": "The sterns pitch hard in waves and the propellers are close."
+   "why": "Use your boat’s rehearsed recovery point away from the pitching stern and propellers, with a suitable lifting aid if needed."
   }
  ],
  "m7l3": [
   {
-   "q": "How do you send a DSC distress alert?",
+   "q": "A distress radio shows no current GPS fix. What should you do in grave and immediate danger?",
    "a": [
-    "Press the button once, briefly",
-    "Lift the cover and hold the button about five seconds",
-    "Hold the button while you speak on channel 16",
-    "Press it three times, then wait for a reply"
+    "Wait for a new DSC position",
+    "Give your best position by voice on channel 16",
+    "Wait for the plotter to reconnect before calling",
+    "Read the radio’s old fix as the current position"
    ],
    "c": 1,
-   "why": "It sends your identity and position. Then speak on 16."
+   "why": "Send the distress alert if available and follow with a Mayday on channel 16. Give the best current position or landmark reference you have; identify any old fix and its time. Do not delay the voice call."
   },
   {
    "q": "When is a Mayday the right call?",
    "a": [
-    "Engine failure in calm open water",
-    "Grave and immediate danger to the boat or a person",
-    "Running low on fuel far from a harbour",
-    "Being unsure of your position"
+    "Running behind schedule with an uncertain ETA",
+    "Grave and immediate danger requiring help",
+    "Losing the main engine while safely moored",
+    "Asking a harbour to confirm a weather warning"
    ],
    "c": 1,
    "why": "Lesser urgent situations call for Pan-Pan."
@@ -1192,15 +1192,15 @@ window.LESSON_QUIZ = {
  ],
  "m7l4": [
   {
-   "q": "Water in the bilge tastes salty. What does that tell you?",
+   "q": "The bilge water is rising. Which action helps you control the flooding?",
    "a": [
-    "A tank is leaking",
-    "The sea is getting in",
-    "It rained",
-    "Nothing"
+    "Identify the source by its taste",
+    "Start pumping and locate the source of ingress",
+    "Close every valve before checking the water level",
+    "Wait for the pump to stop before alerting the crew"
    ],
    "c": 1,
-   "why": "Check and close seacocks in that hull."
+   "why": "Alert the crew, pump, trace ingress and isolate the affected fitting if safe. Treat unknown bilge water as contaminated. Call for help early if flooding threatens safety."
   },
   {
    "q": "A seacock handle sits across the pipe. Is it open or closed?",
@@ -1216,10 +1216,10 @@ window.LESSON_QUIZ = {
   {
    "q": "A rope is caught around a propeller. What do you do?",
    "a": [
-    "Power it off in forward",
-    "Stop that engine immediately",
-    "Rev in reverse",
-    "Keep going"
+    "Give a short burst astern",
+    "Stop the affected engine at once",
+    "Hold the line from the stern",
+    "Keep the shaft turning slowly"
    ],
    "c": 1,
    "why": "Powering against it can wreck the engine's drive leg."
@@ -1229,21 +1229,21 @@ window.LESSON_QUIZ = {
   {
    "q": "What is the best heavy weather tactic for Adriatic cruisers?",
    "a": [
-    "Run for the nearest harbour",
-    "Being in harbour before it arrives",
-    "Anchor in an open bay",
-    "Motor into it at full speed"
+    "Reach the nearest entrance as the wind peaks",
+    "Choose shelter before conditions deteriorate",
+    "Wait for the front to pass in the bay entrance",
+    "Keep to the coast to shorten the final approach"
    ],
    "c": 1,
-   "why": "Modern forecasts nearly always give you that choice."
+   "why": "Use forecasts and warnings to choose shelter while conditions and the entrance still permit. Reassess as the weather changes."
   },
   {
    "q": "What is a lee shore?",
    "a": [
-    "Land upwind of you, which shelters you",
-    "Land downwind, that the wind pushes you towards",
-    "Any shore with a sandy beach",
-    "A shore with no harbour on it"
+    "A shore that lies on the windward side",
+    "A shore the wind is pushing you towards",
+    "Any shore with shelter behind a headland",
+    "Any shore close enough to see from the helm"
    ],
    "c": 1,
    "why": "Every problem pushes you onto it."
@@ -1251,10 +1251,10 @@ window.LESSON_QUIZ = {
   {
    "q": "Why slow a cat down in big waves?",
    "a": [
-    "To save fuel for the rest of the trip",
-    "Too fast slams the bridgedeck and buries the bows",
-    "So the sails are less likely to tear",
-    "So the wheel is easier to hold"
+    "To reduce the waves’ distance from crest to crest",
+    "To reduce slamming and the risk of burying the bows",
+    "To make the seas pass the boat from a different direction",
+    "To bring both hulls up onto the crests at the same time"
    ],
    "c": 1,
    "why": "Ease off to keep the boat and crew safe."
@@ -1273,15 +1273,15 @@ window.LESSON_QUIZ = {
    "why": "Tired people make mistakes, so watches and sleep matter."
   },
   {
-   "q": "When should you take seasickness medication?",
+   "q": "On an overnight passage for two, what must the watch plan work out before departure?",
    "a": [
-    "After you feel sick",
-    "Before leaving",
-    "Never",
-    "Only at night"
+    "The berth near the arrival quay",
+    "How both people can get enough rest",
+    "Which meal to cook after arrival",
+    "How much time to spend in port"
    ],
    "c": 1,
-   "why": "It works far better taken early."
+   "why": "Arrange rest and relief so someone is always alert on watch. Agree when the person off watch should be called."
   },
   {
    "q": "A ship is closing to within two miles on your watch. What do you do?",
@@ -1308,15 +1308,15 @@ window.LESSON_QUIZ = {
    "why": "And one bright light ruins it, so use red light only."
   },
   {
-   "q": "At night you see a white light above a green light. She is…",
+   "q": "You identify a vessel’s green sidelight at night. What does that observation tell you?",
    "a": [
-    "Coming straight at you",
-    "Showing you her starboard side",
-    "Showing you her stern",
-    "At anchor"
+    "The vessel must be approaching head-on",
+    "You see its starboard side",
+    "The vessel must be moving directly away",
+    "You see its port side at close range"
    ],
    "c": 1,
-   "why": "Green is starboard; the white above means she's under power."
+   "why": "Green is the starboard sidelight. One sighting alone does not tell you bearing trend, range, or whether it is safe to cross."
   },
   {
    "q": "Before your first night sail you should…",
@@ -1340,18 +1340,18 @@ window.LESSON_QUIZ = {
     "About 10 nm"
    ],
    "c": 1,
-   "why": "Roughly 94 nm in a straight line, 13 to 16 hours at cruising speed."
+   "why": "About 94 nm in a straight line. Use the planned route distance and your realistic average speed over ground for your own passage time."
   },
   {
-   "q": "How should you cross the shipping lanes in mid-Adriatic?",
+   "q": "You must cross an adopted traffic separation lane. How should you set your heading?",
    "a": [
-    "Along them, keeping to the edge",
-    "At a right angle, passing behind ships",
-    "Diagonally, ahead of the ships",
-    "Only at night, when it is quieter"
+    "Keep ground track at right angles despite current",
+    "Head nearly at right angles to traffic flow",
+    "Follow the lane edge until abreast of each ship",
+    "Pick a diagonal heading to shorten the crossing"
    ],
    "c": 1,
-   "why": "Fastest across and no doubt about intentions."
+   "why": "If crossing is necessary, use a heading as nearly as practicable at right angles to the general traffic flow. Current can alter ground track. Keep assessing collision risk throughout."
   },
   {
    "q": "What is your best piece of safety equipment for the crossing?",
@@ -1367,69 +1367,69 @@ window.LESSON_QUIZ = {
  ],
  "m8l4": [
   {
-   "q": "Since 2023, sailing a pleasure boat from Croatia to Italy means…",
+   "q": "After an internal Schengen crossing, what must a short-stay visitor who sleeps aboard check in Italy?",
    "a": [
-    "Full customs clearance on both sides",
-    "No border checks, but carry all your documents",
-    "A visa you collect at sea from the coast guard",
-    "A permit from the harbourmaster for each trip"
+    "Clear customs automatically by calling the marina",
+    "Check arrival obligations for the people aboard",
+    "Assume carrying passports satisfies every local formality",
+    "Treat every sea crossing as an external border entry"
    ],
    "c": 1,
-   "why": "Both countries are in the Schengen area."
+   "why": "Routine internal border checks and Italy’s declaration of presence are different. A covered non-EU short-stay visitor arriving from another Schengen country should check the eight-day filing procedure with the local Questura."
   },
   {
-   "q": "Which of these does NOT cover an Adriatic international voyage on the Croatian table?",
+   "q": "For a Croatian-flagged yacht on the ministry recognition table, which certificate alone lacks the relevant international navigation area?",
    "a": [
     "ASA 104 alone",
     "ASA 106",
-    "The IPC",
+    "ASA sailing IPC",
     "RYA Yachtmaster Offshore"
    ],
    "c": 0,
-   "why": "ASA 104 covers Croatian waters only."
+   "why": "The ASA 104 entry is limited to the listed Croatian waters. Match the exact credential, flag, vessel, area and radio qualification, and check destination and charter requirements separately."
   },
   {
-   "q": "How long can a non-EU passport holder stay in Schengen without residence?",
+   "q": "What is the usual Schengen limit for a US tourist without a residence permit or long-stay visa?",
    "a": [
-    "30 days a year",
-    "90 days in any 180",
-    "Unlimited by boat",
-    "One year"
+    "90 days per calendar year",
+    "Up to 90 days in any 180 days",
+    "Up to 180 days per calendar year",
+    "Up to 90 days in each member country"
    ],
    "c": 1,
-   "why": "Living in Dalmatia needs a Croatian residence permit first."
+   "why": "The short-stay count runs across the entire area over a rolling 180-day window. Days in Croatia and Italy count together."
   }
  ],
  "m8l5": [
   {
-   "q": "When is Dalmatia best for a long cruise?",
+   "q": "Which months does this plan favour for fewer crowds than July and August?",
    "a": [
-    "July and August",
+    "February and March",
     "June and September",
-    "January",
-    "Only in spring"
+    "July and August",
+    "November and December"
    ],
    "c": 1,
-   "why": "Warm sea and about half the boats of high summer."
+   "why": "June and September are the shoulder-season months suggested in the plan. Check the actual forecast and berth availability."
   },
   {
-   "q": "Where should you empty a holding tank?",
+   "q": "Where does the Croatian cruising plan call for emptying a sewage holding tank?",
    "a": [
-    "In a quiet bay at night",
-    "At a pump-out station, or well offshore",
-    "In a marina, straight into the water",
-    "Near a beach where the water moves"
+    "In deep water beyond the harbour entrance",
+    "At an equipped reception or pump-out facility",
+    "Offshore once the boat is three miles from land",
+    "While underway outside a designated bathing area"
    ],
    "c": 1,
-   "why": "Never in a harbour, marina or bay. Use a pump-out station, or empty it well offshore."
+   "why": "Plan stops at equipped reception facilities for tank contents. Distance from land alone does not authorize discharge."
   },
   {
    "q": "Why do cats often pay more at marinas?",
    "a": [
-    "They are heavier to lift",
-    "Their width takes more space",
-    "They use more electricity",
-    "They need two water hoses"
+    "They have a second steering wheel",
+    "Their beam occupies more berth space",
+    "They have a separate tank in each hull",
+    "Their engines need separate servicing"
    ],
    "c": 1,
    "why": "Marinas add a surcharge for the beam."
@@ -1459,25 +1459,25 @@ window.LESSON_QUIZ = {
    "why": "18 m, in Croatian waters only."
   },
   {
-   "q": "What should you check before paying a deposit on a cat?",
+   "q": "Before a deposit, how do you check if you can legally skipper this particular cat?",
    "a": [
-    "That her name can be changed",
-    "That your certificate covers her length and GT",
-    "That she is less than five years old",
-    "That the marina has a free berth"
+    "Read the boat’s brochure to estimate its weight",
+    "Match flag, boat and route to your exact credential",
+    "Ask whether previous owners used the same marina",
+    "Check that the builder describes it as a coastal yacht"
    ],
    "c": 1,
-   "why": "Ask for the GT in writing and check it with the harbourmaster."
+   "why": "Get the registration details, length and any applicable tonnage, then match your exact certificate and operating area with the authorities. Check insurance and charter terms separately."
   }
  ],
  "m9l2": [
   {
    "q": "What should always happen before buying a used cat?",
    "a": [
-    "An independent survey, out of the water",
-    "A new coat of paint on the hull",
-    "A survey by the seller's own broker",
-    "A long test sail in strong wind"
+    "Arrange an independent haul-out survey",
+    "Rely on the broker’s check of the submerged hulls",
+    "Read the seller’s service records",
+    "Use the sea trial to replace the structural inspection"
    ],
    "c": 0,
    "why": "A surveyor sees what a viewing can't."
@@ -1494,15 +1494,15 @@ window.LESSON_QUIZ = {
    "why": "An unpaid VAT liability can transfer to the buyer."
   },
   {
-   "q": "What is the cheapest way to test a model?",
+   "q": "Which option tests whether a model suits a week of life aboard before you buy?",
    "a": [
-    "Read reviews",
-    "Charter it for a week",
-    "Watch videos",
-    "Ask the broker"
+    "Compare the brochures for both layouts",
+    "Charter the model for a week",
+    "Watch the broker’s video",
+    "Try the steering position at a boat show"
    ],
    "c": 1,
-   "why": "A week aboard shows you how she really lives and sails."
+   "why": "A charter lets you experience handling, accommodation, noise and daily routines before committing to a purchase."
   }
  ],
  "m9l3": [
@@ -1520,21 +1520,21 @@ window.LESSON_QUIZ = {
   {
    "q": "Why does hauling out a cat need booking early?",
    "a": [
-    "It needs a wide travel lift",
-    "It's heavier",
-    "It's illegal in summer",
-    "Cats can't be lifted"
+    "It needs separate lifting dates for each hull",
+    "The lift must fit the boat’s beam",
+    "The crane must lift the boat from the mast",
+    "Its depth rules out ordinary travel lifts"
    ],
-   "c": 0,
+   "c": 1,
    "why": "Not every yard has a lift wide enough."
   },
   {
    "q": "Why keep a maintenance log?",
    "a": [
-    "The law requires one on every boat",
-    "It protects resale value and helps with insurance",
-    "Charter companies ask to see it",
-    "It replaces the sailing logbook"
+    "It replaces the inspection before a sale",
+    "It documents service for insurers and buyers",
+    "It fixes the exchange rate for replacement parts",
+    "It replaces an engineer’s checks during a survey"
    ],
    "c": 1,
    "why": "It proves the boat has been looked after."
@@ -1544,10 +1544,10 @@ window.LESSON_QUIZ = {
   {
    "q": "What should your first weeks with your own boat include?",
    "a": [
-    "A crossing to Italy to test the boat",
-    "A week of lessons with an instructor on your boat",
-    "A long cruise to the far islands",
-    "Nothing special if you have certificates"
+    "Start with the longest offshore leg",
+    "Arrange lessons aboard your own boat",
+    "Leave the safety drill for passage",
+    "Wait for a windy day to learn alone"
    ],
    "c": 1,
    "why": "They teach your boat, your berth and your weak spots."
@@ -1555,10 +1555,10 @@ window.LESSON_QUIZ = {
   {
    "q": "Where should the shakedown cruise be?",
    "a": [
-    "Within a day's sail of home",
-    "Across the Adriatic",
-    "In the open Mediterranean",
-    "In winter"
+    "Near home with short return legs",
+    "Across the longest offshore leg",
+    "Between ports with unfamiliar entrances",
+    "As far as fuel capacity permits"
    ],
    "c": 0,
    "why": "Things break on a new-to-you boat; be near your marina."
@@ -1566,10 +1566,10 @@ window.LESSON_QUIZ = {
   {
    "q": "What is a personal limits card?",
    "a": [
-    "A card with the marina's phone numbers",
-    "Your own wind, visibility and crew limits",
-    "A list of the boat's speed limits",
-    "The licence card from the harbourmaster"
+    "The builder’s engine limits",
+    "Your wind, visibility and crew limits",
+    "The size and tonnage covered by your licence",
+    "The limits printed on your insurance certificate"
    ],
    "c": 1,
    "why": "Review it each season as your experience grows."
@@ -1579,10 +1579,10 @@ window.LESSON_QUIZ = {
   {
    "q": "What does a power catamaran have that a sailing catamaran doesn't?",
    "a": [
-    "Two hulls joined by a bridgedeck",
-    "Bigger engines, and no mast or sails",
-    "A deeper keel for stability",
-    "A single, very large engine"
+    "Two hulls joined by a living area",
+    "Engine propulsion without a sailing rig",
+    "A single engine mounted between the hulls",
+    "Rudders and wheels for steering from deck"
    ],
    "c": 1,
    "why": "Its engines are its only way of moving."
@@ -1596,15 +1596,15 @@ window.LESSON_QUIZ = {
     "Always the stand-on vessel"
    ],
    "c": 1,
-   "why": "It gives way to boats under sail alone."
+   "why": "Apply the rules for a power-driven vessel in context. Overtaking, visibility and the navigation area can change the applicable duty."
   },
   {
    "q": "What is a power cat's biggest weakness compared with a sailing cat?",
    "a": [
-    "It is much slower than a sailing cat",
-    "If both engines fail, it has no back-up",
-    "It can't anchor in deep water",
-    "It needs a bigger crew"
+    "Both propellers must turn to steer at any speed",
+    "It cannot sail home after total propulsion loss",
+    "Its hulls offer no stability with engines stopped",
+    "Losing power also disables the mooring equipment"
    ],
    "c": 1,
    "why": "A sailing cat can still sail home."
@@ -1625,10 +1625,10 @@ window.LESSON_QUIZ = {
   {
    "q": "What is displacement speed?",
    "a": [
-    "The top speed the boat can reach",
-    "A slow speed where the hulls push through the water",
-    "The speed at which the hulls skim the surface",
-    "The boat's speed over the seabed"
+    "The boat’s speed measured relative to land",
+    "A speed at which the hulls push water aside",
+    "The fastest speed both engines can sustain",
+    "The speed at which most of the hull lifts clear"
    ],
    "c": 1,
    "why": "Going faster lifts the boat onto the surface (planing), which takes far more power."
@@ -1647,26 +1647,26 @@ window.LESSON_QUIZ = {
  ],
  "m10l3": [
   {
-   "q": "What is the speed limit in narrow channels and harbour approaches in Croatia?",
+   "q": "What is the general Croatian speed ceiling within 300 m of shore, subject to lower local limits?",
    "a": [
     "5 knots",
     "8 knots",
     "15 knots",
-    "No limit"
+    "20 knots"
    ],
    "c": 1,
-   "why": "8 knots, the same as within 300 metres of the coast."
+   "why": "The general limit is 8 knots in the stated zone. Follow lower posted limits and navigate at a speed safe for the conditions."
   },
   {
-   "q": "How close to the shore may a boat under 15 metres go?",
+   "q": "You are passing a marked dive site in Croatia and are not the boat attending the divers. What minimum distance applies?",
    "a": [
-    "No closer than 50 metres",
-    "No closer than 10 metres",
-    "Any distance",
-    "No closer than 1 km"
+    "At least 10 m",
+    "At least 30 m",
+    "At least 50 m",
+    "At least 100 m"
    ],
-   "c": 0,
-   "why": "50 metres from the shore for boats under 15 m, sailing boats included."
+   "c": 2,
+   "why": "Keep at least 50 m from the prescribed dive marker. Watch for divers and check local navigational restrictions."
   },
   {
    "q": "What is wash?",
@@ -1684,32 +1684,32 @@ window.LESSON_QUIZ = {
   {
    "q": "What is a head sea?",
    "a": [
-    "Waves coming towards the front of the boat",
-    "Waves coming from behind the boat",
-    "Waves hitting the side of the boat",
-    "Short, choppy waves inside a harbour"
+    "Waves meeting the bow",
+    "Waves from astern",
+    "Waves coming onto the beam",
+    "Waves reflecting off the quay"
    ],
    "c": 0,
    "why": "Driving fast into a head sea makes the boat slam."
   },
   {
-   "q": "In a following sea, you should…",
+   "q": "A steep breaking wave is just ahead in a following sea. What should guide your speed?",
    "a": [
-    "Zigzag across the waves",
-    "Keep speed steady and point straight",
-    "Stop the engines and drift",
-    "Turn side-on to the waves"
+    "Accelerate over the crest to get ahead of the surf",
+    "Adjust speed to avoid overtaking the breaking crest",
+    "Set the throttles at cruise and hold them steady",
+    "Turn broadside and wait for the wave to pass"
    ],
    "c": 1,
-   "why": "So a wave can't swing the stern round."
+   "why": "Avoid overtaking a steep breaker and burying the bows. Adjust speed and heading for the particular sea and boat; practise wave handling under instruction."
   },
   {
-   "q": "Can you plan to outrun bad weather in a power cat?",
+   "q": "Why should the passage plan include shelter even for a fast power cat?",
    "a": [
-    "Yes, always",
-    "No: engines can fail",
-    "Only at night",
-    "Only in winter"
+    "Assume brochure cruising speed throughout",
+    "Allow for losing speed or propulsion",
+    "Plan to leave only when the front arrives",
+    "Add full throttle to clear the storm track"
    ],
    "c": 1,
    "why": "Speed gives more choices, but never rely on it to escape."
@@ -1719,10 +1719,10 @@ window.LESSON_QUIZ = {
   {
    "q": "What engine speed should you use in a marina?",
    "a": [
-    "Full power, for quick control",
-    "Idle, with short shifts in and out of gear",
-    "Half power on both engines",
-    "One engine only, at cruising speed"
+    "Cruising revs with one engine in neutral",
+    "Idle with brief shifts in and out of gear",
+    "Steady half-throttle on alternating engines",
+    "Enough revs to hold both engines in gear"
    ],
    "c": 1,
    "why": "Power cat engines are strong, so the boat reacts quickly."
@@ -1730,10 +1730,10 @@ window.LESSON_QUIZ = {
   {
    "q": "What is a bow thruster?",
    "a": [
-    "A small sideways propeller near the bow",
-    "The winch that lifts the anchor",
-    "A spotlight on the front of the boat",
-    "An extra engine for higher speed"
+    "A propeller that pushes the bow sideways",
+    "A rudder fitted ahead of the two engines",
+    "A windlass motor mounted under the foredeck",
+    "A winch pulling a bow line from the helm"
    ],
    "c": 0,
    "why": "It helps in crosswinds but is weak and overheats if overused."
@@ -1752,37 +1752,37 @@ window.LESSON_QUIZ = {
  ],
  "m10l6": [
   {
-   "q": "Which two certificates do you need to skipper a power cat in Croatia?",
+   "q": "For the Croatian-flagged VHF-equipped power charter in this plan, what skipper credentials must be checked?",
    "a": [
-    "A car driving licence and a passport",
-    "A skipper certificate covering power, and a VHF one",
-    "An IPC for sailing boats, nothing else",
-    "A marina permit and boat insurance"
+    "A sailing qualification and an insurance policy",
+    "Recognised power authority and a VHF operator certificate",
+    "A coastal radio licence and the yacht’s survey certificate",
+    "A berth contract and the vessel’s radio station licence"
    ],
    "c": 1,
-   "why": "The same two as for sailing, but the skipper certificate must cover power."
+   "why": "Match the exact power credential, vessel and waters to Croatia’s recognition list. The operator’s radio certificate is separate from the boat’s radio station licence."
   },
   {
-   "q": "On Croatia's list, what do RYA Powerboat Level 2 and Advanced Powerboat cover?",
+   "q": "For a Croatian-flagged boat, what do the listed RYA Powerboat Level 2 and Advanced Powerboat entries cover?",
    "a": [
-    "Any boat, anywhere",
-    "Up to 18 m, in Croatian waters only",
-    "Up to 500 GT, in any area",
-    "Sailing boats only"
+    "Up to 24 m in all Adriatic waters",
+    "Up to 18 m in the specified Croatian waters",
+    "Up to 18 m anywhere in the Mediterranean",
+    "Up to 24 m whenever the boat is privately owned"
    ],
    "c": 1,
    "why": "Not enough for the trip to Italy."
   },
   {
-   "q": "Can a US citizen get an RYA ICC?",
+   "q": "You plan to use an ICC for a power cat. Which part of the certificate needs checking alongside the operating area?",
    "a": [
-    "No, only UK citizens",
-    "Yes, with power, sail or both",
-    "Only if they live in the UK",
-    "Only for sailing boats"
+    "A photo showing the owner of the boat",
+    "The power endorsement and relevant limits",
+    "An endorsement for coastal waters alone",
+    "The flag printed on the supporting logbook"
    ],
    "c": 1,
-   "why": "The RYA can issue an ICC to US citizens, with power, sail or both."
+   "why": "Read its actual propulsion category and applicable length limits. Match those details and the vessel’s flag to the intended waters before booking."
   }
  ]
 };

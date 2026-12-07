@@ -143,7 +143,7 @@
       lbl(110, 140, "GENOA", 40, 138, "tl", "end") +
       lbl(270, 150, "BOOM", 312, 132, "tl") +
       lbl(152, 40, "HALYARD (raises)", 196, 14, "tl cw") +
-      lbl(260, 166, "TRAVELLER", 312, 176, "tl cw") +
+      lbl(260, 166, "TRAVELLER", 286, 185, "tl cw") +
       lbl(168, 167, "SHEET (trims)", 206, 214, "tl") +
       tx(8, 230, "Thin lines: shrouds and forestay hold the mast up", "ts"))
   }];
@@ -170,7 +170,7 @@
       [[132, 58], [200, 58], [132, 162], [196, 162], [268, 58], [268, 162]].map(function (p) { return '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="4" class="fm"/>'; }).join("") +
       '<circle cx="196" cy="205" r="4" class="fm"/>' + tx(204, 209, "SEACOCK: a valve through the hull", "ts"))
   }, {
-    cap: "WOBBLE: the check before every engine start. Then confirm cooling water is coming out of the exhaust.",
+    cap: "WOBBLE: the check before every engine start. Check the engine’s cooling-water inlet is open before starting. Confirm exhaust water flow after starting.",
     svg: svg(96, "WOBBLE checklist tiles",
       ["W|WATER", "O|OIL", "B|BELTS", "B|BILGES", "L|LOOK", "E|ELECTRICS"].map(function (t, i) {
         var x = 6 + i * 58, p = t.split("|");
@@ -227,13 +227,13 @@
       var a = p[0] * Math.PI / 180, x = cx + R * Math.sin(a), y = cy - R * Math.cos(a), ab = Math.abs(p[0]);
       var b = Math.min(0.97, Math.max(0.12, Math.sin(Math.min(80, (ab - 30) * 0.6) * Math.PI / 180)));
       g += cat(x, y, p[0], 0.5, { boom: p[0] > 0 ? b : -b });
-      if (p[2]) { var lx = cx + (R + 30) * Math.sin(a), ly = cy - (R + 22) * Math.cos(a); g += tx(lx, ly + 3, p[1], "tl", p[0] === 180 ? "middle" : p[0] > 0 ? "start" : "end"); }
+      if (p[2]) { var lx = cx + (R + 30) * Math.sin(a), ly = cy - (R + 22) * Math.cos(a); if (ab === 90) lx += p[0] > 0 ? -13 : 13; g += tx(lx, ly + 3, p[1], "tl", p[0] === 180 ? "middle" : p[0] > 0 ? "start" : "end"); }
     });
     return { cap: "The wind blows down the page. Turn away from it and the sails (magenta) go further out. A catamaran's no-go zone is a little wider than a monohull's.", svg: svg(262, "Points of sail around the wind", g) };
   })()];
 
   F.m2l3 = [{
-    cap: "Tacking turns the bow through the wind to zigzag upwind. Gybing turns the stern through the wind, and the boom swings across hard unless you sheet in first.",
+    cap: "Tacking turns the bow through the wind to zigzag upwind. For a controlled gybe, clear the boom, traveller and mainsheet sweep. Bring the boom under control for the turn and ease the sheet on the new tack.",
     svg: svg(230, "Path of a tack and of a gybe",
       G.water(230) + ln(180, 8, 180, 222, "l", 1) + G.windArrows(90, 20, 0, 3, 24, 20) + G.windArrows(270, 20, 0, 3, 24, 20) +
       pl([[60, 198], [110, 122], [62, 46]], "m", 1.6, true) +
@@ -243,7 +243,7 @@
       pl([[214, 50], [262, 124], [216, 196]], "m", 1.6, true) +
       cat(214, 50, 147, .5, { boom: .8 }) + cat(216, 196, -147, .5, { boom: -.8 }) +
       tx(270, 120, "STERN THROUGH", "tl cm") + tx(270, 132, "THE WIND", "tl cm") +
-      tx(270, 148, "Sheet in and centre", "ts") + tx(270, 160, "the traveller first", "ts") + tx(300, 214, "GYBE", "big", "middle"))
+      tx(268, 148, "Crew clear", "ts") + tx(268, 160, "Control the boom", "ts") + tx(268, 172, "Ease on new tack", "ts") + tx(300, 214, "GYBE", "big", "middle"))
   }];
 
   F.m2l4 = [{
@@ -312,43 +312,42 @@
     g += cat(120, 96, 180, 1.05);
     g += '<rect x="96" y="40" width="48" height="74" class="sm dsh fn" style="stroke-width:1.2"/>';
     g += ln(108, 66, 104, 40, "k", 1.6) + ln(132, 66, 138, 40, "k", 1.6) + '<rect x="100" y="36" width="8" height="6" class="fk"/><rect x="134" y="36" width="8" height="6" class="fk"/>';
-    g += pl([[150, 42], [150, 230], [124, 236]], "2", 1.2, true) + '<rect x="114" y="230" width="20" height="12" class="fk"/>' + ln(124, 230, 112, 128, "m", 1.8);
+    g += pl([[150, 42], [151, 202], [112, 128]], "2", 1.2, true) + '<rect x="114" y="230" width="20" height="12" class="fk"/>' + ln(124, 230, 112, 128, "m", 1.8);
     g += G.windArrows(20, 170, -90, 2, 30, 26, [20, 140]);
-    g += tx(156, 182, "LAZY LINE", "tl c2") + tx(156, 194, "on the seabed", "ts") + tx(140, 254, "CONCRETE BLOCK", "tl", "middle");
+    g += tx(156, 182, "PICKUP", "tl c2") + tx(156, 194, "thin line", "ts") + ar(117, 165, 121, 203, "m", 2) + tx(140, 254, "CONCRETE BLOCK", "tl", "middle");
     g += '<rect x="226" y="48" width="130" height="200" rx="4" class="fc sl" style="stroke-width:1"/>';
-    ["Fenders out, lines", "and boat hook ready", "Reverse in slowly", "steering on engines", "Windward stern line", "goes ashore first", "Lift the lazy line,", "walk it to the bow", "That engine in", "NEUTRAL meanwhile"].forEach(function (t, i) {
+    ["Sides + stern", "rig the fenders", "Reverse slowly", "crew ready", "Windward stern", "line ashore first", "Lift pickup line", "lead to bow", "Secure bow line", "adjust clearance"].forEach(function (t, i) {
       if (i % 2 === 0) g += '<circle cx="240" cy="' + (68 + (i / 2) * 37) + '" r="8" class="fm"/>' + tx(240, 72 + (i / 2) * 37, (i / 2 + 1) + "", "tl cc", "middle");
       g += tx(252, 66 + Math.floor(i / 2) * 37 + (i % 2) * 11, t, i % 2 ? "ts" : "tl");
     });
-    return { cap: "Stern-to on a lazy line, the standard Croatian marina berth. The lazy line runs from the quay along the seabed to a block; you lift it and lead it to the bow.", svg: svg(260, "Plan view of a stern-to berth with stern lines and lazy line", g) };
+    return { cap: "Stern-to on a lazy line, the standard Croatian marina berth. Lead the thin pickup line to the bow to retrieve the heavier bow line. Secure the heavy line and adjust bow and stern lines to keep clearance from the wall.", svg: svg(260, "Plan view of a stern-to berth with stern lines and lazy line", g) };
   })(), {
-    cap: "The same berth from the side. The lazy line holds the bows off the quay, so the propellers must stay clear of it until it is cleated at the bow.",
+    cap: "The heavy bow line resists motion toward the quay. The stern lines resist motion away. Forward thrust against the stern lines does not test the bow line. Keep loose lines clear of propellers.",
     svg: svg(160, "Side view of stern-to berth and lazy line",
       G.water(110, 50) + '<rect x="0" y="20" width="44" height="140" class="fla"/>' + pa("M0 140L360 148L360 160L0 160Z", "fla") +
       pa("M62 50L222 50L214 64L70 64Z", "fk") + pa("M80 50L90 30L190 30L204 50Z", "fc sk", 1.2) +
       ln(62, 46, 44, 24, "k", 1.6) + tx(50, 14, "STERN LINES", "tl") +
-      pl([[44, 136], [300, 144]], "2", 1.2, true) + '<rect x="296" y="134" width="22" height="12" class="fk"/>' + ln(304, 134, 222, 52, "m", 1.8) +
-      tx(292, 90, "LAZY LINE", "tl cm") + tx(292, 102, "TO THE BOW", "tl cm") + tx(140, 132, "lies on the seabed until lifted", "ts", "middle") +
+      pl([[44, 26], [48, 128], [132, 141], [222, 52]], "2", 1.2, true) + '<rect x="296" y="134" width="22" height="12" class="fk"/>' + ln(304, 134, 222, 52, "m", 1.8) +
+      ar(250, 80, 281, 112, "m", 2) + ar(65, 49, 49, 30, "k", 2) + tx(350, 77, "BOW LINE", "tl cm", "end") + tx(350, 90, "carries load", "ts", "end") + tx(140, 132, "Thin pickup line", "ts", "middle") +
       tx(76, 82, "PROPS", "tl cp") + '<circle cx="80" cy="70" r="4" class="fp"/>')
   }];
 
   F.m3l4 = [{
-    cap: "On a buoy, a line from each bow through the buoy's ring makes a V-shaped bridle, so the load is shared and the cat lies straight.",
+    cap: "Follow the operator’s attachment instructions and vessel limit. At Kornati National Park the attachment is a loop on the mooring rope alongside the marked buoy. This sketch shows that loop.",
     svg: svg(170, "Catamaran on a mooring buoy with a bridle",
       G.water(170) + G.windArrows(180, 20, 0, 3, 30, 22) +
-      cat(180, 120, 0, 1.25) + '<circle cx="180" cy="52" r="7" class="fw"/>' + ln(166, 84, 180, 52, "m", 1.8) + ln(194, 84, 180, 52, "m", 1.8) +
-      tx(196, 50, "BUOY", "tl") + tx(212, 74, "BRIDLE", "tl cm") + tx(180, 166, "Approach slowly into the wind", "ts", "middle"))
+      cat(180, 120, 0, 1.25) + '<circle cx="180" cy="52" r="7" class="fw"/>' + ln(180, 52, 191, 56, "k", 1) + '<circle cx="193" cy="58" r="4" class="sk fn"/>' + ln(166, 84, 191, 61, "m", 1.8) + ln(194, 84, 195, 61, "m", 1.8) +
+      tx(196, 50, "BUOY", "tl") + tx(210, 68, "ROPE LOOP", "tl cm") + tx(180, 166, "Approach slowly into the wind", "ts", "middle"))
   }, {
-    cap: "Let out at least five times the depth in chain, more if wind is forecast. Drop on pale sand, never on dark seagrass.",
-    svg: svg(200, "Side view of anchoring with five to one scope over sand and seagrass",
-      G.water(140, 40) + '<rect x="0" y="0" width="360" height="40" class="fc"/>' + G.windArrows(36, 22, -90, 1, 0, 30) +
-      pa("M0 152L210 160L360 166L360 200L0 200Z", "fla") +
-      [222, 240, 258, 276, 294, 312, 330].map(function (x) { return pa("M" + x + " 164q-3 -10 0 -18M" + (x + 4) + " 164q3 -12 0 -20", "sg fn", 1.6); }).join("") +
-      pa("M252 40L332 40L326 50L258 50Z", "fk") + pa("M272 40L280 26L314 26L320 40Z", "fc sk", 1) +
-      pa("M254 46Q150 120 60 154", "sk fn dsh", 1.8) + pa("M52 154l8 -6l8 6l-8 4z", "fk") +
-      ln(348, 40, 348, 164, "k", 1) + tx(344, 108, "6 M", "tl", "end") +
-      tx(140, 92, "CHAIN 30 M = 5 × DEPTH", "tl cm", "middle") +
-      tx(20, 190, "PALE SAND: good holding", "tl") + tx(214, 190, "DARK SEAGRASS: poor, protected", "tl"))
+    cap: "Illustrative scope uses the height from seabed to bow roller at the highest expected water level. Check the sounder’s reference, forecast water level and roller height. At 7.5 m total height, 37.5 m of chain makes 5:1.",
+    svg: svg(222, "Scope example: 6 m of water plus 1.5 m to the roller; 5 times 7.5 m equals 37.5 m of chain.",
+      G.water(100, 62) + ln(0, 62, 360, 62, "2", 1) + pa("M0 157H360V177H0Z", "fla") +
+      pa("M183 45L263 45L255 66L200 66Z", "fk") + pa("M211 45L217 29H247L256 45Z", "fc sk", 1) +
+      pa("M184 45Q120 152 45 157", "sm fn", 2) + pa("M35 156l10 -7l9 7l-10 4z", "fk") +
+      ln(280,45,280,157,"k",1.3) + [45,62,157].map(function(y){return ln(274,y,287,y,"k",1.3);}).join("") +
+      tx(290,56,"1.5 m","tl") + tx(290,117,"6 m","tl") + tx(12,22,"ILLUSTRATIVE · NOT TO SCALE","tl c2") +
+      tx(10,57,"HIGH WATER LEVEL","tl c2") + tx(10,183,"Seabed to bow roller: 6 + 1.5 = 7.5 m","tl") +
+      tx(10,205,"Chain for this 5:1 example: 37.5 m","tl cm"))
   }];
 
   F.m3l5 = [{
@@ -401,7 +400,7 @@
   }];
 
   F.m4l3 = [{
-    cap: "Three meetings under engine. Head on, both turn to starboard. Crossing, the vessel that sees the other on her starboard side gives way. Overtaking, the overtaker keeps clear.",
+    cap: "Three ordinary power-driven vessels’ meeting situations in sight of one another. Head on, both turn to starboard. Crossing, the vessel that sees the other on her starboard side gives way. Overtaking, the overtaker keeps clear.",
     svg: svg(236, "Head-on, crossing and overtaking situations for power-driven vessels",
       G.water(236) + ln(120, 8, 120, 228, "l", 1) + ln(240, 8, 240, 228, "l", 1) +
       power(60, 186, 0, .55) + power(60, 46, 180, .55) +
@@ -418,7 +417,7 @@
 
   F.m4l4 = [(function () {
     var rows = [["NOT UNDER COMMAND", "broken down", "nuc"], ["RESTRICTED IN ABILITY TO MANOEUVRE", "dredger, diving boat", "ram"], ["CONSTRAINED BY DRAUGHT", "deep ship in a channel", "cbd"], ["FISHING", "with nets or trawl", "fish"], ["SAILING", "under sail alone", "sail"], ["POWER-DRIVEN", "including motorsailing", "pow"]];
-    var g = G.water(250) + tx(40, 16, "DAY SHAPE", "tl c2", "middle");
+    var g = G.water(250) + '<rect x="16" y="20" width="48" height="212" rx="5" class="mark-inset"/>' + tx(40, 16, "DAY SHAPE", "tl c2", "middle");
     rows.forEach(function (rw, i) {
       var y = 40 + i * 35, x = 40, b = B.blk;
       g += '<rect x="70" y="' + (y - 14) + '" width="230" height="28" rx="3" class="' + (i >= 4 ? "fc sm" : "fc sl") + '" style="stroke-width:1"/>';
@@ -429,9 +428,9 @@
       if (rw[2] === "fish") g += '<path d="M' + (x - 5) + " " + (y - 10) + "h10l-5 10z M" + (x - 5) + " " + (y + 10) + "h10l-5 -10z\"" + fill(b) + "/>";
       if (rw[2] === "pow") g += '<path d="M' + (x - 5) + " " + (y - 6) + 'h10l-5 10z"' + fill(b) + "/>" + tx(x, y + 14, "if sails up", "ts", "middle");
     });
-    g += tx(304, 184, "← YOU", "tl cm") + tx(304, 219, "← YOU", "tl cm");
-    g += ar(340, 230, 340, 32, "k", 1.6) + tx(334, 120, "MORE PRIORITY", "tl", "middle").replace("<text", '<text transform="rotate(-90 334 120)"');
-    return { cap: "Vessels that can manoeuvre less get priority. Those above you on the ladder have right of way over you. By day they show these black shapes in the rigging.", svg: svg(250, "Priority ladder of vessel types with day shapes", g) };
+    g += tx(175, 241, "IDENTIFY THE SHAPE, THEN APPLY THE RULES", "ts", "middle");
+
+    return { cap: "Identify the vessel and visibility first. If overtaking, keep clear. Check narrow channel and traffic scheme duties before applying an in-sight meeting rule. Avoid impeding the safe passage of a vessel displaying the constrained-by-draught signals.", svg: svg(250, "Identification guide to vessels and their day shapes", g) };
   })()];
 
   F.m4l5 = [{
@@ -445,12 +444,12 @@
       tx(180, 222, "STERN 135° · white", "tl", "middle") + tx(180, 234, "at anchor: one all-round white light instead", "ts", "middle"))
   }, {
     cap: "Sound signals. A short blast lasts about one second, a prolonged blast four to six seconds.",
-    svg: svg(176, "Table of sound signals",
-      [["Turning to starboard", "s"], ["Turning to port", "ss"], ["Engines going astern", "sss"], ["I doubt your intentions", "sssss"], ["Fog, under power · every 2 min", "P"], ["Fog, under sail · every 2 min", "Pss"]].map(function (row, i) {
+    svg: svg(218, "International sound signals including three restricted visibility examples",
+      [["Turning to starboard", "s"], ["Turning to port", "ss"], ["Engines going astern", "sss"], ["I doubt your intentions", "sssss"], ["Fog: power making way", "P"], ["Fog: power stopped, underway", "PP"], ["Fog: sailing vessel", "Pss"]].map(function (row, i) {
         var y = 20 + i * 26, x = 214, g = tx(10, y + 4, row[0], "tl");
         row[1].split("").forEach(function (c) { g += '<rect x="' + x + '" y="' + (y - 4) + '" width="' + (c === "P" ? 34 : 9) + '" height="9" rx="4.5" class="fm"/>'; x += (c === "P" ? 40 : 14); });
         return g + ln(8, y + 12, 352, y + 12, "l", .6);
-      }).join("") + tx(10, 172, "● short (about 1 s)   ▬ prolonged (4–6 s)", "ts"))
+      }).join("") + tx(10, 198, "Short: about 1 s. Prolonged: 4–6 s.", "ts") + tx(10, 211, "Repeat these fog signals at intervals no longer than 2 min.", "ts"))
   }];
 
   /* ---------- Module 5 ---------- */
@@ -459,8 +458,8 @@
     g += pa("M250 0C270 40 300 60 296 92C292 120 330 150 360 160V0Z", "fla sk", .8);
     g += pa("M206 0C226 50 250 80 248 110C246 140 300 180 360 196", "s2 fn dsh", 1);
     [[70, 36, "40"], [150, 30, "36"], [110, 166, "33"], [176, 192, "28"], [232, 132, "18"], [262, 172, "12"], [286, 118, "7"], [306, 198, "4"], [196, 56, "25"]].forEach(function (s) { g += tx(s[0], s[1], s[2], "snd"); });
-    g += '<circle cx="200" cy="92" r="9" class="s2 fn dsh" style="stroke-width:1"/>' + pa("M194 92h12M200 86v12", "sk", 1.6) + tx(200, 116, "ROCK", "tl", "middle");
-    g += pa("M296 86l-4 -12q4 -6 8 0z", "fm") + dot(296, 88, "k", 2) + tx(304, 82, "LIGHTHOUSE", "tl cm");
+    g += '<circle cx="200" cy="92" r="9" class="s2 fn dsh" style="stroke-width:1"/>' + pa("M194 92h12M200 86v12", "sk", 1.6) + tx(201, 78, "ROCK", "tl", "middle");
+    g += pa("M296 86l-4 -12q4 -6 8 0z", "fm") + dot(296, 88, "k", 2) + tx(291, 71, "LIGHTHOUSE", "tl cm", "end");
     for (var m = 0; m <= 3; m++) {
       var y = 25 + m * 60;
       if (m < 3) g += '<rect x="0" y="' + y + '" width="12" height="60"' + (m % 2 ? ' class="fk"' : ' class="fc sk" style="stroke-width:.6"') + "/>";
@@ -509,13 +508,13 @@
     g += can(130, 70) + can(122, 126) + can(114, 182) + cone(230, 70) + cone(238, 126) + cone(246, 182);
     g += mono(180, 206, 0, .6) + ar(180, 186, 180, 150, "m", 1.6);
     g += tx(100, 100, "RED TO PORT", "tl cp", "end") + tx(100, 112, "can shape", "ts", "end");
-    g += tx(262, 100, "GREEN TO STARBOARD", "tl cg") + tx(262, 112, "cone shape", "ts");
+    g += tx(352, 100, "GREEN TO STARBOARD", "tl cg", "end") + tx(262, 112, "cone shape", "ts");
     g += tx(180, 20, "HARBOUR", "tl", "middle") + tx(180, 234, "ENTERING FROM SEA · EUROPE (IALA A)", "tl", "middle");
     g += tx(8, 222, "USA is the reverse", "ts cw");
     return { cap: "Entering a harbour in Croatia or Italy: red marks on your port side, green on your starboard side. This is the opposite of the American rule.", svg: svg(240, "Harbour entrance with red and green lateral marks", g) };
   })(), (function () {
     function cardinal(x, y, t) {
-      var b = B.blk, yl = B.yel, g = "", bands = { N: [b, yl], S: [yl, b], E: [b, yl, b], W: [yl, b, yl] }[t];
+      var b = B.blk, yl = B.yel, g = '<rect x="' + (x - 11) + '" y="' + (y - 40) + '" width="22" height="58" rx="4" class="mark-inset"/>', bands = { N: [b, yl], S: [yl, b], E: [b, yl, b], W: [yl, b, yl] }[t];
       bands.forEach(function (c, i) { var h = 30 / bands.length; g += '<rect x="' + (x - 7) + '" y="' + r(y - 15 + i * h) + '" width="14" height="' + r(h) + '"' + fill(c) + "/>"; });
       g += ln(x, y - 15, x, y - 18, "k", 1);
       var up = function (cy) { return '<path d="M' + (x - 6) + " " + (cy + 4) + "h12l-6 -9z\"" + fill(b) + "/>"; }, dn = function (cy) { return '<path d="M' + (x - 6) + " " + (cy - 4) + "h12l-6 9z\"" + fill(b) + "/>"; };
@@ -545,7 +544,7 @@
     g += pa("M180 0H360V40C320 50 280 30 250 46C220 60 200 40 180 50Z", "fla sk", .8) + tx(300, 20, "DEPART", "tl", "middle");
     g += pl([[300, 44], [276, 92], [300, 140], [250, 188]], "m", 1.6, true);
     [[276, 92, "WP1"], [300, 140, "WP2"], [250, 188, "ARRIVE"]].forEach(function (w) { g += '<circle cx="' + w[0] + '" cy="' + w[1] + '" r="4" class="fc sm" style="stroke-width:1.4"/>' + tx(w[0] + 8, w[1] + 3, w[2], "tl cm"); });
-    g += '<circle cx="320" cy="96" r="9" class="sp fn dsh" style="stroke-width:1"/>' + pa("M314 96h12M320 90v12", "sk", 1.4) + tx(334, 100, "ROCK", "tl");
+    g += '<circle cx="320" cy="96" r="9" class="sp fn dsh" style="stroke-width:1"/>' + pa("M314 96h12M320 90v12", "sk", 1.4) + tx(348, 120, "ROCK", "tl", "end");
     g += pa("M212 120v14M206 126h12M204 132q8 8 16 0", "sk fn", 1.4) + tx(212, 148, "PLAN B", "tl", "middle") + tx(212, 160, "bolt-hole", "ts", "middle");
     return { cap: "APEM keeps going round until you arrive. A good plan marks hazards along the route and at least one bolt-hole if the weather turns.", svg: svg(210, "APEM cycle and a sketched passage plan with waypoints, hazard and bolt-hole", g) };
   })()];
@@ -591,7 +590,7 @@
     svg: svg(220, "Cross-section of bura wind falling from mountains onto the sea",
       G.water(70, 150) + pa("M200 150L250 90L300 46L330 60L360 54V220H200Z", "fla sk", .8) + '<rect x="200" y="150" width="160" height="70" class="fla"/>' +
       '<ellipse cx="300" cy="40" rx="40" ry="11" class="fc sk" style="stroke-width:1"/><ellipse cx="322" cy="34" rx="24" ry="9" class="fc"/>' +
-      tx(300, 18, "CLOUD CAP ON THE RIDGE", "tl", "middle") +
+      tx(283, 18, "CLOUD CAP ON THE RIDGE", "tl", "middle") +
       car(320, 64, 260, 76, 214, 136, "m", 2.4) + car(290, 70, 236, 90, 196, 150, "m", 2.4) +
       ar(180, 140, 120, 140, "m", 2) + ar(150, 156, 80, 156, "m", 2) + ar(110, 140, 40, 140, "m", 2) +
       pa("M20 152l8 -6 8 6 8 -6 8 6 8 -6 8 6 8 -6 8 6 8 -6 8 6 8 -6 8 6 8 -6 8 6 8 -6 8 6 8 -6 8 6 8 -6 8 6 8 -6 8 6", "sk fn", 1) +
@@ -601,7 +600,7 @@
 
   F.m6l4 = [(function () {
     var P = G.mapper(12.8, 19.0, 40.9, 44.9, 360, 0, 0), g = P.base(), h = Math.round(P.h);
-    g += P.dot(43.51, 16.44, "SPLIT", 6, -4) + P.dot(42.65, 18.09, "DUBROVNIK", 6, -4) + P.dot(43.62, 13.51, "ANCONA", 4, 12) + P.dot(41.13, 16.87, "BARI", -6, 12, "end");
+    g += P.dot(43.51, 16.44, "SPLIT", 6, -4) + P.dot(42.65, 18.09, "DUBROVNIK", 39, -16, "end") + P.dot(43.62, 13.51, "ANCONA", 4, 12) + P.dot(41.13, 16.87, "BARI", -6, -10, "end");
     [[41.4, 18.4, 42.4, 16.6], [41.7, 17.6, 42.9, 15.6], [42.4, 17.2, 43.5, 15.0], [43.0, 16.0, 44.0, 14.2]].forEach(function (a) { var p = P(a[0], a[1]), q = P(a[2], a[3]); g += ar(p[0], p[1], q[0], q[1], "m", 2.4); });
     g += tx(10, h - 58, "JUGO FROM THE SE", "tl cm") + tx(10, h - 46, "blows the length of the sea:", "ts") + tx(10, h - 34, "big waves, rain, low pressure", "ts");
     g += G.nfn(h);
@@ -618,7 +617,7 @@
       G.water(70, 140) + '<path d="M10 40Q60 18 150 24L170 30L120 36Q110 60 120 100L20 100Q12 70 30 48Z" style="fill:#3a4652;opacity:.85"/>' +
       [30, 46, 62, 78, 94].map(function (x) { return ln(x, 104, x - 8, 136, "2", 1.2, true); }).join("") +
       ar(124, 112, 190, 112, "m", 2.4) + ar(124, 132, 200, 132, "m", 2.4) +
-      tx(160, 98, "GUST FRONT 40 KN+", "tl cm", "middle") + tx(70, 16, "ANVIL CLOUD FROM THE WEST", "tl", "middle") +
+      tx(160, 98, "GUST FRONT 40 KN+", "tl cm", "middle") + tx(91, 16, "ANVIL CLOUD FROM THE WEST", "tl", "middle") +
       pa("M270 140L340 140L334 150L276 150Z", "fk") + pa("M286 140L294 128L322 128L328 140Z", "fc sk", 1) + pa("M270 146Q240 176 214 192", "sk fn dsh", 1.4) + tx(214, 206, "MORE CHAIN", "tl") + tx(300, 170, "ENGINES ON", "tl", "middle") +
       tx(300, 186, "ready to motor into it", "ts", "middle"))
   }];
@@ -654,35 +653,38 @@
   }];
 
   F.m7l2 = [{
-    cap: "The first five seconds decide a recovery. One person does nothing but point at the casualty.",
-    svg: svg(70, "Four first actions for crew overboard",
-      G.chevrons(["SHOUT|MAN OVERBOARD!", "POINT|never look away", "THROW|lifebuoy, cushions", "PRESS|the MOB button"], 8, 52, 4))
+    cap: "A person still attached by a tether needs the boat stopped urgently. For a separated person, preserve sight, mark the position, throw flotation and alert help early. Divide tasks only if crew are available.",
+    svg: svg(210, "Two distinct responses to a person overboard, depending on whether the person is attached.",
+      G.water(210) + tx(180,24,"PERSON OVERBOARD","tl cm","middle") +
+      box(10,42,162,53,"STILL TETHERED","Stop the boat urgently") +
+      box(188,42,162,53,"SEPARATED","Keep them in sight") +
+      box(10,107,162,54,"ALERT HELP","Recover alongside") +
+      box(188,107,162,54,"THROW FLOTATION","Mark MOB and alert help") +
+      tx(180,188,"Only one crew aboard? Steer, keep sight and call.","ts","middle"))
   }, {
-    cap: "Engines on, sails under control, then come back and approach slowly from downwind so the boat stops beside the person. Neutral before they are anywhere near the sterns.",
-    svg: svg(220, "Crew overboard recovery path approaching from downwind",
-      G.water(220) + G.windArrows(40, 40, 0, 3, 18, 26, [40, 14]) +
-      '<circle cx="180" cy="70" r="9" class="fw"/><circle cx="180" cy="70" r="4" class="fk"/>' + tx(194, 66, "CASUALTY", "tl cp") +
-      cat(268, 52, 0, .5, { op: .4 }) + tx(254, 40, "WHERE IT HAPPENED", "ts", "end") +
-      pa("M268 68C300 120 300 190 240 196C200 200 180 180 180 130", "sm fn dsh", 1.6) +
-      cat(180, 118, 0, .7) + ar(180, 96, 180, 84, "m", 1.6) +
-      tx(122, 160, "APPROACH FROM", "tl", "end") + tx(122, 172, "DOWNWIND, SLOWLY", "tl", "end") +
-      tx(122, 196, "Neutral as the person", "ts", "end") + tx(122, 208, "comes alongside", "ts", "end"))
+    cap: "Example approach for a detached casualty only. Choose the approach for wind, sea, drift and boat handling. Keep lines and the person clear of the propellers. Take propulsion out of gear before the casualty is alongside.",
+    svg: svg(160, "Detached casualty and final approach. Reduce closing speed and stop propulsion before reaching the person.",
+      G.water(160) + cat(86,98,0,.8) + ar(86,66,86,44,"m",1.6) +
+      '<circle cx="94" cy="32" r="8" class="fw"/><circle cx="94" cy="32" r="3" class="fk"/>' +
+      tx(145,44,"DETACHED CASUALTY","tl cm") + tx(145,74,"Keep visual contact","tl") +
+      tx(145,94,"Control closing speed","tl") + tx(145,114,"Keep propellers clear","tl") +
+      tx(145,134,"Use a suitable recovery point","ts"))
   }];
 
   F.m7l3 = [{
-    cap: "Lift the red cover and hold the distress button about five seconds: it sends your identity and position. Then speak the Mayday on channel 16.",
+    cap: "Use your radio’s distress procedure. DSC sends your programmed MMSI and includes a position only if one is available. Check the displayed position and time before departure. Give position by voice on channel 16.",
     svg: svg(250, "DSC radio distress button and the Mayday script",
       G.water(250) + '<rect x="12" y="28" width="122" height="96" rx="8" style="fill:#16222c"/>' + '<rect x="24" y="40" width="98" height="34" rx="3" style="fill:#2d4a3a"/>' +
       '<text x="73" y="62" text-anchor="middle" style="font:600 16px var(--label);fill:#9ff0bd;letter-spacing:.1em">CH 16</text>' +
       '<rect x="88" y="86" width="30" height="26" rx="3" style="fill:#c8281e"/><path d="M84 84h38v8h-38z" style="fill:#ff8a80;opacity:.75"/>' + tx(103, 104, "DIST", "tl", "middle").replace('class="tl"', 'class="tl" style="fill:#fff"') +
-      tx(73, 140, "LIFT COVER,", "tl", "middle") + tx(73, 152, "HOLD ~5 SECONDS", "tl", "middle") + tx(73, 176, "Or phone 195", "ts", "middle") + tx(73, 188, "(sea rescue) or 112", "ts", "middle") +
-      ["MAYDAY, MAYDAY, MAYDAY", "THIS IS [BOAT] ×3, MMSI", "MAYDAY [BOAT]", "MY POSITION IS…", "NATURE OF DISTRESS", "HELP REQUIRED", "PEOPLE ON BOARD", "ANY OTHER INFORMATION · OVER"].map(function (t, i) {
+      tx(73, 140, "LIFT COVER,", "tl", "middle") + tx(73, 152, "HOLD AS DIRECTED", "tl", "middle") + tx(73, 176, "Or phone 195", "ts", "middle") + tx(73, 188, "(sea rescue) or 112", "ts", "middle") +
+      ["MAYDAY, MAYDAY, MAYDAY", "THIS IS [BOAT] ×3 + IDs", "MAYDAY [BOAT] + IDs", "MY POSITION IS…", "NATURE OF DISTRESS", "HELP REQUIRED", "PEOPLE ON BOARD", "ANY OTHER INFORMATION · OVER"].map(function (t, i) {
         return '<rect x="150" y="' + (14 + i * 28) + '" width="200" height="22" rx="3" class="' + (i ? "fc sl" : "fm") + '" style="stroke-width:1"/>' + tx(158, 29 + i * 28, (i + 1) + "  " + t, i ? "tl" : "tl cc");
       }).join(""))
   }];
 
   F.m7l4 = [{
-    cap: "A seacock is open when its handle lines up with the pipe and closed when it is across it. Keep a wooden bung tied beside every one.",
+    cap: "This quarter-turn seacock is open when its handle lines up with the pipe and closed when it lies across it. Isolate the affected fitting. Keep a wooden bung tied beside every one.",
     svg: svg(170, "Seacock open and closed, with a wooden bung",
       G.water(40, 130) + ln(10, 130, 350, 130, "k", 2.4) +
       [[90, "OPEN", 0], [250, "CLOSED", 1]].map(function (s) {
@@ -692,7 +694,7 @@
         g += tx(x, 34, s[1], "tl " + (s[2] ? "cp" : "cg"), "middle") + tx(x, 46, s[2] ? "handle across the pipe" : "handle along the pipe", "ts", "middle");
         return g;
       }).join("") +
-      pa("M320 96l12 0l-3 26l-6 0z", "fw") + ln(326, 96, 266, 100, "2", .8, true) + tx(326, 156, "WOODEN BUNG", "tl", "middle") +
+      pa("M320 96l12 0l-3 26l-6 0z", "fw") + ln(326, 96, 266, 100, "2", .8, true) + tx(315, 156, "WOODEN BUNG", "tl", "middle") +
       tx(10, 156, "HULL", "tl c2"))
   }, {
     cap: "With one engine failed, the boat turns away from the working side. Starboard engine alone pushes the bow to port: counter with the rudders and keep some speed on.",
@@ -749,10 +751,10 @@
     [[43.06, 16.18, 42.46, 14.21, "~94"], [42.75, 16.88, 41.88, 16.18, "~61"], [44.53, 14.47, 43.62, 13.51, "~69"], [42.65, 18.09, 41.13, 16.87, "~106"]].forEach(function (rt) {
       var p = P(rt[0], rt[1]), q = P(rt[2], rt[3]); g += ln(p[0], p[1], q[0], q[1], "m", 1.8, true) + tx((p[0] + q[0]) / 2 + 4, (p[1] + q[1]) / 2 - 4, rt[4] + " nm", "tl cm");
     });
-    g += P.dot(43.06, 16.18, "VIS", 6, -5) + P.dot(42.75, 16.88, "LASTOVO", 6, 10) + P.dot(44.53, 14.47, "MALI LOŠINJ", 6, 3) + P.dot(42.65, 18.09, "DUBROVNIK", 6, -4);
-    g += P.dot(42.46, 14.21, "PESCARA", -6, 3, "end") + P.dot(41.88, 16.18, "VIESTE", -6, 12, "end") + P.dot(43.62, 13.51, "ANCONA", -6, 12, "end") + P.dot(41.13, 16.87, "BARI", -6, 12, "end") + P.dot(43.51, 16.44, "SPLIT", 6, -4);
+    g += P.dot(43.06, 16.18, "VIS", 6, -5) + P.dot(42.75, 16.88, "LASTOVO", 6, 10) + P.dot(44.53, 14.47, "MALI LOŠINJ", 6, 3) + P.dot(42.65, 18.09, "DUBROVNIK", 39, -16, "end");
+    g += P.dot(42.46, 14.21, "PESCARA", -6, 3, "end") + P.dot(41.88, 16.18, "VIESTE", -6, 12, "end") + P.dot(43.62, 13.51, "ANCONA", 6, 12) + P.dot(41.13, 16.87, "BARI", -6, -10, "end") + P.dot(43.51, 16.44, "SPLIT", 6, -4);
     g += tx(8, 16, "STRAIGHT-LINE DISTANCES", "tl c2") + G.nfn(h);
-    return { cap: "Common cruising routes across the Adriatic. Stage the night before on an outer island, cross the shipping lanes at a right angle, and arrive in daylight.", svg: svg(h, "Map of Adriatic crossing routes between Croatia and Italy", g) };
+    return { cap: "Common cruising routes across the Adriatic. Distances are illustrative straight lines. For an adopted traffic separation scheme, avoid crossing where practicable; if obliged to cross, head as nearly as practicable at right angles to traffic flow. Check traffic throughout.", svg: svg(h, "Map of Adriatic crossing routes between Croatia and Italy", g) };
   })()];
 
   F.m8l4 = [{
@@ -780,15 +782,14 @@
 
   /* ---------- Module 9 ---------- */
   F.m9l1 = [{
-    cap: "Gross tonnage measures volume, not weight. A cruising cat has far more volume than a monohull of the same length, so check the licence limit against the boat's registered GT.",
-    svg: svg(250, "Volume comparison and licence limits ladder",
-      G.water(250) + tx(90, 18, "SAME 45 FT LENGTH", "tl c2", "middle") +
-      pa("M50 60Q90 110 130 60Z", "fk") + '<rect x="70" y="44" width="40" height="16" class="fk"/>' + tx(90, 128, "MONOHULL", "tl", "middle") +
-      '<rect x="190" y="44" width="140" height="30" class="fk"/>' + pa("M190 74Q206 104 222 74Z", "fk") + pa("M298 74Q314 104 330 74Z", "fk") + '<rect x="226" y="30" width="68" height="14" class="fk"/>' +
-      tx(260, 128, "CATAMARAN: FAR MORE VOLUME", "tl cm", "middle") + tx(260, 140, "45 ft cats can pass 30 GT", "ts", "middle") +
-      [["ASA 104 · yachts to 18 m", "Croatian waters only", 120, "fw"], ["ASA 106 · RYA Day Skipper", "to 24 m · Adriatic voyages", 220, "fg"], ["RYA Coastal Skipper · Yachtmaster", "to 500 GT · Adriatic voyages", 340, "fg"]].map(function (b, i) {
-        var y = 156 + i * 30; return '<rect x="10" y="' + y + '" width="' + b[2] + '" height="24" rx="3" class="' + b[3] + '" opacity=".85"/>' + tx(16, y + 11, b[0], "tl cc") + tx(16, y + 21, b[1], "tiny cc");
-      }).join("") + tx(350, 248, "PER MAY 2026 MINISTRY TABLE · VERIFY", "tl tiny cw", "end"))
+    cap: "Croatian-flag yacht examples from the Croatian ministry’s recognition table. Exact certificate titles matter. Check current navigation area, endorsements, boat details and the destination’s rules.",
+    svg: svg(195, "Croatian-flag yacht certificate examples: ASA 104 up to 18 m, ASA 106 up to 24 m, and two distinct RYA Day Skipper entries.",
+      tx(14,22,"CHECK THE EXACT DOCUMENT","tl cm") +
+      [["ASA 104 Bareboat Cruising","18 m"],["ASA 106 Advanced Coastal Cruising","24 m"],
+       ["RYA Day Skipper practical course","18 m"],["RYA Day Skipper Certificate of Competence","24 m"]].map(function(row,i){
+        var y=49+i*32;
+        return tx(14,y,row[0],"ts") + tx(347,y,row[1],"tl","end") + ln(14,y+10,347,y+10,"l",1);
+      }).join("") + tx(14,179,"LENGTH LIMITS · SEE PLAN FOR AREA AND SOURCES","ts c2"))
   }];
 
   F.m9l2 = [{
@@ -848,7 +849,7 @@
       pa("M70 118V86H250L282 118Z", "fc sk", 1.2) + pa("M100 86V62H220L236 86Z", "fc sk", 1.2) +
       '<rect x="92" y="94" width="30" height="14" class="fl"/><rect x="132" y="94" width="40" height="14" class="fl"/><rect x="182" y="94" width="40" height="14" class="fl"/>' +
       '<circle cx="190" cy="72" r="6" class="fn sk" style="stroke-width:1.4"/><circle cx="236" cy="102" r="5" class="fn sk" style="stroke-width:1.4"/>' +
-      G.lbl(190, 66, "FLYBRIDGE (UPPER STEERING)", 200, 28, "tl") + G.lbl(240, 104, "LOWER HELM", 300, 74, "tl") +
+      G.lbl(190, 66, "FLYBRIDGE (UPPER STEERING)", 200, 28, "tl") + G.lbl(240, 104, "LOWER HELM", 276, 74, "tl") +
       tx(352, 182, "STERN ← · → BOW", "tl tiny c2", "end") +
       ar(60, 160, 46, 126, "p", 1.2) + tx(14, 176, "stern corners: hidden from the flybridge", "ts cp"))
   }];
@@ -866,26 +867,26 @@
     svg: svg(190, "Displacement speed versus planing, side view",
       '<rect x="0" y="66" width="360" height="24" class="fsh"/><rect x="0" y="166" width="360" height="24" class="fsh"/>' +
       pa("M40 60H200Q218 60 226 50L224 72H54Q42 72 40 60Z", "fk") + pa("M224 70q10 -10 22 0", "fn s2", 1.4) +
-      tx(250, 50, "DISPLACEMENT SPEED", "tl") + tx(250, 63, "pushes through the water", "ts") + tx(250, 76, "slow, little fuel", "ts cg") +
+      tx(236, 50, "DISPLACEMENT SPEED", "tl") + tx(236, 63, "pushes through the water", "ts") + tx(250, 76, "slow, little fuel", "ts cg") +
       grp(130, 156, -5, 1, pa("M-90 0H70Q88 0 96 -10L94 12H-76Q-88 12 -90 0Z", "fk")) + pa("M30 168q30 -8 60 0q30 8 60 0", "fn s2", 1.2) +
       tx(250, 140, "PLANING", "tl") + tx(250, 153, "rises and skims the top", "ts") + tx(250, 166, "fast, lots of fuel", "ts cp"))
   }, {
-    cap: "The fuel rule: plan to use no more than two thirds of the tank. The last third is your reserve.",
-    svg: svg(120, "Fuel tank divided into thirds",
+    cap: "This planning example holds back one third of the usable fuel actually aboard at departure.",
+    svg: svg(120, "Usable fuel aboard at departure divided into thirds",
       '<rect x="20" y="30" width="320" height="44" rx="6" class="fc sk" style="stroke-width:1.4"/>' +
       '<rect x="22" y="32" width="211" height="40" rx="5" class="fg" opacity=".8"/>' + '<rect x="233" y="32" width="105" height="40" rx="5" class="fw" opacity=".8"/>' +
       tx(128, 57, "PLAN TO USE: 2/3", "tl cc", "middle") + tx(286, 57, "RESERVE: 1/3", "tl cc", "middle") +
-      tx(20, 20, "TANK", "tl c2") + tx(20, 96, "Reserve covers bad weather, detours, a slower speed,", "ts") + tx(20, 109, "and fuel gauges that read wrong.", "ts"))
+      tx(20, 20, "USABLE FUEL ABOARD AT DEPARTURE", "tl c2") + tx(20, 96, "Reserve covers bad weather, detours, a slower speed,", "ts") + tx(20, 109, "and fuel gauges that read wrong.", "ts"))
   }];
 
   /* ---------- 10.3 ---------- */
   F.m10l3 = [{
-    cap: "Croatia's 2025 rules near the coast. Inside 300 m: 8 knots at most, and no planing. Boats under 15 m must stay at least 50 m off. Some bays post lower limits.",
+    cap: "For a boat under 15 m, the normal minimum distance from shore is 50 m. Necessary slow approaches have specified exceptions. Stay clear of marked bathing areas and at least 50 m from a prescribed dive marker unless attending that dive. Check the current local notices.",
     svg: svg(230, "Zones from the shore: 50 metres, 300 metres, and open water",
       '<rect x="0" y="0" width="360" height="34" class="fla"/>' + tx(10, 22, "SHORE", "tl") +
-      '<rect x="0" y="34" width="360" height="24" class="fp" opacity=".25"/>' + ln(0, 58, 360, 58, "p", 1.2, 1) + tx(352, 50, "50 m", "tl cp", "end") + tx(10, 50, "NO CLOSER (BOATS UNDER 15 m)", "tl cp") +
+      '<rect x="0" y="34" width="360" height="24" class="fp" opacity=".25"/>' + ln(0, 58, 360, 58, "p", 1.2, 1) + tx(352, 50, "50 m", "tl cp", "end") + tx(10, 50, "USUAL LIMIT (BOATS UNDER 15 m)", "tl cp") +
       '<rect x="0" y="58" width="360" height="92" class="fw" opacity=".18"/>' + ln(0, 150, 360, 150, "w", 1.2, 1) + tx(352, 144, "300 m", "tl cw", "end") +
-      tx(10, 84, "MAX 8 KNOTS", "tl cw") + tx(10, 98, "no planing", "ts") + tx(10, 112, "slow right down near swimmers and anchored boats", "ts") +
+      tx(10, 84, "MAX 8 KNOTS", "tl cw") + tx(10, 98, "no planing", "ts") + tx(10, 112, "Keep outside marked bathing areas", "ts") +
       pcat(250, 104, 90, 0.7) + tx(250, 132, "≤ 8 kn", "tl", "middle") +
       '<rect x="0" y="150" width="360" height="80" class="fsh"/>' + tx(10, 176, "OPEN WATER", "tl") + tx(10, 190, "planing allowed when safe", "ts") +
       pcat(270, 190, 90, 0.7) + ar(296, 190, 340, 190, "k", 1.4) + tx(10, 214, "Also 8 kn max: narrow channels, harbour and anchorage approaches.", "ts"))
@@ -900,13 +901,13 @@
 
   /* ---------- 10.4 ---------- */
   F.m10l4 = [{
-    cap: "Into waves (a head sea), slow down until the boat rides softly. With waves from behind (a following sea), hold a steady speed and keep straight.",
+    cap: "Into waves (a head sea), slow down until the boat rides softly. With waves from astern, adjust speed and heading to maintain control. Avoid overtaking a steep or breaking wave.",
     svg: svg(200, "Head sea and following sea compared",
       G.water(200) + ln(180, 10, 180, 190, "l", 1) +
       tx(90, 22, "HEAD SEA", "tl", "middle") + waves(30, 44, 5, 24) + ar(90, 60, 90, 48, "2", 1.2) + pcat(90, 110, 0, 0.9) +
       tx(90, 160, "waves hit the front", "ts", "middle") + tx(90, 174, "SLOW DOWN", "tl cp", "middle") + tx(90, 187, "until the slamming stops", "ts", "middle") +
       tx(270, 22, "FOLLOWING SEA", "tl", "middle") + pcat(270, 80, 0, 0.9) + waves(210, 140, 5, 24) + ar(270, 132, 270, 118, "2", 1.2) +
-      tx(270, 160, "waves come from behind", "ts", "middle") + tx(270, 174, "STEADY AND STRAIGHT", "tl cg", "middle") + tx(270, 187, "don't let the stern swing", "ts", "middle"))
+      tx(270, 160, "waves come from behind", "ts", "middle") + tx(270, 174, "ADJUST TO THE WAVES", "tl cg", "middle") + tx(270, 187, "avoid overtaking a breaker", "ts", "middle"))
   }];
 
   /* ---------- 10.5 ---------- */
@@ -1078,7 +1079,7 @@
     tx(22, 266, 'BEFORE EVERY ENGINE START', 'tl');
 
   [
-    ['W - Water', 'Coolant level; seawater strainer.'],
+    ['W - Water', 'Coolant level, strainer clear, seawater inlet open.'],
     ['O - Oil', 'Check the oil level.'],
     ['B - Belts', 'Tight and not cracked.'],
     ['B - Bilges', 'Dry.'],
@@ -1407,16 +1408,16 @@
     tx(190, 330, 'Loose bottom section', 'ts') +
     ln(184, 334, 151, 354, '2', 0.8) +
     ln(16, 384, 344, 384, 'l', 1) +
-    rig(396, 3) +
-    tx(190, 436, '3  TIE DOWN', 'tl') +
-    tx(190, 456, 'Tie the loose bottom', 'ts') +
-    tx(190, 471, 'along the boom with', 'ts') +
-    tx(190, 486, 'the reefing lines.', 'ts') +
+    rig(396, 3) + ar(48, 506, 48, 528, 'm', 2) + ar(122, 506, 148, 524, 'm', 2) +
+    tx(190, 436, '3  SECURE THE REEF', 'tl') +
+    tx(190, 456, 'Load the new tack', 'ts') +
+    tx(190, 471, 'and clew. Gather spare', 'ts') +
+    tx(190, 486, 'cloth with loose ties.', 'ts') +
     tx(190, 526, 'Smaller sail = less power', 'ts');
 
   window.FIGS['m2l5'] = (window.FIGS['m2l5'] || []).concat([{
-    svg: G.svg(548, 'Three stages of reefing a mainsail: full sail, lower part way, then tie the loose bottom along the boom', body),
-    cap: 'Lower the mainsail part way, then tie its loose bottom section down along the boom using the reefing lines.'
+    svg: G.svg(548, 'Slab reefing sequence with arrows at the reinforced tack and clew', body),
+    cap: 'For a slab reef, the reinforced forward corner (tack) and aft corner (clew) take the load. The middle ties gather loose cloth. Follow the rig’s reefing procedure.'
   }]);
 })();
 
@@ -1532,11 +1533,11 @@
   }
 
   var frames = [
-    ['Prepare and turn', ['Bumpers on both sides.', 'Two stern ropes ready.', 'Boat hook ready.', 'Turn to face the gap.']],
+    ['Prepare and turn', ['Side and stern fenders.', 'Two stern ropes ready.', 'Boat hook ready.', 'Turn to face the gap.']],
     ['Reverse slowly', ['Back into the gap.', 'Steer with the engines.']],
     ['Wind-side rope first', ['Send this stern rope', 'ashore first; it stops', 'the wind pushing you', 'onto the next boat.', 'Then the other rope.']],
-    ['Walk the rope forward', ['Take the lazy line', '(the bow rope) forward.', 'Keep that side\'s engine', 'in neutral near the rope.', 'Pull tight; tie at the bow.']],
-    ['Check it holds', ['Push gently ahead', 'against the stern ropes.', 'Check the bow rope holds.']]
+    ['Walk the rope forward', ['Walk the pickup line', 'forward to the bow.', 'Keep that side\'s engine', 'in neutral near the rope.', 'Secure the heavy bow line.']],
+    ['Set the clearance', ['Adjust the bow line', 'and both stern lines.', 'Check room at the quay.']]
   ];
 
   frames.forEach(function (frame, i) {
@@ -1598,7 +1599,7 @@
   body += G.grp(-4, 0, 0, 1, G.nfn(height));
   window.FIGS['m3l3'] = (window.FIGS['m3l3'] || []).concat([{
     svg: G.svg(height, 'Five overhead frames of a stern-first arrival with wind blowing across the berth', body),
-    cap: 'Reverse slowly, secure the wind-side stern rope first, then take the bow rope forward with that engine in neutral and check it holds.'
+    cap: 'Reverse slowly, secure the wind-side stern rope first, then bring the pickup line forward with propellers clear. Secure the heavy bow line and adjust clearance.'
   }]);
 })();
 
@@ -1788,9 +1789,9 @@
     tx(92, 481, 'Whatever the tacks.', 'ts', 'middle') +
 
     panel(184, 270, 'OTHER TACK UNCLEAR') +
-    tx(268, 310, 'Other boat', 'ts', 'middle') +
-    '<circle cx="268" cy="332" r="15" class="fn s2 dsh"/>' +
-    tx(268, 338, '?', 'big c2', 'middle') +
+    tx(268, 310, 'Other boat to windward', 'ts', 'middle') +
+    '<circle cx="222" cy="332" r="15" class="fn s2 dsh"/>' +
+    tx(222, 338, '?', 'big c2', 'middle') +
     tx(224, 370, 'WIND', 'tl c2', 'middle') + ar(209, 383, 242, 383, '2') +
     markedBoat(268, 417, 0, 0.55) +
     tx(302, 420, 'YOU', 'tl cm') +
@@ -1798,11 +1799,11 @@
     tx(268, 481, 'Do not guess the other tack.', 'ts', 'middle') +
 
     tx(180, 521, 'Give way early and obviously.', 'tl cm', 'middle') +
-    tx(180, 539, 'Stand on = keep the same course and speed.', 'ts', 'middle');
+    tx(180, 539, 'Stand on initially; keep watch and act if required.', 'ts', 'middle');
 
   window.FIGS['m4l2'] = (window.FIGS['m4l2'] || []).concat([{
-    svg: G.svg(550, 'Four sailboat meetings: opposite tacks, same tack, overtaking and an unknown tack', body),
-    cap: 'Keep clear on port tack when unsure of the other tack, and always keep clear when coming from behind.'
+    svg: G.svg(550, 'Four sailboat meetings: opposite tacks, same tack, overtaking and an unknown tack to windward', body),
+    cap: 'On port tack with a vessel to windward, keep clear if you cannot establish which tack she is on. An overtaking vessel keeps clear until finally past and clear.'
   }]);
 })();
 
@@ -1844,13 +1845,13 @@
     tx(18, 228, 'CROSSING', 'tl') +
     tx(18, 244, 'The other boat is on your right.', 'ts') +
     view(94, 266, 'YOU SEE', 'red', 'Red + white', 'Give way') +
-    view(266, 266, 'THE OTHER BOAT SEES', 'grn', 'Green + white', 'Keep course and speed');
+    view(266, 266, 'THE OTHER BOAT SEES', 'grn', 'Green + white', 'Stand on initially');
 
   body += ln(12, 368, 348, 368, 'l') +
     tx(18, 386, 'OVERTAKING', 'tl') +
     tx(18, 402, 'You are catching up from behind.', 'ts') +
     view(94, 424, 'YOU SEE AHEAD', 'rear', 'White stern light', 'Keep clear') +
-    view(266, 424, 'OTHER BOAT LOOKS BACK', 'front', 'Green + red + white', 'Keep course and speed');
+    view(266, 424, 'OTHER BOAT LOOKS BACK', 'front', 'Green + red + white', 'Stand on initially');
 
   body += ln(12, 526, 348, 526, 'l') +
     tx(18, 546, 'Views shown before either boat turns.', 'ts') +
@@ -1868,9 +1869,9 @@
   var B = G.BUOY;
 
   // Light patterns: COURSE.lights; ordinary lights: lesson m4l5.
-  // The course gives no night pattern for constrained by draught.
+  // Physical day shapes and white lights keep their colours in both themes.
   function lamp(x, y, colour) {
-    var fill = colour === 'white' ? ' class="fc sk"' :
+    var fill = colour === 'white' ? ' fill="white" class="sk"' :
       ' fill="' + (colour === 'red' ? B.red : B.grn) + '" class="sk"';
     return '<circle cx="' + x + '" cy="' + y + '" r="4.5"' + fill +
       ' style="stroke-width:0.7"/>';
@@ -1881,21 +1882,21 @@
     }).join('');
   }
   function ball(y) {
-    return '<circle cx="40" cy="' + y + '" r="4.5" class="fk"/>';
+    return '<circle cx="40" cy="' + y + '" r="4.5" class="day-shape"/>';
   }
   function day(y, kind) {
     if (kind === 'nuc') return ball(y - 8) + ball(y + 8);
     if (kind === 'ram') return ball(y - 15) +
-      pa('M40 ' + (y - 6) + 'l5 6 -5 6 -5 -6Z', 'fk') + ball(y + 15);
+      pa('M40 ' + (y - 6) + 'l5 6 -5 6 -5 -6Z', 'day-shape') + ball(y + 15);
     if (kind === 'cbd') return '<rect x="35" y="' + (y - 13) +
-      '" width="10" height="26" class="fk"/>';
+      '" width="10" height="26" class="day-shape"/>';
     if (kind === 'fish') return pa('M33 ' + (y - 12) +
-      'h14l-7 12Z M33 ' + (y + 12) + 'h14l-7 -12Z', 'fk');
+      'h14l-7 12Z M33 ' + (y + 12) + 'h14l-7 -12Z', 'day-shape');
     return tx(40, y + 3, 'None', 'ts', 'middle');
   }
 
-  var body = tx(12, 22, 'PRIORITY: DAY AND NIGHT', 'tl') +
-    tx(12, 39, 'Most priority at the top', 'ts') +
+  var body = tx(12, 22, 'IDENTIFY THE VESSEL', 'tl') +
+    tx(12, 39, 'Use the shapes and lights with the situation.', 'ts') +
     tx(40, 61, 'DAY', 'tl c2', 'middle') +
     tx(118, 61, 'NIGHT', 'tl c2', 'middle');
 
@@ -1905,7 +1906,7 @@
     { y: 174, title: 'Restricted in ability to manoeuvre', kind: 'ram',
       lights: ['red', 'white', 'red'], words: ['Red, white, red', 'Work limits movement'] },
     { y: 266, title: 'Constrained by draught', kind: 'cbd',
-      words: ['Night pattern not', 'covered in this course'] },
+      lights: ['red', 'red', 'red'], words: ['May show three red lights', 'in a vertical line'] },
     { y: 358, title: 'Fishing with nets or a trawl', kind: 'fish' },
     { y: 486, title: 'Sailing: under sail alone', kind: 'sail' },
     { y: 582, title: 'Power-driven: engine pushing', kind: 'pow' }
@@ -1914,9 +1915,10 @@
     var y = row.y, cy = y + 42;
     body += ln(12, y - 10, 348, y - 10, 'l', 1) +
       tx(12, y + 5, row.title, 'tl');
+    if (row.kind !== 'sail') body += '<rect x="26" y="' + (cy-24) + '" width="28" height="46" rx="4" class="mark-inset"/>';
     if (row.kind === 'pow') {
       // m4l5 gives the cone only for boats using sails and engine.
-      body += pa('M33 ' + (cy - 10) + 'h14l-7 14Z', 'fk') +
+      body += pa('M33 ' + (cy - 10) + 'h14l-7 14Z', 'day-shape') +
         tx(40, cy + 20, 'If sails up', 'ts', 'middle');
     } else {
       body += day(cy, row.kind);
@@ -1947,7 +1949,7 @@
     tx(12, 703, 'Other lights may also be visible.', 'ts');
 
   window.FIGS['m4l4'] = (window.FIGS['m4l4'] || []).concat([{
-    svg: G.svg(718, 'Priority ladder with day shapes and course-supported night lights', body),
+    svg: G.svg(718, 'Day shapes and night lights by vessel type', body),
     cap: 'Match the day shapes to the night lights, keeping clear early of vessels that find it harder to move.'
   }]);
 })();
@@ -2017,7 +2019,7 @@
   // The example depth also appears in the anchoring quiz in content.js.
   body += tx(42, 161, '6', 'snd') +
     tx(96, 150, 'SOUNDINGS', 'tl') +
-    tx(96, 166, 'Depth in metres at the lowest tide', 'ts') +
+    tx(96, 166, 'Metres below the chart datum', 'ts') +
     tx(96, 182, '6 metres: ILLUSTRATIVE', 'ts c2');
 
   body += ln(38, 222, 58, 222, 'k', 1.6) +
@@ -2529,8 +2531,8 @@
     tx(28, 34, 'MAYDAY: WHAT TO SAY, IN ORDER', 'tl cc');
   var steps = [
     ['Mayday, Mayday, Mayday.', ''],
-    ['This is [boat name], [boat name],', '[boat name], and [your MMSI].'],
-    ['Mayday [boat name].', ''],
+    ['This is [boat name], [boat name],', '[boat name], call sign and MMSI if available.'],
+    ['Mayday [boat name].', 'Repeat call sign and MMSI if available.'],
     ['My position is [where you are].', ''],
     ['What is wrong.', ''],
     ['What help you need.', ''],
@@ -2560,14 +2562,14 @@
     tx(76, 146, 'FUEL', 'tl', 'middle') +
     tx(284, 146, 'AIR', 'tl', 'middle') +
     tx(180, 120, 'FIRE', 'tl cm', 'middle') +
-    tx(180, 181, 'FIRE ACTIONS IN ORDER', 'tl c2', 'middle');
+    tx(180, 181, 'PROTECT PEOPLE AND ALERT HELP', 'tl c2', 'middle');
 
   var steps = [
     ['Shout', ''],
-    ['Get everyone outside', 'in lifejackets'],
-    ['Turn off the fuel and gas supply', ''],
-    ['Fight the fire only if it is small', ''],
-    ['Call for help early', '']
+    ['Alert rescue services early', 'While crew move to safety in lifejackets'],
+    ['Get a headcount in a safe place', 'Keep an escape route open'],
+    ['Isolate fuel only if safe to reach', ''],
+    ['Only tackle a small fire if safe', 'Leave if smoke, heat or spread threatens you']
   ];
   steps.forEach(function (step, i) {
     var y = 198 + i * 56;
@@ -2579,7 +2581,7 @@
 
   window.FIGS['m7l4'] = (window.FIGS['m7l4'] || []).concat([{
     svg: G.svg(478, 'Fire triangle labelled heat, fuel and air, followed by five fire actions in lesson order', body),
-    cap: 'Shout, get everyone outside in lifejackets, turn off fuel and gas, fight only a small fire, and call for help early.'
+    cap: 'Raise the alarm and call for help early while crew get clear. Attempt a small fire only with a safe escape route.'
   }]);
 })();
 
@@ -2716,7 +2718,7 @@
   var G = window.G, tx = G.tx, ln = G.ln, ar = G.ar;
   var body =
     tx(180, 24, 'CROSSING TO ITALY', 'tl', 'middle') +
-    tx(180, 44, 'About 85 nautical miles', 'ts', 'middle') +
+    tx(180, 44, '84 nautical miles in this example', 'ts', 'middle') +
     tx(180, 66, 'ILLUSTRATIVE TIMELINE', 'tl c2', 'middle') +
 
     // The arrival range spans 12 to 15 hours after departure.
@@ -2729,7 +2731,7 @@
     tx(72, 129, 'Evening or before dawn', 'ts') +
 
     tx(72, 184, '12 TO 15 HOURS AT SEA', 'tl cm') +
-    tx(72, 204, 'Plan the whole crossing.', 'ts') +
+    tx(72, 204, '84 nm at 5.6–7 kn over ground.', 'ts') +
 
     ln(36, 269, 52, 269, 'm', 2) +
     ln(36, 309, 52, 309, 'm', 2) +
@@ -2742,7 +2744,7 @@
 
   window.FIGS['m8l3'] = (window.FIGS['m8l3'] || []).concat([{
     svg: G.svg(372, 'Illustrative crossing timeline with departure in the evening or before dawn and arrival in Italy in daylight after 12 to 15 hours', body),
-    cap: 'For a crossing of about 85 nautical miles taking 12 to 15 hours, choose when to leave so you arrive in daylight.'
+    cap: 'Illustrative trip of 84 nm at an average 7 kn takes 12 hours, or 15 hours at 5.6 kn. Use the charted route, expected speed over ground and a margin to plan a daylight arrival.'
   }]);
 })();
 
@@ -2751,7 +2753,7 @@
   var G = window.G, tx = G.tx, ln = G.ln, ar = G.ar, box = G.box;
   var body =
     tx(16, 24, 'SCHENGEN: 90 DAYS IN ANY 180', 'tl') +
-    tx(16, 42, 'Non-EU passport, without residence', 'ts') +
+    tx(16, 42, 'US visitor on a short stay; no other right of residence', 'ts') +
     tx(16, 66, 'ILLUSTRATIVE DATES', 'tl cm') +
     tx(16, 82, 'Example uses a non-leap year', 'ts') +
 
@@ -2773,8 +2775,8 @@
     tx(16, 322, 'Count your days inside each moving window.', 'ts');
 
   window.FIGS['m8l4'] = (window.FIGS['m8l4'] || []).concat([{
-    svg: G.svg(336, 'Two rolling 180-day windows with a maximum of 90 days in Schengen for a non-EU passport holder without residence', body),
-    cap: 'Without residence, a non-EU passport holder can stay in Schengen for at most 90 days in any moving 180-day period.'
+    svg: G.svg(336, 'Two rolling 180-day windows with a maximum of 90 days in Schengen for a US tourist with no other right of residence', body),
+    cap: 'For this US tourist with no other right of residence, count short-stay days throughout Schengen within each rolling 180-day period. The limit is 90 days.'
   }]);
 })();
 
@@ -2838,12 +2840,12 @@
     tx(336, 310, 'up to 24 m', 'tl cm', 'end') +
     ln(20, 321, 340, 321, 'l') +
     tx(24, 340, 'RYA Coastal Skipper', 'tl') +
-    tx(24, 354, 'and Yachtmaster', 'tl') +
+    tx(24, 354, 'Certificate of Competence', 'tl') +
     tx(336, 347, 'up to 500 GT', 'tl cm', 'end') +
     ln(20, 365, 340, 365, 'l') +
-    tx(20, 387, 'ILLUSTRATIVE', 'tl cm') +
-    tx(20, 403, 'Cats longer than about 42 ft', 'ts') +
-    tx(20, 417, 'can be over 30 GT.', 'ts') +
+    tx(20, 387, 'CROATIAN-FLAG YACHT EXAMPLES', 'tl cm') +
+    tx(20, 403, 'Operating area and vessel flag matter.', 'ts') +
+    tx(20, 417, 'Similar certificate names have different limits.', 'ts') +
     tx(20, 440, 'Ask for official GT in writing.', 'tl') +
     tx(20, 457, 'May 2026 limits: confirm with the', 'ts') +
     tx(20, 471, 'harbourmaster before paying a deposit.', 'ts');
@@ -3251,4 +3253,49 @@
     svg: G.svg(594, 'Power certificate routes, boat and trip checks, and the separate VHF certificate', body),
     cap: 'Choose a power route, confirm cover for your boat and trip, and hold a separate VHF radio certificate.'
   }]);
+})();
+
+/* Original figures from the US Coast Guard Boat Crew Handbook, BCH 16114.4
+   (December 2017), chapter 2. Offline plates preserve the printed crossings. */
+(function () {
+  "use strict";
+  var G = window.G;
+  var handbook = "https://rdept.cgaux.org/documents/BoatCrewHandbooks/BoatCrewBCH16114.4.pdf";
+  var entries = {
+    k1: ["Bowline", "2-10", 40, 623/779, "Trace the arrow from the free end through the small loop, behind the standing part and back through. The finished tail lies inside the fixed eye. Load the eye against the standing part."],
+    k2: ["Securing a line to a cleat", "2-36", 71, 1219/550, "Follow the photographs down the page. The line from the load enters at the far horn, turns round the base, then crosses between horns. Compare the top crossings with the final photograph."],
+    k3: ["Clove hitch", "2-14", 44, 694/471, "The arrows follow the dark-tipped working end around the post twice. Tuck it under the diagonal crossing. The two wraps straddle the crossing in the final picture."],
+    k4: ["Two half hitches", "2-12", 42, 688/559, "Begin with the round turn shown above the plate. The Coast Guard detail below isolates the two finishing hitches: the dark-tipped end circles the standing part twice in the same direction."],
+    k5: ["Figure eight stopper", "2-22", 52, 422/1350, "Follow the working end through the loop as shown in the steps, then compare your loose knot with the Coast Guard drawing below. Dress both lobes and pull the two ends apart."],
+    k6: ["Rolling hitch", "2-13", 43, 776/616, "The dark-tipped end works around the host line. Two gripping turns lie on the load side and the finishing hitch lies on the other. Before loading, pull the standing part parallel to the host and check for slip."]
+  };
+  function roundTurn() {
+    // Oblique view along a rail. Hidden arcs pass behind it.
+    var rail = '<rect x="46" y="35" width="185" height="25" rx="12" class="fla sl"/>';
+    var far = G.pa("M81 36C92 25 104 27 109 38M112 36C123 25 135 27 140 38", "s2 fn dsh", 3);
+    var near = G.pa("M71 81Q77 68 81 36M109 38Q113 58 100 66Q94 70 93 60Q95 45 112 36M140 38Q144 54 135 62L128 80", "sm fn", 3);
+    return G.tx(14,18,"1  ROUND TURN AROUND THE RAIL","tl") + rail + far + near +
+      G.tx(160,80,"Dashed = hidden behind rail","ts") +
+      G.tx(13,105,"2  FINISH WITH THE TWO HITCHES BELOW","tl");
+  }
+  function stopper() {
+    var loop = G.pa("M12 55C36 55 52 40 60 42C88 45 85 76 65 73C49 71 49 49 40 45L28 35","sm fn",3);
+    return G.tx(12,19,"1  MAKE A LOOP","tl") + loop +
+      G.tx(113,47,"2  Take the tail behind the standing part.","ts") +
+      G.tx(113,66,"3  Feed it through the first loop.","ts") +
+      G.tx(12,98,"CHECK THE FINISHED WEAVE","tl");
+  }
+  window.KNOT_FIGS = {};
+  Object.keys(entries).forEach(function(id) {
+    var item = entries[id], y = id === "k4" || id === "k5" ? 112 : 6;
+    var height = Math.ceil(item[3] * 344);
+    var lead = id === "k4" ? roundTurn() : id === "k5" ? stopper() : "";
+    window.KNOT_FIGS[id] = {
+      svg: G.svg(y + height + 8, item[0] + ". " + item[4], lead +
+        '<image x="8" y="' + y + '" width="344" height="' + height + '" href="knots/' + id + '.webp"/>'),
+      cap: item[4],
+      sourceLabel: "US Coast Guard · Seamanship Fundamentals (2017), figure " + item[1] + ", p. 2-" + (item[2]-16),
+      sourceUrl: handbook + "#page=" + item[2]
+    };
+  });
 })();

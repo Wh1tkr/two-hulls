@@ -4,13 +4,13 @@ Two Hulls is a static, single-page training app for a beginner learning to skipp
 
 ## Where things live
 
-- Phase steps are `[id, text]` or `[id, text, "power"]` for the power-catamaran track. Licence rows may end with `"power"`. Log entries count as power when `boat` contains "power".
+- Phase steps are `[id, text]` or `[id, text, "sail" | "power"]` for track-specific steps. Licence rows may end with `"power"`. Keep general sea time separate from qualification-specific credit and actual berth counts.
 - `content.js` sets `window.COURSE`. All teaching content is data here: `phases`, `modules` (each with `lessons` and `quiz`), `knots`, `giveway`, `lights`, `licences`, `sources`.
 - `app.js` renders everything from `window.COURSE`. Every visit opens on the home view (`renderHome`): the aerial hero photo, the next lesson, the six-waypoint voyage line and links to each section. The plan view (`#plan`) has the voyage chart (`chartSvg`), drawn from real latitude and longitude in `LAND`, `ISLES`, `WPT` and `LEGS`. Add content in `content.js`; change `app.js` only for new behaviour.
 - `index.html` holds the layout and all CSS. Colours are CSS variables in `:root`, with a dark theme block. Use the variables, never raw colours.
 - `graphics.js` sets `window.FIGS[lessonId]` = array of `{ svg, cap }`: hand-drawn inline SVG diagrams built with the helpers in `window.G` (boats, arrows, labels, chevrons, a real-coordinate Adriatic map). Theme classes for figures are in `index.html` under "lesson figures".
 - `photos.js` sets `window.PHOTOS[lessonId]` = `{ src, w, h, cap, alt }`: one AI-generated lead photo per lesson, stored in `photos/` as 1200 x 800 JPEG. Rules and prompts are in `codex/PHOTO_PROMPTS.md`. Never let a photo show something the lesson says is wrong; no text in photos.
-- `quizzes.js` sets `window.LESSON_QUIZ[lessonId]` = exactly 3 questions per lesson. Two of three correct marks the lesson learned.
+- `quizzes.js` sets `window.LESSON_QUIZ[lessonId]` = exactly 3 questions per lesson. Two of three correct passes the knowledge check. Reading and practical completion are tracked independently.
 - `glossary.js` sets `window.GLOSSARY`: every sailing term with a plain definition.
 - `codex/GRAPHICS_TASKS.md` lists one ready prompt per lesson for adding an extra figure.
 
@@ -39,10 +39,10 @@ Two Hulls is a static, single-page training app for a beginner learning to skipp
 
 ## Saving
 
-Progress is stored in `localStorage` under `twohulls.v1`. Copies from different devices are combined with `merge()` in `app.js`, never overwritten: every tick or un-tick records its time in `state.t` (call `stamp(bag, id)`), deleted logbook ids go in `state.gone`, and scores keep the best. Any new progress field must be added to `blank()`, `normalize()` and `merge()`. Inside Claude the app also syncs through `window.claude.use("db")`, and the Coach uses `window.claude.use("sample")`. Both are optional: the code must keep working when `window.claude` is absent, as it is on GitHub Pages.
+The v2 progress format retains the legacy `localStorage` key `twohulls.v1` for migration. Copies from different devices are combined with `merge()` in `app.js`, never overwritten: every tick or un-tick records its time in `state.t` (call `stamp(bag, id)`), deleted logbook ids go in `state.gone`, and scores keep the best. Any new progress field must be added to `blank()`, `normalize()` and `merge()`. Tabs write local journals before compacting under a Web Lock. Keep concurrent writers separate and preserve deletion markers. Inside Claude the app also syncs through `window.claude.use("db")`, and the Coach uses `window.claude.use("sample")`. Both are optional: the code must keep working when `window.claude` is absent, as it is on GitHub Pages.
 
 ## Before you commit
 
 1. `node --check content.js && node --check graphics.js && node --check photos.js && node --check quizzes.js && node --check glossary.js && node --check app.js`
 2. Open `index.html` in a browser at phone width (390 px). Check there is no sideways scrolling and no console errors.
-3. Every quiz `c` index must point at an existing option.
+3. Run `node codex/check_quizzes.js` to validate the answer banks and check for answer-length shortcuts.
