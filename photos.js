@@ -82,8 +82,8 @@ window.PHOTOS = {
   "src": "photos/m3l3.jpg",
   "w": 1200,
   "h": 800,
-  "cap": "Stern-to: two stern lines to the quay, a line from the bow down to the seabed.",
-  "alt": "Seen from the stone quay: a modern white cruising sailing catamaran moored stern-to, its stern square to a Croatian stone quay, two stern lines running from the back corners of the boat to iron rings on the quay, and a rope from the bow running steeply down into clear turquoise water."
+  "cap": "Stern-to in a Croatian marina, with the stern lines led ashore.",
+  "alt": "Seen from the stone quay: a modern white cruising sailing catamaran moored stern-to, its stern square to a Croatian stone quay, two stern lines running from the back corners of the boat to iron rings on the quay."
  },
  "m3l4": {
   "src": "photos/m3l4.jpg",
@@ -124,7 +124,7 @@ window.PHOTOS = {
   "src": "photos/m4l4.jpg",
   "w": 1200,
   "h": 800,
-  "cap": "A boat that is fishing with nets has priority over you.",
+  "cap": "Fishing gear can restrict a vessel’s ability to manoeuvre. Check visibility, whether you are overtaking, and which meeting rule applies.",
   "alt": "A Croatian fishing trawler working at sea with its nets out behind it, seen from a nearby sailboat keeping well clear, gulls following, calm sea."
  },
  "m4l5": {
@@ -236,7 +236,7 @@ window.PHOTOS = {
   "src": "photos/m7l3.jpg",
   "w": 1200,
   "h": 800,
-  "cap": "The red distress button sends your position to every station in range.",
+  "cap": "Check the radio’s displayed position and time. A DSC distress alert can include position when the radio has it.",
   "alt": "Close-up of a hand holding the handset of a marine VHF radio at a boat's navigation desk, the radio's red distress button visible under its protective cover."
  },
  "m7l4": {
