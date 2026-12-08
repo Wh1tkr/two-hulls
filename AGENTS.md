@@ -9,7 +9,7 @@ Two Hulls is a static, single-page training app for a beginner learning to skipp
 - `app.js` renders everything from `window.COURSE`. Every visit opens on the home view (`renderHome`): the aerial hero photo, the next lesson, the six-waypoint voyage line and links to each section. The plan view (`#plan`) has the voyage chart (`chartSvg`), drawn from real latitude and longitude in `LAND`, `ISLES`, `WPT` and `LEGS`. Add content in `content.js`; change `app.js` only for new behaviour.
 - `index.html` holds the layout and all CSS. Colours are CSS variables in `:root`, with a dark theme block. Use the variables, never raw colours.
 - `graphics.js` sets `window.FIGS[lessonId]` = array of `{ svg, cap }`: hand-drawn inline SVG diagrams built with the helpers in `window.G` (boats, arrows, labels, chevrons, a real-coordinate Adriatic map). Theme classes for figures are in `index.html` under "lesson figures".
-- `photos.js` sets `window.PHOTOS[lessonId]` = `{ src, w, h, cap, alt }`: one AI-generated lead photo per lesson, stored in `photos/` as 1200 x 800 JPEG. Rules and prompts are in `codex/PHOTO_PROMPTS.md`. Never let a photo show something the lesson says is wrong; no text in photos.
+- `photos.js` sets `window.PHOTOS[lessonId]` = `{ src, w, h, cap, alt }`: one AI-generated lead photo per lesson, stored in `photos/` as 1080 x 720 WebP (quality about 74). `photos/hero.webp` is the 1200 x 800 home photo. Rules and prompts are in `codex/PHOTO_PROMPTS.md`. Never let a photo show something the lesson says is wrong; no text in photos.
 - `quizzes.js` sets `window.LESSON_QUIZ[lessonId]` = exactly 3 questions per lesson. Two of three correct passes the knowledge check. Reading and practical completion are tracked independently.
 - `glossary.js` sets `window.GLOSSARY`: every sailing term with a plain definition.
 - `codex/GRAPHICS_TASKS.md` lists one ready prompt per lesson for adding an extra figure.
@@ -37,12 +37,18 @@ Two Hulls is a static, single-page training app for a beginner learning to skipp
 - Every sailing word also needs an entry in `glossary.js` (`t` headword, `m` other forms, `d` one-sentence plain definition, `l` lesson number). The app underlines the first use of each glossary word on a screen; tapping it shows the definition. Avoid ambiguous everyday words as glossary forms (such as "run", "watch", "line"), because they would be underlined in the wrong places.
 - Quiz wrong answers must also be plain words: never use an unexplained term as a distractor.
 
+## Offline and loading
+
+- `sw.js` is a service worker for the GitHub Pages copy. It caches the app files on install (network first, with a 3.5 second fallback to the saved copy) and keeps photos and knot pictures in a separate media cache filled by **Save for offline** on Home. **Bump `CORE_VERSION` in `sw.js` on every commit that changes an app file**, and add any new top-level file to `CORE`.
+- The service worker is never registered inside Claude (`window.claude` present).
+- `graphics.js` is not in `index.html`. `app.js` loads it after the home screen appears, or at once when a lesson or drill needs it. Code must cope with `window.FIGS` and `window.KNOT_FIGS` being missing for a moment.
+
 ## Saving
 
-The v2 progress format retains the legacy `localStorage` key `twohulls.v1` for migration. Copies from different devices are combined with `merge()` in `app.js`, never overwritten: every tick or un-tick records its time in `state.t` (call `stamp(bag, id)`), deleted logbook ids go in `state.gone`, and scores keep the best. Any new progress field must be added to `blank()`, `normalize()` and `merge()`. Tabs write local journals before compacting under a Web Lock. Keep concurrent writers separate and preserve deletion markers. Inside Claude the app also syncs through `window.claude.use("db")`, and the Coach uses `window.claude.use("sample")`. Both are optional: the code must keep working when `window.claude` is absent, as it is on GitHub Pages.
+The v2 progress format retains the legacy `localStorage` key `twohulls.v1` for migration. Copies from different devices are combined with `merge()` in `app.js`, never overwritten: every tick or un-tick records its time in `state.t` (call `stamp(bag, id)`), deleted logbook ids go in `state.gone`, and scores keep the best. Any new progress field must be added to `blank()`, `normalize()` and `merge()`. Logbook edits record a per-field edit time in `entry.ft` (fields listed in `LOG_FIELDS`), and `mergeEntry()` keeps the later edit of each field. Simulator berths are counted by unique ids in `state.berthIds` on top of the legacy `drills.berths` baseline. Unreadable saved copies are set aside under `twohulls.bad.*`, never deleted. Tabs write local journals before compacting under a Web Lock. Keep concurrent writers separate and preserve deletion markers. Inside Claude the app also syncs through `window.claude.use("db")`, and the Coach uses `window.claude.use("sample")`. Both are optional: the code must keep working when `window.claude` is absent, as it is on GitHub Pages.
 
 ## Before you commit
 
-1. `node --check content.js && node --check graphics.js && node --check photos.js && node --check quizzes.js && node --check glossary.js && node --check app.js`
+1. `node --check content.js && node --check graphics.js && node --check photos.js && node --check quizzes.js && node --check glossary.js && node --check app.js && node --check sw.js`
 2. Open `index.html` in a browser at phone width (390 px). Check there is no sideways scrolling and no console errors.
 3. Run `node codex/check_quizzes.js` to validate the answer banks and check for answer-length shortcuts.

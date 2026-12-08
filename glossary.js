@@ -184,7 +184,7 @@ window.GLOSSARY = [
   { t: "Flybridge", m: ["flybridges"], d: "A second steering position on the roof of a motor boat, with a wide view all round. You often can't see the stern corners from it.", l: "10.1" },
   { t: "Displacement speed", d: "The slow, economical speed at which a boat's hulls push through the water rather than skim over it.", l: "10.2" },
   { t: "Planing", m: ["plane", "planes"], d: "Going fast enough that the boat rises up and skims over the surface. It takes far more fuel. In Croatia it is banned within 300 m of the coast.", l: "10.2" },
-  { t: "Fuel reserve", m: ["in reserve"], d: "The fuel you plan not to use: keep at least a third of the tank for weather, detours and wrong gauges.", l: "10.2" },
+  { t: "Fuel reserve", m: ["in reserve"], d: "The fuel you plan not to use: keep at least a third of the usable fuel aboard when you leave, for weather, detours and wrong gauges.", l: "10.2" },
   { t: "Wash", m: ["wake"], d: "The waves a moving boat leaves behind. A big wash can throw people and things about on other boats.", l: "10.3" },
   { t: "Head sea", d: "Waves coming towards the front of the boat. Driving fast into them makes the boat slam.", l: "10.4" },
   { t: "Following sea", d: "Waves travelling in the same direction as the boat. Adjust course and speed for their steepness and spacing.", l: "10.4" },
@@ -199,5 +199,7 @@ window.GLOSSARY = [
   { t: "Not under command", d: "Unable through an exceptional circumstance to manoeuvre as required by the collision regulations.", l: "4.4" },
   { t: "Questura", d: "The local Italian police headquarters that handles declarations of presence.", l: "8.4" },
   { t: "Restricted in ability to manoeuvre", d: "Unable to manoeuvre as required by the rules because of the nature of the vessel’s work.", l: "4.4" },
-  { t: "Traffic separation scheme", d: "A charted system that separates streams of traffic into lanes and separation areas.", l: "8.3" }
+  { t: "Traffic separation scheme", d: "A charted system that separates streams of traffic into lanes and separation areas.", l: "8.3" },
+  { t: "Navigation safety fee", m: ["vignette"], d: "Croatia’s yearly fee for a boat, set by its length and engine power. Keep the certificate of payment aboard.", l: "8.4" },
+  { t: "Tourist tax", d: "Croatia’s charge for each person sleeping aboard a boat, paid online before you leave the marina.", l: "8.4" },
 ];

@@ -13,6 +13,8 @@ A training app for a beginner preparing to skipper a sailing or power catamaran 
 - **Logbook:** general sea time, real stern-to berths, and documented qualifying experience for sail and power. The sail tracker checks boat and passage details. The motor tracker shows experience toward the Coastal Skipper Motor course.
 - **Coach:** a Claude tutor that knows your progress. It works only in the Claude copy: https://claude.ai/artifact/8zSeJrRqtMFdF4WdGQrubH
 
+**Offline:** on the GitHub copy, tap **Save for offline** on Home once (on iPhone, inside the copy opened from your home screen). After that the lessons, photos and drills open without signal.
+
 Progress saves in the browser you use. To move it between devices, use **Logbook → Move your progress**; loading a valid code combines its entries, scores, and timestamped changes with this device. Supported Claude environments also sync progress in the viewer’s private database. The sync indicator reports local storage or cloud failures.
 
 ## Files
@@ -27,6 +29,8 @@ Progress saves in the browser you use. To move it between devices, use **Logbook
 | `quizzes.js` | Three questions per lesson |
 | `glossary.js` | Every sailing term in plain English; underlined words in the app open these |
 | `app.js` | App logic: views, simulator, drills, logbook, saving |
+| `sw.js` | Offline support for the GitHub copy. Bump `CORE_VERSION` when app files change. |
+| `manifest.webmanifest` | Home-screen app name, colours and icons |
 | `codex/GRAPHICS_TASKS.md` | Ready-to-paste Codex prompts for extra diagrams |
 | `codex/PHOTO_PROMPTS.md` | The Codex prompts behind every lesson photo, and how to regenerate them |
 

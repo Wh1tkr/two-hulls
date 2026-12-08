@@ -250,6 +250,10 @@ window.COURSE = {
           "Shakedown: two weeks of short trips near your home marina"
         ],
         [
+          "p5h",
+          "Pay the yearly navigation safety fee (vignette) and the tourist tax, and keep both receipts aboard"
+        ],
+        [
           "p5e",
           "Two months island to island"
         ],
@@ -506,6 +510,14 @@ window.COURSE = {
     [
       "Croatian Ministry of the Sea, recognising credentials and rules for foreign-flagged boats",
       "https://mmpi.gov.hr/sea/nautics/8462"
+    ],
+    [
+      "Navigation safety fee, tourist tax and arrival rules for boaters, Croatian National Tourist Board",
+      "https://nautickabrosura.htz.hr/nautical-croatia-en/information-for-boaters.html"
+    ],
+    [
+      "Online tourist tax payment for boaters, eVisitor Nautika (Croatian National Tourist Board)",
+      "https://www.nautika.evisitor.hr/"
     ]
   ],
   "modules": [
@@ -1696,11 +1708,14 @@ window.COURSE = {
               "The boat's radio licence (a separate licence for the radio set itself)."
             ],
             "For a Croatian-flag yacht, match the exact skipper credential to the Croatian ministry’s table. For example, ASA Bareboat Chartering (104) covers Croatian waters; ASA Advanced Coastal Cruising (106) includes international Adriatic voyages on yachts up to 24 m. The table has a radio-operator condition when VHF is installed.",
+            "Croatia charges two fees for a private boat. The <b>navigation safety fee</b>, often called the <b>vignette</b>, is paid once per calendar year, however long you sail. Its amount depends on the boat’s length and total engine power, and you receive a certificate of payment to keep aboard.",
+            "The <b>tourist tax</b> covers the owner or user and everyone who sleeps aboard a boat over 7 m with built-in berths. Pay it online at nautika.evisitor.hr before leaving the marina, either as a lump sum set by boat length and number of days, or per person per night. Keep the e-mailed receipt aboard and show it when asked. When chartering, ask the company which of these it has already paid.",
+            "The skipper of a visiting foreign-flag boat must also report foreign nationals staying aboard and have the crew and passenger list certified at a harbourmaster’s office.",
             "A non-EU visitor arriving in Italy via Croatia on a short tourist stay may need to file a <b>declaration of presence</b>. Italian guidance gives eight days from entry for visitors arriving from another Schengen country. Hotel registration can serve this purpose. If sleeping aboard, check with the local <b>Questura</b> (police headquarters) how and where to file and keep the receipt. Check each person’s nationality, residence and short-stay allowance.",
             "Italy applies flag-state licensing rules to foreign citizens operating foreign-flag recreational craft under its rules. Different circumstances, including Italian registration, call for separate checks. Confirm the exact boat, operator, radio, insurance and charter permissions with the relevant authorities and operator."
           ],
           "drill": "Keep one waterproof folder with every original document, and a photo of each on your phone.",
-          "verify": "Before departure, check current Italian arrival and short-stay procedures with the destination police and port, and confirm flag-state skipper and radio requirements."
+          "verify": "Before departure, check current Italian arrival and short-stay procedures with the destination police and port, and confirm flag-state skipper and radio requirements. Check this season’s Croatian navigation safety fee, tourist tax and crew-list rules on the official sites in Sources."
         },
         {
           "id": "m8l5",

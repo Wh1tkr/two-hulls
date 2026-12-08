@@ -11,6 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Two Hulls">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
 <title>Two Hulls</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Cpath d=%22M9 4l-3 22h6zM23 4l-3 22h6z%22 fill=%22%23172a3a%22/%3E%3Cpath d=%22M8 12h18%22 stroke=%22%23172a3a%22 stroke-width=%223%22/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -20,7 +21,7 @@
 /* Layout idea: a paper sea chart. Buff land, pale shoal water, ink soundings, and chart magenta for the course line and everything you act on. Water things are set in italic serif, as on a chart. Dark theme is the night watch. */
 :root{
   --paper:#f2f4ef; --card:#fbfcf8; --shoal:#d7e6ec; --land:#e9d9a2; --ink:#13273a; --ink2:#506272; --line:#c3cfd4;
-  --magenta:#a3156b; --on-magenta:#ffffff; --port:#b3261e; --stbd:#1b7a43; --warn:#8a5a00;
+  --magenta:#a3156b; --on-magenta:#ffffff; --port:#9e1f19; --stbd:#13663a; --warn:#8a5a00;
   --display:"Newsreader", "Iowan Old Style", Georgia, serif;
   --body:"Barlow", "Segoe UI", system-ui, sans-serif;
   --label:"Barlow Condensed", "Arial Narrow", system-ui, sans-serif;
@@ -84,6 +85,11 @@ main{max-width:720px;margin:0 auto;padding:18px 16px 24px}
 .btn.sm{padding:6px 10px;font-size:.85rem}
 .btn[disabled]{opacity:.45;cursor:default}
 .link{background:none;border:0;padding:0;color:var(--magenta);font:500 .95rem var(--body);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.link.tap{min-height:44px;min-width:44px;padding:10px 12px;margin:-6px 0}
+.row.acts{gap:4px;justify-content:flex-end;flex-wrap:nowrap}
+.link.danger{color:var(--port);font-weight:600}
+.offline{margin-top:18px}
+.offline .btn{align-self:flex-start}
 
 .chart{background:var(--card);border:1px solid var(--line);border-radius:5px;overflow:hidden}
 .chart svg{display:block;width:100%;height:auto}
@@ -212,7 +218,7 @@ input[type=range]{width:100%;accent-color:var(--magenta)}
 .bar .fill{position:absolute;left:0;top:0;bottom:0;background:var(--magenta);border-radius:2px}
 .bar .mk{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink)}
 .entry{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:10px 0;border-top:1px solid var(--line)}
-.entry .meta{color:var(--ink2);font-size:.9rem;grid-column:1}
+.entry .meta{color:var(--ink2);font-size:.9rem;grid-column:1 / -1}
 .pill{font:600 .7rem var(--label);letter-spacing:.1em;text-transform:uppercase;border:1px solid var(--ink2);border-radius:3px;padding:1px 5px;color:var(--ink2)}
 .pill.sk{border-color:var(--magenta);color:var(--magenta)}
 
@@ -234,10 +240,10 @@ input[type=range]{width:100%;accent-color:var(--magenta)}
 #view-home{gap:26px}
 .hero{position:relative;width:100vw;margin:-18px 0 0 calc(50% - 50vw);height:min(76svh,600px);min-height:440px;overflow:hidden;background:#0f5560;color:#fff}
 .hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%}
-.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(4,24,36,.35) 0%,rgba(4,24,36,0) 22%,rgba(4,24,36,0) 45%,rgba(4,24,36,.78) 100%)}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(4,24,36,.35) 0%,rgba(4,24,36,0) 22%,rgba(4,24,36,.12) 42%,rgba(4,24,36,.62) 68%,rgba(4,24,36,.86) 100%)}
 .hero-in{position:absolute;z-index:1;left:0;right:0;bottom:62px;max-width:720px;margin:0 auto;padding:0 20px}
 .mast{font:italic 500 clamp(3.6rem,17vw,6.2rem)/.86 var(--display);letter-spacing:-.035em;color:#fff;text-shadow:0 2px 24px rgba(0,20,30,.35)}
-.hero-in p{margin-top:14px;font:400 1.08rem/1.45 var(--body);max-width:29ch;color:rgba(255,255,255,.93);text-wrap:pretty}
+.hero-in p{margin-top:14px;font:500 1.08rem/1.45 var(--body);max-width:29ch;color:#fff;text-wrap:pretty;text-shadow:0 1px 3px rgba(4,24,36,.75),0 0 18px rgba(4,24,36,.55)}
 @media (prefers-reduced-motion:no-preference){.hero img{animation:drift 2.2s cubic-bezier(.2,.7,.2,1) both}.mast,.hero-in p{animation:rise .9s .25s cubic-bezier(.2,.7,.2,1) both}.hero-in p{animation-delay:.4s}@keyframes drift{from{transform:scale(1.08)}to{transform:none}}@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}}
 .next{position:relative;z-index:2;margin-top:-66px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 18px 16px;display:flex;flex-direction:column;gap:8px;box-shadow:0 14px 34px rgba(4,24,36,.16)}
 .next .k{font:600 .9rem var(--label);color:var(--magenta);letter-spacing:.01em}
@@ -325,7 +331,6 @@ input[type=range]{width:100%;accent-color:var(--magenta)}
   <a href="#coach" data-tab="coach"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H10l-4 4v-4H4z"/></svg>Coach</a>
 </div></nav>
 <script src="content.js"></script>
-<script src="graphics.js"></script>
 <script src="photos.js"></script>
 <script src="quizzes.js"></script>
 <script src="glossary.js"></script>

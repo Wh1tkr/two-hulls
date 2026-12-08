@@ -26,8 +26,11 @@
   });
 
   function blank() {
-    return { v: 2, done: {}, quiz: {}, lq: {}, steps: {}, knots: {}, practical: {}, track: "both", drills: {}, log: [], t: {}, gone: {}, updatedAt: 0 };
+    return { v: 2, done: {}, quiz: {}, lq: {}, steps: {}, knots: {}, practical: {}, track: "both", drills: {}, berthIds: {}, log: [], t: {}, gone: {}, updatedAt: 0 };
   }
+  // Every logbook field that can be edited. Each edit records its time per field in entry.ft,
+  // so two devices that change different fields of the same trip both keep their change.
+  var LOG_FIELDS = ["date", "route", "boat", "note", "role", "nm", "days", "night", "lwl", "loa", "plannedNm", "berths", "qualDays", "passage", "overnight", "tidal", "seagoing"];
   function object(o) { return o && typeof o === "object" && !Array.isArray(o); }
   function safeId(id) {
     return typeof id === "string" && /^[a-zA-Z0-9_-]{1,128}$/.test(id) && !(id in Object.prototype);
@@ -41,7 +44,26 @@
     ["nm", "days", "night", "lwl", "loa", "plannedNm"].forEach(function (k) { if (positiveNumber(e[k])) item[k] = e[k]; });
     ["berths", "qualDays", "editedAt"].forEach(function (k) { if (natural(e[k])) item[k] = e[k]; });
     ["passage", "overnight", "tidal", "seagoing"].forEach(function (k) { if (e[k] === 1 || e[k] === true) item[k] = 1; });
+    if (object(e.ft)) {
+      var ft = {};
+      LOG_FIELDS.forEach(function (k) { if (natural(e.ft[k]) && e.ft[k] > 0) ft[k] = e.ft[k]; });
+      if (Object.keys(ft).length) item.ft = ft;
+    }
     return item;
+  }
+  // Combine two versions of the same trip: the newer version wins, except fields edited later on the other copy.
+  function mergeEntry(x, y) {
+    var vx = x.editedAt || 0, vy = y.editedAt || 0;
+    var win = vx > vy || (vx === vy && JSON.stringify(x) >= JSON.stringify(y)) ? x : y, other = win === x ? y : x;
+    if (!win.ft && !other.ft) return win;
+    var out = Object.assign({}, win), wf = win.ft || {}, of = other.ft || {}, ft = {};
+    LOG_FIELDS.forEach(function (k) {
+      var tw = wf[k] || 0, to = of[k] || 0;
+      if (to > tw) { if (k in other) out[k] = other[k]; else delete out[k]; }
+      if (Math.max(tw, to)) ft[k] = Math.max(tw, to);
+    });
+    out.ft = ft; out.editedAt = Math.max(vx, vy);
+    return out;
   }
   // Local history is recovered field by field. Pasted backups with invalid scores are rejected before merging.
   function normalize(o, errors) {
@@ -73,6 +95,9 @@
     Object.entries(object(o.gone) ? o.gone : {}).forEach(function (entry) {
       if (safeId(entry[0]) && natural(entry[1]) && entry[1] > 0) b.gone[entry[0]] = entry[1]; else invalid();
     });
+    Object.keys(object(o.berthIds) ? o.berthIds : {}).forEach(function (id) {
+      if (safeId(id) && o.berthIds[id] === 1) b.berthIds[id] = 1; else invalid();
+    });
     if (Array.isArray(o.log)) o.log.forEach(function (e) {
       var item = normalEntry(e); if (!item) return invalid();
       if (!b.gone[item.id]) b.log.push(item);
@@ -96,12 +121,12 @@
     });
     var ta = a.t.track || 0, tb = b.t.track || 0;
     out.track = ta === tb ? [a.track,b.track].sort()[0] : ta > tb ? a.track : b.track;
+    Object.assign(out.berthIds, a.berthIds, b.berthIds);
     var entries = new Map();
     a.log.concat(b.log).forEach(function (e) {
       if (out.gone[e.id]) return;
-      var old = entries.get(e.id), version = e.editedAt || 0;
-      if (!old || version > (old.editedAt || 0) ||
-          (version === (old.editedAt || 0) && JSON.stringify(e) > JSON.stringify(old))) entries.set(e.id, e);
+      var old = entries.get(e.id);
+      entries.set(e.id, old ? mergeEntry(old, e) : e);
     });
     out.log = Array.from(entries.values()).sort(function (x, y) { return x.id.localeCompare(y.id); });
     out.updatedAt = Math.max(a.updatedAt, b.updatedAt);
@@ -116,18 +141,35 @@
   }
   var writer = uniqueId(), journalPrefix = LS_KEY + ".pending.", journalKey = journalPrefix + writer;
   var localFailed = false, compacting = false, cloudDirty = false;
+  // Read the snapshot and every tab journal separately: one unreadable copy must not hide the others.
+  // Unreadable copies are listed in damagedKeys and set aside (never deleted) at the next compaction.
+  var damagedKeys = [], BAD_PREFIX = "twohulls.bad.";
   function readLocal() {
-    var result = normalize(JSON.parse(localStorage.getItem(LS_KEY)));
+    var result = blank(), keys = [LS_KEY], bad = [];
     for (var i = 0; i < localStorage.length; i++) {
       var key = localStorage.key(i);
-      if (key && key.startsWith(journalPrefix)) result = merge(result, normalize(JSON.parse(localStorage.getItem(key))));
+      if (key && key.startsWith(journalPrefix)) keys.push(key);
     }
+    keys.forEach(function (key) {
+      var raw = localStorage.getItem(key);
+      if (raw == null) return;
+      try { result = merge(result, normalize(JSON.parse(raw))); } catch (e) { bad.push(key); }
+    });
+    damagedKeys = bad;
     return result;
+  }
+  function setAsideDamaged() {
+    damagedKeys.forEach(function (key) {
+      var raw = localStorage.getItem(key);
+      if (raw != null) localStorage.setItem(BAD_PREFIX + key + "." + Date.now(), raw);
+      if (key !== LS_KEY) localStorage.removeItem(key);
+    });
+    damagedKeys = [];
   }
   function loadLocal() {
     try { return readLocal(); } catch (e) { localFailed = true; return blank(); }
   }
-  var state = loadLocal();
+  var state = loadLocal(), startedDamaged = damagedKeys.length > 0;
   var hot = (window.claude && window.claude.hot && window.claude.hot.data) || {};
   var ui = { view: "home", moduleId: hot.moduleId || null, lessonId: hot.lessonId || null, quiz: null, tool: hot.tool || "engines", drill: null, openPhase: {}, chat: [], busy: false, pendingDel: null };
 
@@ -146,7 +188,9 @@
       if (!navigator.locks || compacting) return;
       compacting = true;
       navigator.locks.request(LS_KEY, function () {
-        localStorage.setItem(LS_KEY, JSON.stringify(readLocal()));
+        var snapshot = readLocal();
+        setAsideDamaged();
+        localStorage.setItem(LS_KEY, JSON.stringify(snapshot));
         localStorage.removeItem(journalKey);
       }).catch(function () { /* The synchronous journal remains durable. */ }).finally(function () { compacting = false; });
     } catch (e) { localFailed = true; warnLocal(); }
@@ -236,15 +280,29 @@
       else if (!cloudDirty && !localFailed) setSync(true, "Synced");
     } catch (e) { cloudMessage("Cloud unavailable. Saved on this device."); }
   }
+  // Reconnect handling is registered before the first attempt, so a start that fails while the
+  // signal is dropping is retried when the device comes back online.
+  var cloudStarting = false, cloudRetry = false, cloudListening = false;
+  function listenCloud() {
+    if (cloudListening) return; cloudListening = true;
+    document.addEventListener("visibilitychange", function () {
+      if (document.visibilityState === "visible") { if (legacyDoc) pull(); else if (cloudRetry) initCloud(); }
+      else if (legacyDoc) flush();
+    });
+    window.addEventListener("online", function () { if (legacyDoc) { pull(); flush(); } else if (cloudRetry) initCloud(); });
+  }
   async function initCloud() {
     if (localFailed) warnLocal();
     if (!window.claude || typeof window.claude.use !== "function") return;
+    listenCloud();
+    if (legacyDoc || cloudStarting) return;
+    cloudStarting = true; cloudRetry = false;
     try {
       var r = await Promise.all([window.claude.use("db"), window.claude.use("user")]);
       if (!r[0] || !r[1]) return;
       var id = await r[1].id(); if (!id) return;
       var path = "data/users/" + id + "/progress";
-      legacyDoc = r[0].doc(path);
+      var doc = r[0].doc(path);
       if (typeof r[0].collection === "function") {
         var collection = r[0].collection(path + "/writers");
         if (collection && typeof collection.get === "function") {
@@ -262,13 +320,12 @@
           cloudWriter = r[0].doc(path + "/writers/" + cloudId);
         }
       }
+      legacyDoc = doc;
       await pull();
       if (cloudDirty && cloudWriter) queueCloud();
-      document.addEventListener("visibilitychange", function () {
-        if (document.visibilityState === "visible") pull(); else flush();
-      });
-      window.addEventListener("online", function () { pull(); flush(); });
-    } catch (e) { cloudMessage("Cloud unavailable. Saved on this device."); }
+    } catch (e) {
+      cloudRetry = true; cloudMessage("Cloud unavailable. Saved on this device.");
+    } finally { cloudStarting = false; }
   }
   function touch(rerender) { state.updatedAt = Date.now(); saveLocal(); queueCloud(); if (rerender !== false) render(); }
 
@@ -319,6 +376,8 @@
     });
     return t;
   }
+  // Simulator berths: the old single counter is kept as a baseline; each new clean berth has its own id so copies add up.
+  function cleanBerths() { return (state.drills.berths || 0) + Object.keys(state.berthIds).length; }
   function isPower(e) { return ["Power catamaran", "Other power boat"].includes(e.boat); }
 
   function quizPassed(m) { var s = state.quiz[m.id]; return s != null && s / m.quiz.length >= 0.8; }
@@ -386,7 +445,7 @@
   function renderHome() {
     var cur = currentPhaseIndex(), ci = Math.min(cur, 5), done = lessonsDone(), total = trackLessons().length, nl = nextLesson(), ph = C.phases[ci], t = totals();
     var step = phaseSteps(ph).filter(function (x) { return !state.steps[x[0]]; })[0];
-    var h = '<header class="hero"><img src="photos/m1l1.jpg" width="1200" height="800" alt="A catamaran seen from directly above, anchored in clear turquoise water" fetchpriority="high"><div class="hero-in"><h1 class="mast">Two Hulls</h1><p>Learn to skipper a catamaran, from your first lesson ashore to your own boat in Dalmatia and a crossing to Italy.</p></div></header>';
+    var h = '<header class="hero"><img src="photos/hero.webp" width="1200" height="800" alt="A catamaran seen from directly above, anchored in clear turquoise water" fetchpriority="high"><div class="hero-in"><h1 class="mast">Two Hulls</h1><p>Learn to skipper a catamaran, from your first lesson ashore to your own boat in Dalmatia and a crossing to Italy.</p></div></header>';
     h += '<div class="next">';
     if (nl) {
       h += '<p class="k">' + (done ? "Pick up where you left off" : "Start here") + '</p><h2>' + esc(nl.l.t) + '</h2><p class="note">Lesson ' + lessonNo(nl) + ", " + esc(nl.m.t) + ", " + nl.l.mins + ' minutes</p>';
@@ -407,8 +466,69 @@
       ["coach", "Coach", coachLine, "", '<path d="M4 5h16v11H10l-4 4v-4H4z"/>']];
     h += '<nav class="doors" aria-label="Sections">';
     doors.forEach(function (d) { h += '<a href="#' + d[0] + '"><svg viewBox="0 0 24 24" aria-hidden="true">' + d[4] + '</svg><span><b>' + d[1] + "</b><small>" + d[2] + "</small></span>" + (d[3] ? '<em class="num">' + d[3] + "</em>" : "") + "</a>"; });
-    h += '</nav><p class="note foot">This app teaches. It does not replace instruction on the water or the current rules.</p>';
+    h += '</nav>';
+    if (OFFLINE_OK) h += '<section class="card offline" id="offlineCard"><h3>Use it at sea</h3><p class="note" id="offMsg" role="status">Checking what is saved on this device…</p><button class="btn sm" data-act="saveOffline" id="offBtn" hidden>Save for offline</button><p class="note">On iPhone, do this in the copy you open from your home screen: it keeps its own storage, separate from Safari.</p></section>';
+    h += '<p class="note foot">This app teaches. It does not replace instruction on the water or the current rules.</p>';
     $("#view-home").innerHTML = h;
+    if (OFFLINE_OK) offlineStatus();
+  }
+
+  /* ---------- offline (GitHub Pages copy only; sw.js does the caching) ---------- */
+  var OFFLINE_OK = !window.claude && "serviceWorker" in navigator && "caches" in window &&
+    (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1");
+  var MEDIA_CACHE = "th-media-v1", savingOffline = false;
+  function mediaUrls() {
+    var urls = Object.keys(window.PHOTOS || {}).map(function (k) { return window.PHOTOS[k].src; });
+    C.knots.forEach(function (k) { urls.push("knots/" + k.id + ".webp"); });
+    return urls.map(function (u) { return new URL(u, location.href).href; });
+  }
+  function offlineStatus() {
+    var urls = mediaUrls();
+    return caches.open(MEDIA_CACHE).then(function (c) {
+      return Promise.all(urls.map(function (u) { return c.match(u); }));
+    }).then(function (hits) {
+      var have = hits.filter(Boolean).length, msg = $("#offMsg"), btn = $("#offBtn");
+      if (!msg || savingOffline) return;
+      var ready = have === urls.length && navigator.serviceWorker.controller;
+      msg.textContent = ready ? "Ready offline. Every lesson, photo and diagram is saved on this device." :
+        "Lessons open without signal once saved. Photos and knot pictures: " + have + " of " + urls.length + " saved (about 4 MB in all).";
+      btn.hidden = !!ready; btn.textContent = have ? "Save the rest" : "Save for offline";
+    }).catch(function () { var msg = $("#offMsg"); if (msg) msg.textContent = "This browser cannot save the app for offline use."; });
+  }
+  function saveOffline() {
+    if (savingOffline) return;
+    savingOffline = true;
+    var urls = mediaUrls(), done = 0, failed = 0, btn = $("#offBtn");
+    if (btn) btn.disabled = true;
+    if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {});
+    caches.open(MEDIA_CACHE).then(function (c) {
+      var queue = urls.slice();
+      function next() {
+        var u = queue.shift(); if (!u) return Promise.resolve();
+        return c.match(u).then(function (hit) { return hit || c.add(u); }).catch(function () { failed++; }).then(function () {
+          done++; var m = $("#offMsg"); if (m) m.textContent = "Saving " + done + " of " + urls.length + "…";
+          return next();
+        });
+      }
+      return Promise.all([next(), next(), next(), next()]);
+    }).then(function () {
+      savingOffline = false; var b = $("#offBtn"); if (b) b.disabled = false;
+      if (failed) { var m = $("#offMsg"); if (m) m.textContent = "Saved " + (urls.length - failed) + " of " + urls.length + ". Try again with a better signal."; if (b) { b.hidden = false; b.textContent = "Save the rest"; } }
+      else offlineStatus();
+    });
+  }
+
+  /* Diagrams are large; load them after the home screen is up, or at once when a lesson or drill needs them. */
+  var graphicsPromise = null;
+  function loadGraphics() {
+    if (window.FIGS) return Promise.resolve();
+    if (!graphicsPromise) graphicsPromise = new Promise(function (resolve) {
+      var sc = document.createElement("script"); sc.src = "graphics.js";
+      sc.onload = function () { resolve(); };
+      sc.onerror = function () { graphicsPromise = null; resolve(); };
+      document.head.appendChild(sc);
+    });
+    return graphicsPromise;
   }
 
   function renderPlan() {
@@ -603,7 +723,7 @@
   var sim = null;
   var BERTH = { x: 170, quay: 40, L: 76, B: 42, others: [46, 108, 232, 294] };
   function toolEngines(box) {
-    var best = state.drills.berths || 0;
+    var best = cleanBerths();
     box.innerHTML = '<div class="card simwrap"><h3>Back her in, stern to the quay</h3><canvas id="sim" width="680" height="640" aria-label="Top-down berthing simulator"></canvas><div class="simmsg" id="simmsg" aria-live="polite"></div><div class="eng"><div class="col p"><span>PORT ENGINE</span><div><button data-eng="p" data-v="-1">Astern</button><button data-eng="p" data-v="0" class="on">Neutral</button><button data-eng="p" data-v="1">Ahead</button></div></div><div class="col s"><span>STARBOARD ENGINE</span><div><button data-eng="s" data-v="-1">Astern</button><button data-eng="s" data-v="0" class="on">Neutral</button><button data-eng="s" data-v="1">Ahead</button></div></div></div><div class="field" style="max-width:400px;width:100%;align-self:center"><label class="lab" for="wind">Crosswind from the left: <span id="windv">0</span> knots</label><input type="range" id="wind" min="0" max="20" step="1" value="0"></div><div class="row" style="justify-content:center"><button class="btn sm" data-act="simReset">Start again</button><span class="note num" id="berths">Clean berths: ' + best + '</span></div><p class="note">Practise close-quarters control with twin engines. Settle between the marked boats with both levers in neutral, clear of the quay and nearly still in every direction. Engines stay in gear until you change them, like real levers. Port engine ahead pushes the bow to starboard. Once the stern faces the quay, the controls feel reversed: that confusion is the lesson. Keyboard: Q A Z for port, E D C for starboard.</p></div>';
     startSim($("#sim"));
   }
@@ -647,7 +767,7 @@
     var clearance = Math.min.apply(null, corners(s).map(function (p) { return p[1]; })) - BERTH.quay;
     if (!s.done && Math.abs(s.x - BERTH.x) < 13 && clearance >= 2 && clearance < 12 && dth < 0.17 && Math.abs(s.u) < 3 && Math.abs(s.v) < 2 && Math.abs(s.r) < 0.05 && !s.p && !s.s) {
       s.done = true; s.p = 0; s.s = 0; s.u = 0; s.v = 0; s.r = 0;
-      if (s.bumps === 0) { state.drills.berths = (state.drills.berths || 0) + 1; touch(false); var b = $("#berths"); if (b) b.textContent = "Clean berths: " + state.drills.berths; s.msg = "Made fast, no contact. Now add wind."; }
+      if (s.bumps === 0) { state.berthIds["b" + uniqueId()] = 1; touch(false); var b = $("#berths"); if (b) b.textContent = "Clean berths: " + cleanBerths(); s.msg = "Made fast, no contact. Now add wind."; }
       else s.msg = "Made fast, with " + s.bumps + (s.bumps === 1 ? " bump" : " bumps") + ". Try for a clean one.";
       $$(".eng button").forEach(function (b) { b.classList.toggle("on", b.dataset.v === "0"); });
     }
@@ -861,7 +981,7 @@
     h += '<div class="card"><h3>Entries</h3>';
     if (!state.log.length) h += '<p class="note">Nothing logged yet. Your first entry will be the guest sail in Phase 0.</p>';
     state.log.slice().sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); }).forEach(function (e) {
-      h += '<div class="entry"><div><b>' + esc(e.route || "Day sail") + '</b> <span class="pill' + (e.role === "skipper" ? " sk" : "") + '">' + (e.role === "skipper" ? "Skipper" : e.role === "shared" ? "Shared command" : "Crew") + "</span></div>" + '<div class="row"><button class="link" data-act="editLog" data-id="' + esc(e.id) + '">Edit</button><button class="link" data-act="delLog" data-id="' + esc(e.id) + '">' + (ui.pendingDel === e.id ? "Tap again to delete" : "Delete") + '</button></div><div class="meta num">' + esc(e.date) + " · " + fmt(num(e.nm)) + " nm · " + fmt(num(e.days)) + (num(e.days) === 1 ? " day" : " days") + (num(e.night) ? " · " + fmt(num(e.night)) + " night hrs" : "") + " · " + esc(e.boat || "") + (e.passage ? " · passage" : "") + (e.berths ? " · " + fmt(e.berths) + " stern-to berths" : "") + (e.note ? "<br>" + esc(e.note) : "") + "</div></div>";
+      h += '<div class="entry"><div><b>' + esc(e.route || "Day sail") + '</b> <span class="pill' + (e.role === "skipper" ? " sk" : "") + '">' + (e.role === "skipper" ? "Skipper" : e.role === "shared" ? "Shared command" : "Crew") + "</span></div>" + '<div class="row acts"><button class="link tap" data-act="editLog" data-id="' + esc(e.id) + '">Edit</button><button class="link tap' + (ui.pendingDel === e.id ? " danger" : "") + '" data-act="delLog" data-id="' + esc(e.id) + '">' + (ui.pendingDel === e.id ? "Tap again to delete" : "Delete") + '</button></div><div class="meta num">' + esc(e.date) + " · " + fmt(num(e.nm)) + " nm · " + fmt(num(e.days)) + (num(e.days) === 1 ? " day" : " days") + (num(e.night) ? " · " + fmt(num(e.night)) + " night hrs" : "") + " · " + esc(e.boat || "") + (e.passage ? " · passage" : "") + (e.berths ? " · " + fmt(e.berths) + " stern-to berths" : "") + (e.note ? "<br>" + esc(e.note) : "") + "</div></div>";
     });
     h += "</div>";
     h += '<div class="card"><h3>Move your progress</h3><p class="note">Progress saves in the browser you use. To carry it between your phone, your laptop, the GitHub copy and the Claude copy, copy the code here and load it on the other one. Loading combines the two: nothing already on this device is lost.</p><div class="row"><button class="btn sm" data-act="copyProgress">Copy progress code</button><span class="note" id="cpMsg" role="status"></span></div><div class="field"><label class="lab" for="impIn">Paste a progress code</label><textarea id="impIn" rows="3" spellcheck="false" autocomplete="off"></textarea></div><div class="row"><button class="btn sm" data-act="importProgress">Load and combine</button><span class="note" id="impMsg" role="alert"></span></div></div>';
@@ -934,12 +1054,13 @@
     document.body.classList.toggle("on-home", view === "home");
     $$(".tabs a").forEach(function (a) { var on = a.dataset.tab === (view === "plan" ? "home" : view); a.classList.toggle("on", on); if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
     render(); if (!keepScroll) window.scrollTo(0, 0);
+    if (!window.FIGS && (view === "learn" || view === "practice")) loadGraphics().then(function () { if (ui.view === view && !ui.quiz && !ui.drill) render(); });
   }
   function go(view) { if (location.hash === "#" + view) show(view); else location.hash = view; }
 
   var actions = {
     fuPreset: function (t, id) { var v = id.split(","); $("#fuKn").value = v[0]; $("#fuLph").value = v[1]; fuel(); },
-    openLesson: function (t, id) { ui.lessonId = id; ui.quiz = null; ui.lq = null; ui.words = false; var f = findLesson(id); if (f) ui.moduleId = f.m.id; if (ui.view === "learn") { renderLearn(); window.scrollTo(0, 0); } else go("learn"); },
+    openLesson: function (t, id) { if (!window.FIGS) loadGraphics().then(function () { if (ui.view === "learn" && ui.lessonId === id) renderLearn(); }); ui.lessonId = id; ui.quiz = null; ui.lq = null; ui.words = false; var f = findLesson(id); if (f) ui.moduleId = f.m.id; if (ui.view === "learn") { renderLearn(); window.scrollTo(0, 0); } else go("learn"); },
     closeLesson: function () { ui.lessonId = null; renderLearn(); window.scrollTo(0, 0); },
     toggleDone: function (t, id) { if (state.done[id]) delete state.done[id]; else state.done[id] = 1; stamp("done", id); touch(); },
     startQuiz: function (t, id) { var m = C.modules.filter(function (x) { return x.id === id; })[0]; if (!m) return; ui.moduleId = id; ui.lessonId = null; ui.quiz = { m: m, order: shuffle(m.quiz.map(function (_, i) { return i; })), opts: m.quiz.map(function (it) { return shuffle(it.a.map(function (_, i) { return i; })); }), i: 0, score: 0, picked: null }; renderLearn(); window.scrollTo(0, 0); },
@@ -971,8 +1092,16 @@
       ui.editLog = id; ui.editVersion = entry.editedAt || 0; renderLogbook(); $("#lgRoute").focus();
     },
     cancelEdit: function () { ui.editLog = null; renderLogbook(); },
-    delLog: function (t, id) { if (ui.pendingDel !== id) { ui.pendingDel = id; renderLogbook(); return; } ui.pendingDel = null; state.log = state.log.filter(function (e) { return e.id !== id; }); state.gone[id] = Date.now(); touch(); },
+    delLog: function (t, id) {
+      // The first tap only relabels this button, so a trip being typed in the form above is kept.
+      if (ui.pendingDel !== id) {
+        $$('[data-act="delLog"]').forEach(function (b) { b.textContent = "Delete"; b.classList.remove("danger"); });
+        ui.pendingDel = id; t.textContent = "Tap again to delete"; t.classList.add("danger"); return;
+      }
+      ui.pendingDel = null; state.log = state.log.filter(function (e) { return e.id !== id; }); state.gone[id] = Date.now(); touch();
+    },
     quick: function (t) { sendCoach(t.textContent); },
+    saveOffline: function () { saveOffline(); },
     gloss: function (t, id) { showGloss(+id, t); },
     glClose: function () { $("#gl").close(); },
     words: function () { ui.words = true; renderLearn(); window.scrollTo(0, 0); },
@@ -988,6 +1117,8 @@
       if (!data || typeof data !== "object" || !object(data.done) || !Array.isArray(data.log) || (data.v != null && data.v !== 1 && data.v !== 2)) { msg.textContent = "That is not a progress code. Copy it again from the other device."; return; }
       var errors = {}; data = normalize(data, errors);
       if (errors.invalid) { msg.textContent = "Invalid progress code. Check that the scores and course IDs match this course."; return; }
+      var future = data.log.filter(function (e) { return e.date && e.date > localDate(); });
+      if (future.length) { msg.textContent = "This code has " + future.length + (future.length === 1 ? " trip" : " trips") + " dated in the future. Fix the date on the other device, then copy the code again."; return; }
       var before = lessonsDone(), logs = state.log.length;
       state = merge(state, data); touch(); $("#impIn").value = "";
       var m2 = $("#impMsg"); if (m2) m2.textContent = "Combined. Lessons reviewed: " + before + " → " + lessonsDone() + ". Logbook entries: " + logs + " → " + state.log.length + ".";
@@ -1055,7 +1186,13 @@
       passage: $("#lgPass").checked, berths: berths, seagoing: $("#lgSeagoing").checked, lwl: lwl, loa: loa,
       qualDays: qualDays, tidal: $("#lgTidal").checked, plannedNm: num($("#lgPlanned").value), overnight: $("#lgOvernight").checked
     });
-    if (original) state.log[state.log.indexOf(original)] = entry; else state.log.push(entry);
+    if (original) {
+      // Record which fields this edit changed, so another device's edits to other fields survive a merge.
+      var now = entry.editedAt, ft = Object.assign({}, original.ft || {});
+      LOG_FIELDS.forEach(function (k) { if (JSON.stringify(entry[k]) !== JSON.stringify(original[k])) ft[k] = now; });
+      if (Object.keys(ft).length) entry.ft = ft;
+      state.log[state.log.indexOf(original)] = entry;
+    } else state.log.push(entry);
     ui.editLog = null; touch();
   });
   document.addEventListener("keydown", function (e) {
@@ -1078,5 +1215,8 @@
   /* Every visit opens on the home screen. */
   if (location.hash && location.hash !== "#home" && history.replaceState) history.replaceState(null, "", location.pathname + location.search + "#home");
   show("home", true);
+  if (OFFLINE_OK) navigator.serviceWorker.register("sw.js").then(function () { return navigator.serviceWorker.ready; }).then(function () { if (ui.view === "home") offlineStatus(); }).catch(function () {});
+  setTimeout(loadGraphics, 1500);
+  if (startedDamaged) setSync(false, "One saved copy on this device could not be read. Everything else loaded, and the damaged copy was set aside.");
   initCloud();
 })();

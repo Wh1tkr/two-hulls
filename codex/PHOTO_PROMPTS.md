@@ -1,6 +1,6 @@
 # Lesson photo prompts
 
-Each lesson opens with one AI-generated photo (`photos/<lessonId>.jpg`, listed in `photos.js`). They were made with Codex image generation and checked by hand against the lesson text.
+Each lesson opens with one AI-generated photo (`photos/<lessonId>.webp`, 1080 x 720, listed in `photos.js`; generate as JPEG, then convert to WebP). They were made with Codex image generation and checked by hand against the lesson text.
 
 ## Rules for photos
 
