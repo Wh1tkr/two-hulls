@@ -39,7 +39,7 @@ Two Hulls is a static, single-page training app for a beginner learning to skipp
 
 ## Offline and loading
 
-- `sw.js` is a service worker for the GitHub Pages copy. It caches the app files on install (network first, with a 3.5 second fallback to the saved copy) and keeps photos and knot pictures in a separate media cache filled by **Save for offline** on Home. **Bump `CORE_VERSION` in `sw.js` on every commit that changes an app file**, and add any new top-level file to `CORE`.
+- `sw.js` is a service worker for the GitHub Pages copy. Each release of the app files is saved whole into its own cache (`CORE_VERSION`) on install and served from there, so an update can never leave a mix of versions. **Bump `CORE_VERSION` in `sw.js` on every commit that changes an app file**, and add any new top-level file to `CORE`; phones pick up the new release on their next launch. Photos and knot pictures live in a separate media cache filled by **Save for offline** on Home and are never re-downloaded: when you replace a picture, give it a new file name.
 - The service worker is never registered inside Claude (`window.claude` present).
 - `graphics.js` is not in `index.html`. `app.js` loads it after the home screen appears, or at once when a lesson or drill needs it. Code must cope with `window.FIGS` and `window.KNOT_FIGS` being missing for a moment.
 

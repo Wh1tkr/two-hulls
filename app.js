@@ -51,16 +51,31 @@
     }
     return item;
   }
-  // Combine two versions of the same trip: the newer version wins, except fields edited later on the other copy.
+  // When each field of a trip was last changed. A trip saved by an older version of the app has no
+  // per-field times, so every field counts as changed when the whole trip was last edited.
+  function fieldTime(e, k) { return e.ft ? (e.ft[k] || 0) : (e.editedAt || 0); }
+  function fieldValue(e, k) { return k in e ? JSON.stringify(e[k]) : ""; }
+  // Combine two versions of the same trip, field by field: the later edit of each field wins, and equal
+  // times are settled by the value itself, so the result is the same whatever order copies arrive in.
   function mergeEntry(x, y) {
     var vx = x.editedAt || 0, vy = y.editedAt || 0;
     var win = vx > vy || (vx === vy && JSON.stringify(x) >= JSON.stringify(y)) ? x : y, other = win === x ? y : x;
     if (!win.ft && !other.ft) return win;
-    var out = Object.assign({}, win), wf = win.ft || {}, of = other.ft || {}, ft = {};
+    var out = Object.assign({}, win), ft = {};
+    function take(k, from) { if (k in from) out[k] = from[k]; else delete out[k]; }
     LOG_FIELDS.forEach(function (k) {
-      var tw = wf[k] || 0, to = of[k] || 0;
-      if (to > tw) { if (k in other) out[k] = other[k]; else delete out[k]; }
+      var tw = fieldTime(win, k), to = fieldTime(other, k);
+      if (to > tw || (to === tw && to > 0 && fieldValue(other, k) > fieldValue(win, k))) take(k, other);
       if (Math.max(tw, to)) ft[k] = Math.max(tw, to);
+    });
+    // Two valid edits can combine into an impossible pair (more qualifying days than days aboard,
+    // waterline longer than the boat). Then keep both values of the pair from the copy that touched it last.
+    [["days", "qualDays", function (e) { return (e.qualDays || 0) > (e.days || 0); }],
+     ["loa", "lwl", function (e) { return e.lwl && e.loa && e.lwl > e.loa; }]].forEach(function (pair) {
+      if (!pair[2](out)) return;
+      var tw = Math.max(fieldTime(win, pair[0]), fieldTime(win, pair[1])), to = Math.max(fieldTime(other, pair[0]), fieldTime(other, pair[1]));
+      var src = to > tw ? other : win;
+      take(pair[0], src); take(pair[1], src);
     });
     out.ft = ft; out.editedAt = Math.max(vx, vy);
     return out;
@@ -153,7 +168,12 @@
     keys.forEach(function (key) {
       var raw = localStorage.getItem(key);
       if (raw == null) return;
-      try { result = merge(result, normalize(JSON.parse(raw))); } catch (e) { bad.push(key); }
+      try {
+        var data = JSON.parse(raw), errors = {};
+        if (!object(data)) throw new Error("not a progress object");
+        result = merge(result, normalize(data, errors));
+        if (errors.invalid) bad.push(key); // what could be read is kept; a raw copy is set aside
+      } catch (e) { bad.push(key); }
     });
     damagedKeys = bad;
     return result;
@@ -298,9 +318,10 @@
     if (legacyDoc || cloudStarting) return;
     cloudStarting = true; cloudRetry = false;
     try {
-      var r = await Promise.all([window.claude.use("db"), window.claude.use("user")]);
+      var r = await withTimeout(Promise.all([window.claude.use("db"), window.claude.use("user")]), 15000);
       if (!r[0] || !r[1]) return;
-      var id = await r[1].id(); if (!id) return;
+      var id = await withTimeout(r[1].id(), 15000);
+      if (!id) { cloudRetry = true; return; }
       var path = "data/users/" + id + "/progress";
       var doc = r[0].doc(path);
       if (typeof r[0].collection === "function") {
@@ -490,6 +511,7 @@
       var have = hits.filter(Boolean).length, msg = $("#offMsg"), btn = $("#offBtn");
       if (!msg || savingOffline) return;
       var ready = have === urls.length && navigator.serviceWorker.controller;
+      if (have === urls.length && !ready) { msg.textContent = "Finishing setup for offline use…"; btn.hidden = true; return; }
       msg.textContent = ready ? "Ready offline. Every lesson, photo and diagram is saved on this device." :
         "Lessons open without signal once saved. Photos and knot pictures: " + have + " of " + urls.length + " saved (about 4 MB in all).";
       btn.hidden = !!ready; btn.textContent = have ? "Save the rest" : "Save for offline";
@@ -511,7 +533,7 @@
         });
       }
       return Promise.all([next(), next(), next(), next()]);
-    }).then(function () {
+    }).catch(function () { failed = urls.length; }).then(function () {
       savingOffline = false; var b = $("#offBtn"); if (b) b.disabled = false;
       if (failed) { var m = $("#offMsg"); if (m) m.textContent = "Saved " + (urls.length - failed) + " of " + urls.length + ". Try again with a better signal."; if (b) { b.hidden = false; b.textContent = "Save the rest"; } }
       else offlineStatus();
@@ -1054,7 +1076,11 @@
     document.body.classList.toggle("on-home", view === "home");
     $$(".tabs a").forEach(function (a) { var on = a.dataset.tab === (view === "plan" ? "home" : view); a.classList.toggle("on", on); if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
     render(); if (!keepScroll) window.scrollTo(0, 0);
-    if (!window.FIGS && (view === "learn" || view === "practice")) loadGraphics().then(function () { if (ui.view === view && !ui.quiz && !ui.drill) render(); });
+    if (!window.FIGS && (view === "learn" || view === "practice")) loadGraphics().then(function () {
+      if (ui.view !== view) return;
+      if (view === "learn" && ui.lessonId && !ui.quiz) renderLearn();
+      else if (view === "practice" && ui.tool === "knots") renderPractice();
+    });
   }
   function go(view) { if (location.hash === "#" + view) show(view); else location.hash = view; }
 
@@ -1089,16 +1115,24 @@
     editLog: function (t, id) {
       var entry = state.log.find(function (e) { return e.id === id; });
       if (!entry) return;
-      ui.editLog = id; ui.editVersion = entry.editedAt || 0; renderLogbook(); $("#lgRoute").focus();
+      ui.editLog = id; ui.editVersion = entry.editedAt || 0; ui.editSnap = JSON.parse(JSON.stringify(entry)); renderLogbook(); $("#lgRoute").focus();
     },
-    cancelEdit: function () { ui.editLog = null; renderLogbook(); },
+    cancelEdit: function () { ui.editLog = null; ui.editSnap = null; renderLogbook(); },
     delLog: function (t, id) {
       // The first tap only relabels this button, so a trip being typed in the form above is kept.
       if (ui.pendingDel !== id) {
         $$('[data-act="delLog"]').forEach(function (b) { b.textContent = "Delete"; b.classList.remove("danger"); });
         ui.pendingDel = id; t.textContent = "Tap again to delete"; t.classList.add("danger"); return;
       }
-      ui.pendingDel = null; state.log = state.log.filter(function (e) { return e.id !== id; }); state.gone[id] = Date.now(); touch();
+      ui.pendingDel = null; state.log = state.log.filter(function (e) { return e.id !== id; }); state.gone[id] = Date.now();
+      var form = $("#logForm");
+      if (ui.editLog === id) { ui.editLog = null; ui.editSnap = null; touch(); return; }
+      if (form && (form.dataset.dirty || ui.editLog)) {
+        // Keep the half-filled form: save, then remove just this row and refresh the totals line.
+        touch(false); var row = t.closest(".entry"); if (row) row.remove();
+        var lede = $("#view-logbook .lede"), tt = totals();
+        if (lede) lede.textContent = fmt(tt.nm) + " miles · " + fmt(tt.days) + " days · " + fmt(tt.skipper) + " skipper days · " + fmt(tt.night) + " night hours · " + fmt(tt.berths) + " stern-to berths. These totals include every trip.";
+      } else touch();
     },
     quick: function (t) { sendCoach(t.textContent); },
     saveOffline: function () { saveOffline(); },
@@ -1117,8 +1151,8 @@
       if (!data || typeof data !== "object" || !object(data.done) || !Array.isArray(data.log) || (data.v != null && data.v !== 1 && data.v !== 2)) { msg.textContent = "That is not a progress code. Copy it again from the other device."; return; }
       var errors = {}; data = normalize(data, errors);
       if (errors.invalid) { msg.textContent = "Invalid progress code. Check that the scores and course IDs match this course."; return; }
-      var future = data.log.filter(function (e) { return e.date && e.date > localDate(); });
-      if (future.length) { msg.textContent = "This code has " + future.length + (future.length === 1 ? " trip" : " trips") + " dated in the future. Fix the date on the other device, then copy the code again."; return; }
+      var future = data.log.filter(function (e) { return e.date != null && (!/^\d{4}-\d{2}-\d{2}$/.test(e.date) || isNaN(Date.parse(e.date)) || e.date > localDate()); });
+      if (future.length) { msg.textContent = "This code has " + future.length + (future.length === 1 ? " trip" : " trips") + " with a future or unreadable date. Fix the date on the other device, then copy the code again."; return; }
       var before = lessonsDone(), logs = state.log.length;
       state = merge(state, data); touch(); $("#impIn").value = "";
       var m2 = $("#impMsg"); if (m2) m2.textContent = "Combined. Lessons reviewed: " + before + " → " + lessonsDone() + ". Logbook entries: " + logs + " → " + state.log.length + ".";
@@ -1187,13 +1221,21 @@
       qualDays: qualDays, tidal: $("#lgTidal").checked, plannedNm: num($("#lgPlanned").value), overnight: $("#lgOvernight").checked
     });
     if (original) {
-      // Record which fields this edit changed, so another device's edits to other fields survive a merge.
-      var now = entry.editedAt, ft = Object.assign({}, original.ft || {});
-      LOG_FIELDS.forEach(function (k) { if (JSON.stringify(entry[k]) !== JSON.stringify(original[k])) ft[k] = now; });
-      if (Object.keys(ft).length) entry.ft = ft;
-      state.log[state.log.indexOf(original)] = entry;
+      // Apply only the fields you changed in the form (compared with the trip as it was when you opened it)
+      // to the latest copy, so an edit that arrived from another device meanwhile is kept.
+      var snap = ui.editSnap || original, now = entry.editedAt, merged = Object.assign({}, original), ft = {};
+      LOG_FIELDS.forEach(function (k) {
+        var t = fieldTime(original, k);
+        if (JSON.stringify(entry[k]) !== JSON.stringify(snap[k])) { if (k in entry) merged[k] = entry[k]; else delete merged[k]; t = now; }
+        if (t) ft[k] = t;
+      });
+      merged.editedAt = now; merged.ft = ft;
+      if ((merged.qualDays || 0) > (merged.days || 0) || (merged.lwl && merged.loa && merged.lwl > merged.loa)) {
+        err.textContent = "Another device changed this trip's days or lengths. Cancel and reopen it to review the latest entry."; return;
+      }
+      state.log[state.log.indexOf(original)] = merged;
     } else state.log.push(entry);
-    ui.editLog = null; touch();
+    ui.editLog = null; ui.editSnap = null; touch();
   });
   document.addEventListener("keydown", function (e) {
     if (e.target.id === "askIn" && e.key === "Enter" && !e.shiftKey) { e.preventDefault(); return sendCoach(e.target.value); }
@@ -1215,8 +1257,9 @@
   /* Every visit opens on the home screen. */
   if (location.hash && location.hash !== "#home" && history.replaceState) history.replaceState(null, "", location.pathname + location.search + "#home");
   show("home", true);
+  if (OFFLINE_OK) navigator.serviceWorker.addEventListener("controllerchange", function () { if (ui.view === "home") offlineStatus(); });
   if (OFFLINE_OK) navigator.serviceWorker.register("sw.js").then(function () { return navigator.serviceWorker.ready; }).then(function () { if (ui.view === "home") offlineStatus(); }).catch(function () {});
   setTimeout(loadGraphics, 1500);
-  if (startedDamaged) setSync(false, "One saved copy on this device could not be read. Everything else loaded, and the damaged copy was set aside.");
+  if (startedDamaged) setSync(false, "Part of your saved progress on this device was damaged. Everything readable loaded, and a copy of the damaged save was set aside.");
   initCloud();
 })();
