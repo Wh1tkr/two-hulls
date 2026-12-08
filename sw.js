@@ -8,7 +8,7 @@
    Pictures: lesson photos and knot pictures live in MEDIA_CACHE, filled by "Save for offline" on Home
    or as each one is viewed. They are never re-downloaded, so a replaced picture needs a new file name.
    Keep MEDIA_CACHE in step with the same name in app.js. */
-var CORE_VERSION = "th-core-2026-12-08b";
+var CORE_VERSION = "th-core-2026-12-08c";
 var MEDIA_CACHE = "th-media-v1";
 var FONT_CACHE = "th-fonts-v1";
 var RUNTIME_CACHE = "th-runtime-v1";
