@@ -116,8 +116,18 @@ main{max-width:720px;margin:0 auto;padding:18px 16px 24px}
 :is(.pchart,.zoom.chart) .w{fill:none}
 :is(.pchart,.zoom.chart) .halo path{stroke:var(--foam);stroke-width:6;opacity:.38}
 :is(.pchart,.zoom.chart) .ld path{stroke:var(--white)}
-:is(.pchart,.zoom.chart) .pl{fill:var(--white)}
-:is(.pchart,.zoom.chart) .nfn{paint-order:stroke;stroke:var(--navy);stroke-width:2px}
+/* Size in chart units so text and its contrasting edge scale together on zoom. */
+:is(.pchart,.zoom.chart) :is(.snd,.pl,.wpl,.wn,.nfn){fill:var(--white);stroke:var(--navy);stroke-width:4px;stroke-linejoin:round;paint-order:stroke fill;opacity:1}
+:is(.pchart,.zoom.chart) .snd{font:600 14px var(--body);font-variant-numeric:tabular-nums}
+:is(.pchart,.zoom.chart) .pl{font-size:12px;letter-spacing:.025em}
+:is(.pchart,.zoom.chart) .pl.big{font-size:13px;letter-spacing:.1em}
+:is(.pchart,.zoom.chart) .wpl{fill:var(--safe);font-size:12px;letter-spacing:.03em}
+:is(.pchart,.zoom.chart) .wn{font:500 16px var(--display);letter-spacing:.26em}
+:is(.pchart,.zoom.chart) .nfn{font-size:9px;letter-spacing:.05em;stroke-width:3px}
+:is(.pchart,.zoom.chart) .scl{stroke:var(--white);stroke-width:1.6}
+:is(.pchart,.zoom.chart) .mapScale{translate:0 -11px}
+:is(.pchart,.zoom.chart) .croatia{translate:14px 1px}
+:is(.pchart,.zoom.chart) .brac{translate:6px 5px}
 :is(.pchart,.zoom.chart) .crs.made{stroke:var(--foam)}
 :is(.pchart,.zoom.chart) .wp.made{fill:var(--foam);stroke:var(--foam)}
 .chartTools{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;color:var(--ink2);font-size:.92rem}

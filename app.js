@@ -442,12 +442,12 @@
     s += '<g class="halo">' + shapes.map(function (d) { return '<path d="' + d + '"/>'; }).join("") + "</g>";
     s += '<g class="ld">' + shapes.map(function (d) { return '<path d="' + d + '"/>'; }).join("") + "</g>";
     var t = function (lat, lon, txt, cls, anchor, dx, dy) { var p = cp(lat, lon); return '<text class="' + cls + '" x="' + Math.round(p[0] + (dx || 0)) + '" y="' + Math.round(p[1] + (dy || 0)) + '"' + (anchor ? ' text-anchor="' + anchor + '"' : "") + ">" + txt + "</text>"; };
-    s += t(43.585, 16.78, "CROATIA", "pl big", "middle", 0, 16) + t(41.80, 15.62, "ITALY", "pl big", "middle") + t(41.87, 15.62, "GARGANO", "pl", "middle");
-    s += t(43.31, 16.80, "BRAČ", "pl", "middle", 0, 3) + t(43.39, 16.18, "ŠOLTA", "pl", "end", -5, 3) + t(42.94, 16.95, "KORČULA", "pl", "middle", 0, 16) + t(42.76, 16.87, "LASTOVO", "pl", "middle", 0, 16) + t(42.12, 15.50, "TREMITI", "pl", "middle", 0, 14) + t(43.02, 15.755, "SVETAC", "pl", "middle", 0, -7);
+    s += t(43.585, 16.78, "CROATIA", "pl big croatia", "middle", 0, 16) + t(41.80, 15.62, "ITALY", "pl big", "middle") + t(41.87, 15.62, "GARGANO", "pl", "middle");
+    s += t(43.31, 16.80, "BRAČ", "pl brac", "middle", 0, 3) + t(43.39, 16.18, "ŠOLTA", "pl", "end", -5, 3) + t(42.94, 16.95, "KORČULA", "pl", "middle", 0, 16) + t(42.76, 16.87, "LASTOVO", "pl", "middle", 0, 16) + t(42.12, 15.50, "TREMITI", "pl", "middle", 0, 14) + t(43.02, 15.755, "SVETAC", "pl", "middle", 0, -7);
     s += '<text class="wn" transform="translate(' + cp(42.30, 15.48).join(" ") + ') rotate(-68)">ADRIATIC SEA</text>';
     [[43.25, 15.72, "112"], [42.62, 16.05, "141"], [42.55, 16.70, "128"], [42.18, 16.60, "160"], [42.02, 16.95, "412"], [43.27, 16.15, "52"], [42.35, 15.95, "105"]].forEach(function (d) { s += t(d[0], d[1], d[2], "snd", "middle"); });
     var ro = cp(43.42, 15.60); s += '<g transform="translate(' + ro.join(" ") + ')"><circle class="rose" r="20"/><circle class="rose" r="13"/><path class="rose" d="M0 -24V24M-24 0H24"/><path d="M0 -20l3.2 9h-6.4z" class="nth"/><text class="pl" text-anchor="middle" y="-27">N</text></g>';
-    var sb = cp(41.82, 16.62), nm = 10 / 60 * CH.k; s += '<g transform="translate(' + sb.join(" ") + ')"><path class="scl" d="M0 -4V0H' + nm.toFixed(1) + "V-4M" + (nm / 2).toFixed(1) + ' 0V-2.5"/><text class="pl" x="' + (nm / 2).toFixed(1) + '" y="-7" text-anchor="middle">10 NM</text></g>';
+    var sb = cp(41.82, 16.62), nm = 10 / 60 * CH.k; s += '<g class="mapScale" transform="translate(' + sb.join(" ") + ')"><path class="scl" d="M0 -4V0H' + nm.toFixed(1) + "V-4M" + (nm / 2).toFixed(1) + ' 0V-2.5"/><text class="pl" x="' + (nm / 2).toFixed(1) + '" y="-7" text-anchor="middle">10 NM</text></g>';
     LEGS.forEach(function (leg, i) { s += '<path class="crs' + (i < cur ? " made" : "") + '" d="' + cpath(leg, false) + '"/>'; });
     var off = [[13, 4, "start"], [13, 4, "start"], [-13, 4, "end"], [-13, 4, "end"], [13, 4, "start"], [13, 4, "start"]];
     WPT.forEach(function (w, i) {
