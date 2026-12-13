@@ -643,7 +643,7 @@
     if(/magenta/i.test(svg.textContent+" "+$("figcaption",plate).textContent))plate.classList.add("magentaKey");
     if(key==="m4l4:0")$$("text",svg).find(t=>t.textContent==="if sails up")?.classList.add("insetLabel");
     // Use a separate gradient per figure so a zoomed copy keeps its own viewBox.
-    const uid="face-"+id+"-"+plate.dataset.index+(plate.closest("#panel")?"-gallery":"");
+    const uid="face-"+id+"-"+plate.dataset.index+(plate.closest("#panel")?"-gallery":"")+(plate.closest(".answerArt")?"-answer":"");
     svg.insertAdjacentHTML("afterbegin",'<defs><linearGradient id="'+uid+'" x2="0" y2="1"><stop class="faceTop"/><stop offset="1" class="faceBase"/></linearGradient></defs>');
     $$("rect.fc.sl,rect.fc.sm",svg).forEach(r=>{
       if(r.width.baseVal.value<26||r.height.baseVal.value<16)return;
@@ -680,11 +680,43 @@
       plate.insertAdjacentHTML("beforeend",'<button class="platePractice" data-act="launch" data-id="'+tool+'">'+(tool==="engines"?"Try in simulator":"Open practice: "+TOOLS.find(pair=>pair[0]===tool)[1])+' →</button>');
     }
   }
+  // Index by the original question, not by its position in a shuffled check.
+  const moduleReview={
+    m1:["m1l1","m1l2","m1l4","m1l3","m3l2"],m2:["m2l1","m2l3","m2l3","m2l4","m2l5"],
+    m3:["m3l1","m3l3","m3l3","m3l4","m3l4"],m4:["m4l1","m4l2","m4l3","m4l1","m4l5","m4l5"],
+    m5:["m5l1","m5l4","m5l4","m5l3","m5l5","m5l6"],m6:["m6l3","m6l2","m6l4","m6l4","m6l5","m6l3"],
+    m7:["m7l2","m7l2","m7l3","m7l3","m7l4","m7l5"],m8:["m8l1","m8l3","m8l3","m8l3","m8l4","m9l1"],
+    m9:["m9l1","m9l2","m9l2","m9l2","m9l4"],m10:["m10l1","m10l2","m10l3","m10l4","m10l2"]
+  };
+  function answerArt(id,first=0){
+    const f=findLesson(id);
+    return f?'<details class="answerArt" data-art="'+id+'" data-first="'+first+'"><summary>Review diagrams · '+esc(f.l.t)+'</summary></details>':"";
+  }
+  document.addEventListener("toggle",async e=>{
+    const box=e.target;
+    if(!box.matches?.(".answerArt[open]")||$(".plate",box))return;
+    await loadGraphics();
+    if(!box.isConnected||!box.open||$(".plate",box))return;
+    const id=box.dataset.art;
+    $("p",box)?.remove();
+    if(!window.FIGS?.[id]){box.insertAdjacentHTML("beforeend","<p>Diagrams unavailable. Reopen to retry.</p>");return;}
+    const order=FIGS[id].map((_,i)=>i), first=Number(box.dataset.first);
+    if(first>0&&first<order.length)order.unshift(order.splice(first,1)[0]);
+    box.insertAdjacentHTML("beforeend",order.map(i=>diagramHtml(id,i)).join(""));
+    $$(".plate",box).forEach(p=>{finishDiagram(p);$(".platePractice",p)?.remove();});
+  },true);
+  function checkRoute(label,n,total,power){
+    const x=i=>22+276*i/total;
+    const marks=Array.from({length:total+1},(_,i)=>'<circle cx="'+x(i)+'" cy="21" r="3.2" fill="var(--'+(i<=n?'foam':'navy')+')" stroke="var(--white)"/>').join("");
+    return '<div class="checkRoute"><div><strong>'+esc(label)+'</strong><span>'+n+' / '+total+' answered</span></div>'+
+      '<svg aria-hidden="true" viewBox="0 0 320 42"><path d="M22 21H298" stroke="var(--white)" stroke-dasharray="3 4"/><path d="M22 21H'+x(n)+'" stroke="var(--foam)" stroke-width="2"/>'+marks+
+      '<image href="'+(power?"powercat":"catamaran")+'.webp" x="-9" y="-17" width="18" height="34" transform="translate('+x(n)+' 21) rotate(90)"/></svg></div>';
+  }
   function lessonQuizHtml(l) {
     var Q = window.LESSON_QUIZ && window.LESSON_QUIZ[l.id]; if (!Q) return "";
     if (!ui.lq || ui.lq.id !== l.id) ui.lq = { id: l.id, picks: {}, order: Q.map(function (it) { return shuffle(it.a.map(function (_, i) { return i; })); }) };
     var lq = ui.lq, answered = 0, right = 0;
-    var h = '<div class="card lq" id="lq"><span class="lab">Check this lesson · 3 questions</span>';
+    var h = '<div class="card lq checkDeck" id="lq">'+checkRoute("Lesson check",Object.keys(lq.picks).length,Q.length,l.id.startsWith("m10"));
     Q.forEach(function (it, qi) {
       var p = lq.picks[qi];
       if (p != null) { answered++; if (p === it.c) right++; }
@@ -698,6 +730,7 @@
       h += "</div>";
     });
     if (answered === Q.length) h += '<div class="row"><b class="num">' + right + " of " + Q.length + "</b><span>" + (right >= 2 ? "Knowledge check passed." : "Two of three is a pass. Reread and try again.") + '</span><button class="btn sm" data-act="lqReset">Try again</button></div>';
+    if(answered===Q.length)h+=answerArt(l.id);
     return h + "</div>";
   }
 
@@ -723,18 +756,26 @@
       h += '</div><div class="row"><button class="link" data-act="askCoach" data-id="' + f.l.id + '">Ask the coach to explain this another way</button></div></div>';
       v.innerHTML = h; glossify(v); study(v,f); return;
     }
-    var out = '<div class="stack"><span class="lab">Ground school</span><h1>' + C.modules.length + ' modules, ' + allLessons().length + ' short lessons</h1><p class="lede">Read each lesson and its diagrams, answer the three questions at the end, and do its practice task when you are next on a boat. Every module ends with a longer check: 80% correct is a pass. Tap any underlined word to see what it means.</p><div class="row"><button class="btn sm" data-act="words">Words A–Z: every term explained</button></div><p class="lede" hidden></p></div>';
+    const next=nextLesson();
+    let out='<div class="schoolHead"><div><span class="lab">Ground school</span><h1>Learn to skipper</h1><p>'+C.modules.length+' modules · '+allLessons().length+' lessons · '+allLessons().filter(f=>state.done[f.l.id]).length+' reviewed</p></div>'+
+      '<button class="btn go" data-act="atlas">Browse lesson graphics →</button></div>'+
+      '<div class="tools schoolTools"><button class="btn sm" data-act="lookup">Search</button><button class="btn sm" data-act="words">Glossary</button><button class="btn sm" data-act="library">Saved lessons</button><button class="btn sm" data-act="review" data-id="15">Practice exam</button><button class="btn sm" data-act="flash">Flashcards</button></div>';
     C.modules.forEach(function (m) {
       var d = m.lessons.filter(function (l) { return state.done[l.id]; }).length, sc = state.quiz[m.id];
-      var open = ui.moduleId === m.id || (!ui.moduleId && nextLesson() && nextLesson().m === m);
-      out += '<details class="mod" data-mod="' + m.id + '"' + (open ? " open" : "") + '><summary><span class="snd num">' + m.n + "</span><h3>" + esc(m.t) + '</h3><span class="pct num">' + d + "/" + m.lessons.length + (quizPassed(m) ? " ✓" : "") + '</span><span class="sub">' + esc(m.sub) + '</span></summary><div class="in"><ul class="les">';
-      m.lessons.forEach(function (l) { out += '<li><button data-act="openLesson" data-id="' + l.id + '"><span class="tick' + (state.done[l.id] ? " on" : "") + '"></span><span class="t">' + esc(l.t) + '</span><span class="m num">' + (state.lq[l.id] != null ? esc(state.lq[l.id]) + "/3 · " : "") + l.mins + " min</span></button></li>"; });
-      out += '</ul><div class="row"><button class="btn sm' + (d === m.lessons.length && !quizPassed(m) ? " go" : "") + '" data-act="startQuiz" data-id="' + m.id + '">' + (sc == null ? "Take the check" : "Retake the check") + "</button>" + (sc != null ? '<span class="note num">Best score ' + esc(sc) + "/" + m.quiz.length + (quizPassed(m) ? ", passed" : ", not yet a pass") + "</span>" : "") + "</div></div></details>";
+      var open = ui.moduleId === m.id || (!ui.moduleId && next?.m === m);
+      const cover=m.lessons[[0,1,2,2,0,2,1,2,1,0][m.n-1]];
+      out+='<details class="mod courseModule" data-mod="'+m.id+'"'+(open?" open":"")+'><summary>'+
+        '<img loading="lazy" alt="" src="'+PHOTOS[cover.id].src+'"><div class="moduleInfo"><span class="moduleNo">MODULE '+String(m.n).padStart(2,"0")+'</span><h3>'+esc(m.t)+'</h3>'+
+        '<span class="sub">'+esc(m.sub)+'</span><div class="moduleStats"><span class="segments" aria-hidden="true">'+m.lessons.map(l=>'<i class="'+(state.done[l.id]?"done":"")+'"></i>').join("")+'</span>'+
+        '<span>'+d+'/'+m.lessons.length+' reviewed</span>'+(sc!=null?'<span>Check '+esc(sc)+'/'+m.quiz.length+(quizPassed(m)?" · Passed":"")+'</span>':"")+'</div></div><span class="fold" aria-hidden="true"></span></summary><div class="in"><ul class="les">';
+      m.lessons.forEach(function(l,i){
+        const up=next?.l===l;
+        out+='<li><button data-act="openLesson" data-id="'+l.id+'"><img alt="" loading="lazy" src="'+PHOTOS[l.id].src+'"><span class="t"><small>'+m.n+'.'+(i+1)+(up?' · Up next':state.done[l.id]?' · Reviewed':'')+'</small>'+esc(l.t)+'</span><span class="m num">'+l.mins+' min'+(state.lq[l.id]!=null?'<small>Check '+esc(state.lq[l.id])+'/3</small>':'')+'</span></button></li>';
+      });
+      out+='</ul><p class="note">Each lesson includes three questions and an on-water task. Score 80% to pass the module check.</p>';
+      out += '<div class="row"><button class="btn sm' + (d === m.lessons.length && !quizPassed(m) ? " go" : "") + '" data-act="startQuiz" data-id="' + m.id + '">' + (sc == null ? "Take the check" : "Retake the check") + "</button>" + (sc != null ? '<span class="note num">Best score ' + esc(sc) + "/" + m.quiz.length + (quizPassed(m) ? ", passed" : ", not yet a pass") + "</span>" : "") + "</div></div></details>";
     });
     v.innerHTML = out;
-    v.firstElementChild.insertAdjacentHTML("beforeend",'<button class="btn go" data-act="atlas">Browse lesson graphics →</button>');
-    v.firstElementChild.insertAdjacentHTML("afterend",'<div class="tools"><button class="btn sm" data-act="lookup">Search</button><button class="btn sm" data-act="library">Saved lessons</button><button class="btn sm" data-act="review" data-id="15">Practice exam</button><button class="btn sm" data-act="flash">Flashcards</button></div>');
-    $$(".mod .snd",v).forEach((x,i)=>{const img=document.createElement("img");img.className="thumb";img.alt="";img.loading="lazy";img.src=PHOTOS[C.modules[i].lessons[0].id].src;x.replaceWith(img);});
   }
 
   function renderQuiz(v) {
@@ -745,14 +786,16 @@
       return;
     }
     var item = m.quiz[q.order[q.i]];
-    var h = '<div class="stack"><button class="link" data-act="closeQuiz">← Leave the check</button><span class="lab">Module ' + m.n + " check · question " + (q.i + 1) + " of " + q.order.length + '</span><div class="prog"><i style="width:' + (q.i / q.order.length * 100) + '%"></i></div><h2>' + esc(item.q) + '</h2></div><div class="opts">';
+    var h = '<div class="stack"><button class="link" data-act="closeQuiz">← Leave the check</button><span class="lab">Module ' + m.n + " check · question " + (q.i + 1) + " of " + q.order.length + '</span><h2>' + esc(item.q) + '</h2></div><div class="opts">';
     q.opts[q.order[q.i]].forEach(function (i) {
       var a = item.a[i], cls = "opt"; if (q.picked != null) { if (i === item.c) cls += " right"; else if (i === q.picked) cls += " wrong"; }
       h += '<button class="' + cls + '" data-act="pick" data-id="' + i + '"' + (q.picked != null ? " disabled" : "") + ">" + esc(a) + "</button>";
     });
     h += "</div>";
     if (q.picked != null) h += '<div class="fb" tabindex="-1"><b class="' + (q.picked === item.c ? "r" : "x") + '">' + (q.picked === item.c ? "Correct." : "Not quite.") + "</b> " + esc(item.why) + '</div><div class="row"><button class="btn go" data-act="quizNext">' + (q.i + 1 < q.order.length ? "Next question" : "See the result") + "</button></div>";
-    v.innerHTML = h;
+    const priority={"m1:2":2,"m2:1":1,"m3:1":2,"m3:3":1,"m4:4":1,"m5:2":1,"m6:3":1,"m7:1":1,"m9:0":1,"m10:4":2};
+    const index=q.order[q.i];
+    v.innerHTML = '<div class="card checkDeck moduleCheck">'+checkRoute("Module "+m.n+" check",q.i+Number(q.picked!=null),q.order.length,m.n===10)+h+(q.picked!=null?answerArt(moduleReview[m.id]?.[index],priority[m.id+":"+index]):"")+'</div>';
   }
 
   /* ---------- glossary ---------- */
@@ -1349,7 +1392,7 @@
   function reviewQuestion(){
     const r=ui.review,item=r.items[r.i];
     if(!item) return panel("Review complete",'<h3>'+r.score+' of '+r.items.length+' correct</h3><p>Practice scores do not replace lesson checks.</p>'+r.missed.map(lessonHit).join("")+'<button class="btn" data-act="review" data-id="'+r.items.length+'">Try another round</button>');
-    panel("Question "+(r.i+1)+" of "+r.items.length,'<p>'+esc(item.q.q)+'</p>'+shuffle(item.q.a.map((a,i)=>i)).map(i=>'<button class="btn" data-act="respond" data-id="'+i+'">'+esc(item.q.a[i])+'</button>').join("")+'<div class="stack" id="explain" role="status"></div>');
+    panel("Question "+(r.i+1)+" of "+r.items.length,checkRoute("Practice exam",r.i,r.items.length,item.f.m.n===10)+'<div class="checkDeck practiceCheck"><p>'+esc(item.q.q)+'</p>'+shuffle(item.q.a.map((a,i)=>i)).map(i=>'<button class="opt" data-act="respond" data-id="'+i+'">'+esc(item.q.a[i])+'</button>').join("")+'<div class="stack" id="explain" role="status"></div></div>');
   }
   function updateNotebook(patch){
     const key="study."+ui.lessonId;
@@ -1510,7 +1553,11 @@
       $$('#panel [data-act="respond"]').forEach(b=>b.disabled=true);
       if(ok)r.score++;else if(!r.missed.includes(f))r.missed.push(f);
       remember("study."+f.l.id,Object.assign({},localLesson(f.l.id),{retry:!ok}));
-      $("#explain").innerHTML='<b>'+(ok?'Correct':'Review: '+esc(q.a[q.c]))+'</b><p>'+esc(q.why)+'</p><button class="btn go" data-act="advance">Continue →</button>';},
+      $("#explain").innerHTML='<b>'+(ok?'Correct':'Review: '+esc(q.a[q.c]))+'</b><p>'+esc(q.why)+'</p><button class="btn go" data-act="advance">Continue →</button>'+answerArt(f.l.id);
+      $$('#panel [data-act="respond"]').forEach(b=>{if(+b.dataset.id===q.c)b.classList.add('right');else if(b===t)b.classList.add('wrong');});
+      $(".checkRoute",$("#panel")).outerHTML=checkRoute("Practice exam",r.i+1,r.items.length,f.m.n===10);
+      $("#explain").scrollIntoView({block:"nearest"});
+    },
     advance(){ui.review.i++;reviewQuestion();},
     waypoint(t,id){const phase=$$(".phase")[Number(id)];if(phase){phase.open=true;$("summary",phase).focus();phase.scrollIntoView({block:"start"});}},
     addTrip(){if(ui.editLog){$("#lgRoute").focus();return;}$("#logForm").hidden=false;$("#lgDate").focus();$("#logForm").scrollIntoView({block:"start"});},
