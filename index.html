@@ -111,13 +111,22 @@ main{max-width:720px;margin:0 auto;padding:18px 16px 24px}
 .chart .rose{fill:none;stroke:var(--magenta);stroke-width:.6;opacity:.6}
 .chart .nfn{font:600 6.5px var(--label);letter-spacing:.14em;fill:var(--ink2)}
 .chart .boat{fill:var(--ink);stroke:var(--card);stroke-width:1}
-.chart.pchart{border-radius:10px;border-color:transparent}
-@media (max-width:600px){.chart.pchart{margin:0 -16px;border-radius:0;border:0}}
+.chart.pchart{border-radius:14px;border-color:var(--line)}
+:is(.pchart,.zoom.chart) svg{background:linear-gradient(135deg,color-mix(in srgb,var(--navy) 78%,transparent),color-mix(in srgb,var(--navy) 53%,transparent)),url(basin.webp) center/cover;--shoal:var(--navy);--ink2:var(--wash);--ink:var(--white);--card:var(--navy);--magenta:var(--safe);--on-magenta:var(--navy);--land:var(--wood)}
+:is(.pchart,.zoom.chart) .w{fill:none}
+:is(.pchart,.zoom.chart) .halo path{stroke:var(--foam);stroke-width:6;opacity:.38}
+:is(.pchart,.zoom.chart) .ld path{stroke:var(--white)}
+:is(.pchart,.zoom.chart) .pl{fill:var(--white)}
+:is(.pchart,.zoom.chart) .nfn{paint-order:stroke;stroke:var(--navy);stroke-width:2px}
+:is(.pchart,.zoom.chart) .crs.made{stroke:var(--foam)}
+:is(.pchart,.zoom.chart) .wp.made{fill:var(--foam);stroke:var(--foam)}
+.chartTools{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;color:var(--ink2);font-size:.92rem}
+.chartTools button{flex:none}
 
 .figs{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .figs div{padding:12px 0 12px 14px;border-left:1px solid var(--line);display:flex;flex-direction:column;gap:2px}
 .figs div:first-child{border-left:0;padding-left:0}
-.figs b{font:italic 500 2rem/1 var(--display);letter-spacing:-.02em}
+.figs b{font:600 1.7rem/1.15 var(--body);letter-spacing:-.02em}
 .figs b small{font-size:.55em;color:var(--ink2);font-style:normal;font-family:var(--body);font-weight:500;margin-left:1px}
 .figs span{font-size:.88rem;color:var(--ink2)}
 
@@ -129,14 +138,25 @@ main{max-width:720px;margin:0 auto;padding:18px 16px 24px}
 .leg.done .node,.leg.now .node{background:var(--magenta);color:var(--on-magenta)}
 .leg.now .node{box-shadow:0 0 0 6px color-mix(in srgb,var(--magenta) 20%,transparent)}
 .leg.now .phase{border-color:var(--magenta)}
-.leg.done .wpt::after{content:", made";color:var(--stbd)}
+.leg.done .wpt::after{content:" · Complete";color:var(--stbd)}
 
-.phase{background:var(--card);border:1px solid var(--line);border-radius:8px;min-width:0}
-.phase summary{list-style:none;cursor:pointer;padding:12px 14px;display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:baseline}
+.phase{background:var(--card);border:1px solid var(--line);border-radius:12px;min-width:0;scroll-margin-top:84px}
+.phase summary{list-style:none;cursor:pointer;padding:14px;display:grid;grid-template-columns:clamp(76px,10vw,112px) minmax(0,1fr) 12px;gap:10px 12px;align-items:center}
+.phase summary:focus-visible{outline:3px solid var(--magenta);outline-offset:2px;border-radius:12px}
+.phaseText{display:grid;gap:4px}
+.phaseText h3,.planNext h3{font:600 1.08rem/1.2 var(--body)}
+.phaseArrow{width:9px;height:9px;border-right:2px solid var(--magenta);border-bottom:2px solid var(--magenta);transform:rotate(45deg)}
+.phase[open] .phaseArrow{transform:rotate(225deg)}
 .phase summary::-webkit-details-marker{display:none}
-.phase .wpt{grid-column:1 / -1;font:600 .84rem var(--label);letter-spacing:.02em;color:var(--magenta)}
+.phase .wpt{font:600 .92rem var(--body);color:var(--magenta)}
 .phase .when{grid-column:1 / -1;color:var(--ink2);font-size:.9rem}
-.phase .pct{font:600 .8rem var(--label);letter-spacing:.06em;color:var(--ink2)}
+.phase .pct{font:.88rem var(--body);color:var(--ink2)}
+@media(max-width:480px){
+  .leg{gap:8px;grid-template-columns:28px minmax(0,1fr)}
+  .leg .node{width:28px;height:28px}.route::before{left:13px}
+  .phase summary{padding:11px;gap:9px;grid-template-columns:clamp(60px,19vw,85px) minmax(0,1fr) 10px}
+  .phaseText h3{font-size:1rem;overflow-wrap:anywhere}
+}
 
 .phase .in{padding:0 14px 14px;display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--line);padding-top:12px}
 .checks{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
@@ -368,8 +388,8 @@ body{padding-left:190px;padding-bottom:0}.tabs{right:auto;top:0;width:190px;back
 .tabs a:hover,.tabs a.on{background:var(--glass);color:var(--foam)}
 .top .brand{position:fixed;left:19px;top:26px;z-index:6;color:var(--white)}.top .brand svg{color:var(--foam)}
 .top{z-index:6;backdrop-filter:none;-webkit-backdrop-filter:none}.top .in{justify-content:flex-end}.top .in:before{content:"Two Hulls  /  Skipper training";margin-right:auto;color:var(--ink2);font-weight:500}
-#view-plan:not([hidden]){display:grid;grid-template-columns:44% 1fr;align-items:start}#view-plan>*{grid-column:2;min-width:0}#view-plan .pchart{grid-column:1;grid-row:1/8;position:sticky;top:84px;align-self:start;margin:0}
-#view-plan .pchart svg{max-height:76vh}
+#view-plan:not([hidden]){display:grid;grid-template-columns:44% minmax(0,1fr);align-items:start}#view-plan>*{grid-column:2;min-width:0}#view-plan .seaHeading{grid-column:1/-1}#view-plan .pchart{grid-column:1;grid-row:2/9;position:sticky;top:84px;align-self:start;margin:0}
+#view-plan .pchart svg{max-height:max(310px,calc(100dvh - 175px))}
 .simwrap{display:grid;grid-template-columns:54% 1fr;align-items:center}.simwrap>*{grid-column:2;min-width:0}.simwrap canvas#sim{grid-column:1;grid-row:1/8;justify-self:center}.simwrap>.note{grid-column:1/-1}.simwrap.focusmap canvas#sim{max-width:min(760px,90vh)}
 #view-learn:has(.lesson){max-width:1150px}.lesson:has(.studyAside){max-width:none;display:grid;grid-template-columns:minmax(0,1fr) 270px;column-gap:30px}.lesson>*{grid-column:1;min-width:0}.lesson .studyAside{grid-column:2;grid-row:1/12;position:sticky;top:84px;align-self:start}
 }

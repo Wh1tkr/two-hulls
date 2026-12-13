@@ -568,21 +568,24 @@
 
   function renderPlan() {
     var cur = currentPhaseIndex(), t = totals(), done = lessonsDone(), total = trackLessons().length;
-    var h = '<div class="stack"><h1>Passage plan</h1><p class="lede">Six waypoints take you from never having sailed to skippering your own catamaran to Italy, 2026 to 2029. Choose the training steps that fit the boat you intend to skipper.</p></div>';
-    h += '<div class="chart pchart">' + chartSvg(cur) + "</div>";
+    var h = seaHeader("voyage","Voyage plan","Six waypoints from your first sailing lesson to skippering your own catamaran from Croatia to Italy, 2026 to 2029.");
+    h += '<div class="chart pchart">' + chartSvg(cur) + '<div class="chartTools"><span>Select a waypoint to see its steps.</span><button class="btn sm" data-act="zoom">Enlarge chart</button></div></div>';
     h += '<div class="figs"><div><b class="num">' + done + '<small>/' + total + '</small></b><span>lessons reviewed</span></div><div><b class="num">' + fmt(t.nm) + '</b><span>sea miles</span></div><div><b class="num">' + fmt(t.days) + '</b><span>days at sea</span></div></div>';
 
     var nl = nextLesson(), ph = C.phases[Math.min(cur, 5)], step = phaseSteps(ph).filter(function (s) { return !state.steps[s[0]]; })[0];
-    h += '<div class="card key"><span class="lab">Next on the plan</span>';
-    if (nl) h += '<div class="stack"><h2>' + esc(nl.l.t) + '</h2><p class="note">Lesson ' + lessonNo(nl) + ", " + esc(nl.m.t) + ", " + nl.l.mins + ' minutes</p></div><div class="row"><button class="btn go" data-act="openLesson" data-id="' + nl.l.id + '">' + (done ? "Continue learning" : "Start lesson one") + "</button></div>";
-    if (step) h += '<p class="note"><b>Then, off the screen:</b> ' + esc(step[1]) + ".</p>";
+    h += '<div class="card planNext"><h2>Next on the plan</h2>';
+    if (nl) h += '<div class="logTitle">'+window.learnArt(nl.l.id)+'<div><h3>' + esc(nl.l.t) + '</h3><p class="note">Lesson ' + lessonNo(nl) + " · " + esc(nl.m.t) + " · " + nl.l.mins + ' min</p></div></div><div class="row"><button class="btn go" data-act="openLesson" data-id="' + nl.l.id + '">' + (done ? "Continue learning" : "Start lesson one") + "</button></div>";
+    if (step) h += '<p class="note"><b>Next waypoint task:</b> ' + esc(step[1]) + ".</p>";
     if (!nl && !step) h += "<p>Every lesson and every waypoint is done. Fair winds.</p>";
     h += "</div>";
 
     h += '<div class="stack"><h2>Waypoints</h2><p class="note">Choose a track to see its waypoints. Your completed steps stay saved when you switch.</p><div class="field"><label class="lab" for="planTrack">Training track</label><select id="planTrack" data-chg="track">' + [["both", "Sail and power"], ["sail", "Sail"], ["power", "Power"]].map(function (opt) { return '<option value="' + opt[0] + '"' + (opt[0] === (state.track || "both") ? " selected" : "") + '>' + opt[1] + '</option>'; }).join("") + '</select></div><ol class="route">';
     C.phases.forEach(function (p, i) {
       var d = phaseDone(p), open = ui.openPhase[p.id] != null ? ui.openPhase[p.id] : i === cur;
-      h += '<li class="leg' + (i < cur ? " done" : i === cur ? " now" : "") + '"><span class="node num" aria-hidden="true">' + (i+1) + '</span><details class="phase" data-phase="' + p.id + '"' + (open ? " open" : "") + '><summary><span class="wpt">Waypoint ' + (i+1) + ", " + esc(WPT[i][2]) + "</span><h3>" + esc(p.name) + '</h3><span class="pct num">' + d + "/" + phaseSteps(p).length + '</span><span class="when">' + esc(p.when) + ". " + esc(p.where) + '</span></summary><div class="in"><p>' + esc(p.why) + '</p><ul class="checks">';
+      h += '<li class="leg' + (i < cur ? " done" : i === cur ? " now" : "") + '"><span class="node num" aria-hidden="true">' + (i+1) + '</span><details class="phase" data-phase="' + p.id + '"' + (open ? " open" : "") + '><summary>' +
+        window.learnArt("stage"+(i+1))+'<div class="phaseText"><h3>'+esc(p.name)+'</h3><span class="wpt">'+esc(WPT[i][2])+
+        '</span><span class="pct num">'+d+' of '+phaseSteps(p).length+' steps</span></div><span class="phaseArrow" aria-hidden="true"></span>'+
+        '<span class="when">'+esc(p.when)+'. '+esc(p.where)+'</span></summary><div class="in"><p>'+esc(p.why)+'</p><ul class="checks">';
       phaseSteps(p).forEach(function (s) { var pw = s[2] === "power", tx = pw ? s[1].replace(/^Power:\s*(.)/, function (m, c) { return c.toUpperCase(); }) : s[1]; h += '<li' + (pw ? ' class="pw"' : "") + '><label><input type="checkbox" data-chg="step" data-id="' + s[0] + '"' + (state.steps[s[0]] ? " checked" : "") + "><span>" + (pw ? '<span class="tag pw">Power</span> ' : s[2] === "sail" ? '<span class="tag">Sail</span> ' : "") + esc(tx) + "</span></label></li>"; });
       h += "</ul>";
       if (p.target) h += '<p class="note"><span class="lab">Personal logbook target for this waypoint</span><br>' + p.target.days + " days, " + p.target.nm.toLocaleString("en-US") + " nm" + (p.target.night ? ", " + p.target.night + " night hours" : "") + "</p>";
@@ -590,19 +593,18 @@
     });
     h += "</ol></div>";
 
-    h += '<div class="card"><h2>Certificates for Croatian-flag boats</h2><p>Match the exact title on your certificate to the ministry’s list. Check the boat, propulsion, operating area and radio operator requirements. For another flag or an international crossing, also check the flag state, destination, and any charter or insurance conditions.</p><div class="tblwrap"><table><thead><tr><th>Certificate</th><th>Yacht limit</th><th>Recognised navigation area</th></tr></thead><tbody>';
+    h += '<div class="card"><h2 class="logTitle">'+window.learnArt("m8l4")+'Certificates for Croatian-flag boats</h2><p>Match the exact title on your certificate to the ministry’s list. Check the boat, propulsion, operating area and radio operator requirements. For another flag or an international crossing, also check the flag state, destination, and any charter or insurance conditions.</p><div class="tblwrap"><table><thead><tr><th>Certificate</th><th>Yacht limit</th><th>Recognised navigation area</th></tr></thead><tbody>';
     C.licences.forEach(function (r) {
       h += "<tr><td>" + (r[3] === "power" ? '<span class="tag pw">Power</span> ' : "") + esc(r[0]) + "</td><td>" + esc(r[1]) + "</td><td>" + esc(r[2]) + "</td></tr>";
     });
     h += '</tbody></table></div><p class="note">GT measures enclosed volume. Article 48(2) of the Croatian ordinance substituted 18 m for 30 BT in specific yacht-manning provisions. Ask the harbourmaster to confirm your boat and operating area before buying or booking.</p></div>';
-    h += '<div class="card"><h2>Building sea experience</h2><p>Start with instruction on the type of boat you will skipper. Record time afloat, your role, the boat and the conditions. The logbook tracks documented experience toward RYA targets. The examiner or course provider confirms eligibility, skills and other prerequisites.</p><div class="row"><a class="btn" href="#logbook">Open the logbook</a></div></div>';
+    h += '<div class="card"><h2 class="logTitle">'+window.learnArt("journal")+'Building sea experience</h2><p>Start with instruction on the type of boat you will skipper. Record time afloat, your role, the boat and the conditions. The logbook tracks documented experience toward RYA targets. The examiner or course provider confirms eligibility, skills and other prerequisites.</p><div class="row"><a class="btn" href="#logbook">Open the logbook</a></div></div>';
 
     h += '<div class="card"><h2>Sources</h2><ul class="src">';
     C.sources.forEach(function (s) { h += '<li><a href="' + esc(s[1]) + '">' + esc(s[0]) + "</a></li>"; });
     h += '</ul><p class="note">Check the issuing authorities before each voyage. This app teaches; it does not replace instruction on the water or the current regulations.</p></div>';
     $("#view-plan").innerHTML = h; glossify($("#view-plan"));
     const chart=$(".pchart");
-    chart.insertAdjacentHTML("beforeend",'<button class="btn sm" data-act="zoom">Enlarge chart</button>');
     $$(".wp",chart).forEach((circle,i)=>{
       const target=circle.cloneNode(false);target.removeAttribute("class");target.setAttribute("r","14");target.setAttribute("fill","transparent");
       target.setAttribute("tabindex","0");target.setAttribute("role","button");target.setAttribute("aria-label","Open "+WPT[i][2]);

@@ -38,6 +38,7 @@
   const chart=coast+route("M21 90L81 61 134 17")+dot(21,90,4)+dot(81,61,4)+dot(134,17,4);
   const arcs=path("M-39 0A39 39 0 1 1 39 0M-29 0A29 29 0 1 1 29 0",mint,2);
   const covers={
+    voyage:at(36,46,.84,compass)+route("M12 88Q94 94 142 12")+dot(12,88,4)+dot(142,12,4)+boat(100,57,51,1.08),
     logbook:path("M9 54Q3 41 17 31T28 14Q32 3 51 9T49 26Q35 28 34 42T9 54ZM111 83Q105 72 123 67T136 49Q147 39 153 54T143 77Q131 78 127 89T111 83Z",wood,2,"var(--coastFill)")+
       path("M9 64Q38 60 41 42T57 30T64 9M99 82Q95 68 116 61T130 47",mint,1.6)+route("M9 85Q57 89 85 50T147 12")+dot(9,85,4)+dot(147,12,4)+boat(83,50,38,1.12),
     coach:at(40,54,1.05,documentIcon,-14)+route("M61 81L116 17")+at(107,48,1.18,compass),
@@ -53,6 +54,12 @@
     m10:speeding(88,44,48,1.12)+at(33,26,.62,ripples)
   };
   const scenes={
+    stage1:at(51,52,1.04,documentIcon,-10)+at(111,50,.9,compass),
+    stage2:wind(33,32,18)+at(96,44,1.06,sail)+at(94,86,1.3,ripples),
+    stage3:berth+boat(80,40,0,.92)+arrow(36,40,90,.72)+arrow(124,40,90,.72),
+    stage4:coast+at(160,100,.84,coast,180)+route("M9 87Q72 82 150 11")+boat(83,53,62,.89)+at(103,20,.58,sun),
+    stage5:night+at(39,32,.93,moon)+route("M8 91Q95 87 145 14")+boat(100,56,54,.95),
+    stage6:dock+boat(43,43,0,.88)+power(115,43,0,.88)+at(79,22,.58,sun),
     review:at(48,49,1.12,documentIcon,-9)+at(112,54,.91,sail),
     flash:at(62,46,.94,documentIcon,-16)+at(96,54,.99,documentIcon,12),
     lookup:chart+dot(92,40,25,ink,white,5)+path("M111 59L135 83",gold,9)+boat(92,40,28,.49),
