@@ -1301,28 +1301,36 @@
       '<div class="field"><label class="lab" for="lgPlanned">Shortest safe planned port-to-port route (nm)</label><input id="lgPlanned" type="number" min="0" step="any" inputmode="decimal"><p class="note">For a passage, tick non-stop above. Choose skipper only if you were the nominated skipper responsible for planning and execution from departure to arrival. If command changed, nobody may claim skipper credit for that passage.</p></div>' +
       '<label><input id="lgOvernight" type="checkbox"> This non-stop passage ran overnight</label></div></details>';
   }
+  function seaHeader(scene,title,copy) {
+    return '<header class="seaHeading">'+window.learnArt(scene)+'<div><h1>'+title+'</h1>'+(copy?'<p>'+copy+'</p>':'')+'</div></header>';
+  }
+  function logTotals(t) {
+    return [["nm","Nautical miles"],["days","Days aboard"],["skipper","Skipper days"],["night","Night hours"],["berths","Stern-to berths"]]
+      .map(([key,label])=>'<div><dt>'+label+'</dt><dd>'+fmt(t[key])+'</dd></div>').join("");
+  }
+  function entryArt(boat) {
+    return window.learnArt(({"Sailing catamaran":"sailLog","Sailing monohull":"m1l2","Power catamaran":"motorLog","Other power boat":"motorLog"})[boat]||"journal");
+  }
   function renderLogbook() {
     var t = totals(), E = C.expert, today = localDate(), S = t.sail, P = t.power;
     var editing = ui.editLog && state.log.find(function (e) { return e.id === ui.editLog; });
-    var h = '<div class="stack"><span class="lab">Logbook</span><h1>Your time on the water</h1><p class="lede">' +
-      fmt(t.nm) + ' miles · ' + fmt(t.days) + ' days · ' + fmt(t.skipper) + ' skipper days · ' + fmt(t.night) + ' night hours · ' +
-      fmt(t.berths) + ' stern-to berths. These totals include every trip.</p></div>';
-    h += '<div class="card"><h2>Sail · Yachtmaster Offshore experience</h2>' +
+    var h = '<div class="logOverview">'+seaHeader("logbook","Logbook","Your time on the water across all trips.")+'<dl class="logTotals">'+logTotals(t)+'</dl></div>';
+    h += '<div class="card"><h2 class="logTitle">'+window.learnArt("sailLog")+'Sail · Yachtmaster Offshore experience</h2>' +
       barRow("Nautical miles", S.nm, E.nm, 0, "nm") + barRow("Qualifying days", S.days, E.days, 0, "days") +
       barRow("Days as skipper", S.skipper, E.skipper, 0, "days") + barRow("Non-stop passages over 60 nm", S.passages, E.passages, 0, "") +
       barRow("Of those, overnight", S.overnight, 2, 0, "") + barRow("Of those, as skipper", S.skipperedPassages, 2, 0, "") +
       '<p class="note">Of the miles and days above, ' + fmt(S.tidalNm) + ' nm and ' + fmt(S.tidalDays) + ' days were tidal. At least half the qualifying sea time should be tidal and on vessels under 24 m. The same passage may count as both overnight and skippered.</p>' +
       '<p class="note">For a first Offshore sail exam, this tracker counts documented experience in the last ten years on seagoing sailing yachts of at least 7 m waterline length, under 24 m overall and up to 500 GT. Entries without these details count toward your general log. Select Edit on an existing trip to add evidence. Ask the RYA about larger vessels, other-discipline qualifications and the full exam prerequisites.</p></div>';
-    h += '<div class="card"><h2>Power · Coastal Skipper Motor course experience</h2>' +
+    h += '<div class="card"><h2 class="logTitle">'+window.learnArt("motorLog")+'Power · Coastal Skipper Motor course experience</h2>' +
       barRow("Nautical miles", P.nm, 300, 0, "nm") + barRow("Days aboard", P.days, 15, 0, "days") +
       barRow("Days as skipper", P.skipper, 2, 0, "days") + barRow("Night hours", P.night, 8, 0, "hours") +
       '<p class="note">The course also requires Day Skipper motor handling and navigation to Coastal Skipper &amp; Yachtmaster Offshore shorebased standard. Confirm your practical skills with the training centre.</p></div>';
 
     h += '<form class="card" id="logForm" novalidate><h2>' + (editing ? 'Edit trip' : 'Add a day or a trip') + '</h2><div class="grid2"><div class="field"><label class="lab" for="lgDate">Date</label><input type="date" id="lgDate" value="' + today + '"></div><div class="field"><label class="lab" for="lgRole">Your role throughout this entry</label><select id="lgRole"><option value="crew">Crew</option><option value="skipper">Skipper (sole command throughout)</option><option value="shared">Shared or relief command</option></select></div></div><div class="field"><label class="lab" for="lgRoute">From and to</label><input id="lgRoute" placeholder="Trogir to Maslinica" autocomplete="off"></div><div class="grid3"><div class="field"><label class="lab" for="lgNm">Miles</label><input id="lgNm" type="number" min="0" step="any" inputmode="decimal"></div><div class="field"><label class="lab" for="lgDays">Days</label><input id="lgDays" type="number" min="0" step="any" value="1" inputmode="decimal"></div><div class="field"><label class="lab" for="lgNight">Night hrs</label><input id="lgNight" type="number" min="0" step="any" inputmode="decimal"></div></div><div class="grid2"><div class="field"><label class="lab" for="lgBoat">Boat</label><select id="lgBoat"><option>Sailing catamaran</option><option>Sailing monohull</option><option>Power catamaran</option><option>Other power boat</option><option>Dinghy or other</option></select></div><div class="field"><label class="lab" for="lgNote">Notes</label><input id="lgNote" placeholder="2 stern-to berths, reefed once" autocomplete="off"></div></div><ul class="checks"><li><label><input type="checkbox" id="lgPass"><span>This was one non-stop port-to-port or safe-haven passage</span></label></li></ul>' + qualificationFields() + '<div class="row"><button class="btn go" type="submit">' + (editing ? 'Save trip changes' : 'Add to logbook') + '</button>' + (editing ? '<button type="button" class="btn" data-act="cancelEdit">Cancel</button>' : '') + '<span class="note" id="lgErr" role="alert"></span></div></form>';
     h += '<div class="card"><h2>Entries</h2>';
-    if (!state.log.length) h += '<p class="note">Nothing logged yet. Your first entry will be the guest sail in Stage 1.</p>';
+    if (!state.log.length) h += '<div class="logTitle">'+window.learnArt("journal")+'<p class="note">No trips yet. Choose Add trip to record your first day on the water.</p></div>';
     state.log.slice().sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); }).forEach(function (e) {
-      h += '<div class="entry"><div><b>' + esc(e.route || "Day sail") + '</b> <span class="pill' + (e.role === "skipper" ? " sk" : "") + '">' + (e.role === "skipper" ? "Skipper" : e.role === "shared" ? "Shared command" : "Crew") + "</span></div>" + '<div class="row acts"><button class="link tap" data-act="editLog" data-id="' + esc(e.id) + '">Edit</button><button class="link tap' + (ui.pendingDel === e.id ? " danger" : "") + '" data-act="delLog" data-id="' + esc(e.id) + '">' + (ui.pendingDel === e.id ? "Tap again to delete" : "Delete") + '</button></div><div class="meta num">' + esc(e.date) + " · " + fmt(num(e.nm)) + " nm · " + fmt(num(e.days)) + (num(e.days) === 1 ? " day" : " days") + (num(e.night) ? " · " + fmt(num(e.night)) + " night hrs" : "") + " · " + esc(e.boat || "") + (e.passage ? " · passage" : "") + (e.berths ? " · " + fmt(e.berths) + " stern-to berths" : "") + (e.note ? "<br>" + esc(e.note) : "") + "</div></div>";
+      h += '<div class="entry"><div class="logTitle">'+entryArt(e.boat)+'<div><b>' + esc(e.route || "Day sail") + '</b> <span class="pill' + (e.role === "skipper" ? " sk" : "") + '">' + (e.role === "skipper" ? "Skipper" : e.role === "shared" ? "Shared command" : "Crew") + "</span></div></div>" + '<div class="row acts"><button class="link tap" data-act="editLog" data-id="' + esc(e.id) + '">Edit</button><button class="link tap' + (ui.pendingDel === e.id ? " danger" : "") + '" data-act="delLog" data-id="' + esc(e.id) + '">' + (ui.pendingDel === e.id ? "Tap again to delete" : "Delete") + '</button></div><div class="meta num">' + esc(e.date) + " · " + fmt(num(e.nm)) + " nm · " + fmt(num(e.days)) + (num(e.days) === 1 ? " day" : " days") + (num(e.night) ? " · " + fmt(num(e.night)) + " night hrs" : "") + " · " + esc(e.boat || "") + (e.passage ? " · passage" : "") + (e.berths ? " · " + fmt(e.berths) + " stern-to berths" : "") + (e.note ? "<br>" + esc(e.note) : "") + "</div></div>";
     });
     h += "</div>";
     h += '<div class="card"><h2>Move your progress</h2><p class="note">Progress saves in the browser you use. To carry it between your phone, your laptop, the GitHub copy and the Claude copy, copy the code here and load it on the other one. Loading combines the two: nothing already on this device is lost.</p><div class="row"><button class="btn sm" data-act="copyProgress">Copy progress code</button><span class="note" id="cpMsg" role="status"></span></div><div class="field"><label class="lab" for="impIn">Paste a progress code</label><textarea id="impIn" rows="3" spellcheck="false" autocomplete="off"></textarea></div><div class="row"><button class="btn sm" data-act="importProgress">Load and combine</button><span class="note" id="impMsg" role="alert"></span></div></div>';
@@ -1353,10 +1361,17 @@
   }
   function renderCoach() {
     if(!window.claude || typeof window.claude.use!=="function"){
-      $("#view-coach").innerHTML='<h1>Study coach</h1><p class="lede">Live answers are available in the Claude edition. You can use these study tools here, even offline.</p><div class="tools"><button class="btn go" data-act="review" data-id="5">Review five questions</button><button class="btn" data-act="flash">Flashcards</button><button class="btn" data-act="lookup">Find a lesson</button></div><div class="card"><h2>Ask a question in Claude</h2><p>Progress does not transfer automatically. Use Logbook → Move your progress to carry it across.</p><a target="_blank" rel="noopener" href="'+esc(CLAUDE_URL)+'">Open Two Hulls in Claude ↗</a></div>';return;
+      const tools = [["review","Review five questions"],["flash","Flashcards"],["lookup","Find a lesson"]];
+      $("#view-coach").innerHTML=seaHeader("coach","Study coach","Review what you’ve learned or look up a lesson. These tools work offline.")+
+        '<div class="studyActions">'+tools.map(([act,title])=>
+          '<button data-act="'+act+'"'+(act==="review"?' data-id="5"':'')+'>'+window.learnArt(act)+'<span>'+title+'</span></button>'
+        ).join("")+'</div>'+
+        '<div class="card"><h2>Ask a question in Claude</h2><p>Live answers are available in the Claude edition. To bring your progress with you, use Logbook → Move your progress.</p><a target="_blank" rel="noopener" href="'+esc(CLAUDE_URL)+'">Open Two Hulls in Claude ↗</a></div>';
+      return;
     }
-    var h = '<div class="stack"><span class="lab">Coach</span><h1>Ask anything, or ask to be tested</h1><p class="lede">The coach knows your plan and your progress. It is Claude answering, so treat it as a knowledgeable tutor and confirm anything legal or safety-critical before relying on it.</p></div>';
-    h += '<div class="chips">' + ["Give me a scenario drill", "Quiz me on what I have read so far", "What should I do this week?", "Explain bura to a beginner", "Critique my plan for Split to Vis", "Sail cat or power cat for me?"].map(function (q) { return '<button class="chip" data-act="quick">' + q + "</button>"; }).join("") + "</div>";
+    var h = seaHeader("coach","Study coach","Ask Claude about your plan or practise a scenario. Confirm legal and safety advice with a qualified instructor.");
+    const ideas=["m3l2","review","journal","m6l3","m8l3","m4l4"];
+    h += '<div class="studyActions prompts">' + ["Give me a scenario drill", "Quiz me on what I have read so far", "What should I do this week?", "Explain bura to a beginner", "Critique my plan for Split to Vis", "Sail cat or power cat for me?"].map(function (q,i) { return '<button data-act="quick">'+window.learnArt(ideas[i])+'<span>' + q + "</span></button>"; }).join("") + "</div>";
     h += '<div class="chat" id="chat" aria-live="polite"></div><form class="ask" id="askForm"><textarea id="askIn" rows="2" placeholder="Why do catamarans struggle to tack?" aria-label="Your question"></textarea><button class="btn go" type="submit" id="askBtn">Send</button></form>';
     $("#view-coach").innerHTML = h;
     var chat = $("#chat");
@@ -1698,8 +1713,7 @@
       if (form && (form.dataset.dirty || ui.editLog)) {
         // Keep the half-filled form: save, then remove just this row and refresh the totals line.
         touch(false); var row = t.closest(".entry"); if (row) row.remove();
-        var lede = $("#view-logbook .lede"), tt = totals();
-        if (lede) lede.textContent = fmt(tt.nm) + " miles · " + fmt(tt.days) + " days · " + fmt(tt.skipper) + " skipper days · " + fmt(tt.night) + " night hours · " + fmt(tt.berths) + " stern-to berths. These totals include every trip.";
+        $(".logTotals").innerHTML = logTotals(totals());
       } else touch();
     },
     quick: function (t) { sendCoach(t.textContent); },

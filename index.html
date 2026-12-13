@@ -708,6 +708,46 @@ h1[tabindex="-1"]:focus{outline:0}
   .toolPicker{font-size:.78rem}
 }
 #view-logbook p,#view-logbook .note{max-width:68ch}
+.seaHeading{position:relative;isolation:isolate;display:flex;align-items:center;min-height:clamp(150px,20vw,208px);padding:clamp(17px,3vw,32px);border-radius:14px;color:var(--white);background:linear-gradient(90deg,var(--navy) 31%,color-mix(in srgb,var(--navy) 83%,transparent) 55%,transparent),url(basin.webp) center/cover}
+.seaHeading>div{width:58%}.seaHeading p{margin:7px 0 0;color:var(--wash);line-height:1.4}
+.seaHeading .moduleArt{width:38%;right:2%;height:100%;top:0}
+.logOverview{background:var(--card);border:1px solid var(--line);border-radius:15px}
+.logOverview .seaHeading{border-radius:14px 14px 0 0}
+.logOverview [role=status]{padding:0 18px 12px;color:var(--stbd)}
+.logTotals{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px 8px;margin:0;padding:18px clamp(12px,3vw,32px)}
+.logTotals div{display:flex;flex-direction:column-reverse;justify-content:flex-end}
+.logTotals dd{margin:0;font:600 clamp(1.45rem,3vw,2rem)/1.2 var(--body);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.logTotals dt{font-size:.94rem;color:var(--ink2)}
+.logTitle{display:flex;align-items:center;gap:12px;min-width:0;overflow-wrap:anywhere}
+.logTitle .lessonArt{flex:0 0 84px;width:84px}
+.entry .meta{overflow-wrap:anywhere;margin-top:6px}
+.studyActions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.studyActions button{display:grid;grid-template-rows:auto 1fr;align-items:center;overflow:hidden;cursor:pointer;background:var(--card);border:1px solid var(--line);color:var(--ink);padding:0;border-radius:12px;font:600 1.08rem/1.25 var(--body)}
+.studyActions button:hover,.studyActions button:focus-visible{border-color:var(--magenta);outline:2px solid var(--magenta);outline-offset:1px}
+.studyActions .lessonArt{border-radius:0;aspect-ratio:auto;height:clamp(94px,14vw,144px)}
+.studyActions button>span:last-child{padding:14px 10px}
+.studyActions.prompts{gap:8px}
+.studyActions.prompts button{display:flex;text-align:left;font-size:.96rem}
+.studyActions.prompts .lessonArt{width:68px;flex:none;height:100%;min-height:62px;display:grid;place-items:center}
+@media(max-width:680px){
+  .logTotals{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .logTotals dt{font-size:.88rem}
+  .seaHeading>div{width:62%}.seaHeading p{font-size:.96rem}
+  .seaHeading .moduleArt{right:1%;width:39%}
+  .entry{grid-template-columns:minmax(0,1fr)}.entry .meta{grid-row:2}
+  .logTitle .lessonArt{width:68px;flex-basis:68px}
+  .studyActions{grid-template-columns:1fr;gap:10px}
+  .studyActions button{display:flex;text-align:left}
+  .studyActions .lessonArt{width:34%;height:76px;flex:none}
+  .studyActions.prompts{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .studyActions.prompts button{flex-direction:column;align-items:stretch}
+  .studyActions.prompts .lessonArt{width:100%;height:48px;min-height:0}
+  .studyActions.prompts button>span:last-child{padding:8px}
+}
+@media print{
+  .logOverview .seaHeading{background:none;color:inherit;min-height:0;padding:8px}
+  .logOverview .seaHeading p{color:inherit}.logOverview .courseArt,.logTitle .courseArt{display:none}
+}
 #view-logbook h2,#view-plan .card h2,#view-coach .card h2{font-size:1.32rem}
 </style>
 </head>

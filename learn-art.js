@@ -38,6 +38,9 @@
   const chart=coast+route("M21 90L81 61 134 17")+dot(21,90,4)+dot(81,61,4)+dot(134,17,4);
   const arcs=path("M-39 0A39 39 0 1 1 39 0M-29 0A29 29 0 1 1 29 0",mint,2);
   const covers={
+    logbook:path("M9 54Q3 41 17 31T28 14Q32 3 51 9T49 26Q35 28 34 42T9 54ZM111 83Q105 72 123 67T136 49Q147 39 153 54T143 77Q131 78 127 89T111 83Z",wood,2,"var(--coastFill)")+
+      path("M9 64Q38 60 41 42T57 30T64 9M99 82Q95 68 116 61T130 47",mint,1.6)+route("M9 85Q57 89 85 50T147 12")+dot(9,85,4)+dot(147,12,4)+boat(83,50,38,1.12),
+    coach:at(40,54,1.05,documentIcon,-14)+route("M61 81L116 17")+at(107,48,1.18,compass),
     m1:at(79,50,1.14,arcs,40)+boat(80,50,24,1.12)+path("M50 40H20M107 63H140",white,1.6)+dot(20,40,3)+dot(140,63,3),
     m2:wind(32,35,20)+at(93,52,1.18,sail)+at(94,90,1.4,ripples),
     m3:berth+boat(80,42,0,.92)+arrow(29,46,90,.7)+arrow(131,46,90,.7),
@@ -50,6 +53,12 @@
     m10:speeding(88,44,48,1.12)+at(33,26,.62,ripples)
   };
   const scenes={
+    review:at(48,49,1.12,documentIcon,-9)+at(112,54,.91,sail),
+    flash:at(62,46,.94,documentIcon,-16)+at(96,54,.99,documentIcon,12),
+    lookup:chart+dot(92,40,25,ink,white,5)+path("M111 59L135 83",gold,9)+boat(92,40,28,.49),
+    sailLog:wind(36,36,19)+boat(99,49,26,1.1),
+    motorLog:speeding(82,45,56,1.1),
+    journal:at(52,52,1,documentIcon,-10)+at(116,45,.74,sun)+at(110,76,.86,ripples),
     rope:'<image href="rope.webp" x="0" y="0" width="160" height="100"/>',
     m1l1:boat(80,50)+dot(50,34,6,"var(--rescue)",white,2)+dot(110,34,6,"var(--starLamp)",white,2),
     m1l2:at(80,52,1.19,sail),m1l3:at(53,49,1,gauge)+at(113,48,1,wrench),
