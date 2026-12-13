@@ -44,7 +44,7 @@
 html{-webkit-text-size-adjust:100%;overflow-x:clip}
 body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.5 var(--body);padding-bottom:calc(76px + env(safe-area-inset-bottom));overflow-x:clip}
 h1,h2,h3{font-family:var(--display);font-weight:500;font-style:italic;text-wrap:balance;margin:0;letter-spacing:-.01em}
-h1{font-size:2.1rem;line-height:1.08}
+h1{font-style:normal;font-size:2.1rem;line-height:1.08}
 h2{font-size:1.5rem;line-height:1.15}
 h3{font-size:1.2rem;line-height:1.2}
 p{margin:0}
@@ -71,7 +71,7 @@ main{max-width:720px;margin:0 auto;padding:18px 16px 24px}
 .lede{color:var(--ink2);max-width:60ch}
 
 .card{background:var(--card);border:1px solid var(--line);border-radius:5px;padding:14px;display:flex;flex-direction:column;gap:10px;min-width:0}
-.card.key{border-color:var(--magenta);border-left-width:4px}
+.card.key{border-color:var(--magenta);background:color-mix(in srgb,var(--wash) 14%,var(--card))}
 
 .stats{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);border-radius:5px;background:var(--card)}
 .stats div{padding:10px 8px;border-left:1px solid var(--line);min-width:0}
@@ -317,7 +317,7 @@ main{padding-top:24px}.view:not(#view-home){max-width:940px;margin:auto}
 .horizon{position:relative;isolation:isolate;overflow:hidden;border-radius:18px;background:var(--navy);color:var(--white);padding:clamp(24px,3.4vw,52px)}
 .horizon img,.horizon:before{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:65% 55%;z-index:-2}
 .horizon:before{content:"";background:linear-gradient(90deg,var(--navy),transparent 86%);z-index:-1}
-.horizon h1{font-size:clamp(2.5rem,4.6vw,4.5rem);line-height:1;margin:17px 0 10px}
+.horizon h1{font-size:clamp(2.5rem,4.6vw,4.5rem);line-height:1;margin:0 0 10px}
 .eyebrow{font:600 .81rem var(--body);letter-spacing:.11em;color:var(--magenta)}
 .horizon .eyebrow{color:var(--foam)}.horizon p{font-size:1.1rem}
 .horizon .btn{margin-top:24px;background:var(--foam);color:var(--navy);border:0;padding:13px 22px;font-weight:600}
@@ -403,7 +403,7 @@ h1[tabindex="-1"]:focus{outline:0}
 .horizon:before{background:linear-gradient(90deg,color-mix(in srgb,var(--navy) 95%,transparent),transparent 78%)}
 .horizon .btn:focus-visible{outline-color:var(--foam)}
 @media(max-width:959px){.syllabus{display:none}.simwrap .row:has(#focusSim){order:-1}.simwrap.focusmap>.row:has(#focusSim){order:-1}.lesson .body{font-size:1.07rem}}
-@media(max-width:620px){.horizon img{object-position:35% 50%}.horizon:before{background:linear-gradient(90deg,var(--navy),transparent 95%)}.horizon h1{max-width:75%;font-size:2.1rem}.horizon p{max-width:18ch}.horizon .eyebrow{font-size:.65rem}.horizon .btn{padding:11px 16px}.simwrap .eng .col{gap:4px;grid-template-columns:4.2rem 1fr}.simwrap .eng .col>div{gap:3px}.simwrap .eng button{font-size:.84rem}}
+@media(max-width:620px){.horizon img{object-position:35% 50%}.horizon:before{background:linear-gradient(90deg,var(--navy),transparent 95%)}.horizon h1{max-width:75%;font-size:2.1rem}.horizon p{max-width:18ch}.horizon .btn{padding:11px 16px}.simwrap .eng .col{gap:4px;grid-template-columns:4.2rem 1fr}.simwrap .eng .col>div{gap:3px}.simwrap .eng button{font-size:.84rem}}
 @media(max-width:375px){.simwrap .eng .col>span{font-size:.65rem}.simwrap .eng .col{grid-template-columns:3.85rem 1fr}.simwrap .eng button{font-size:.8rem;padding-inline:2px}.deckstats span{font-size:.72rem}.sectionhead h2{font-size:1.36rem}}
 @media(orientation:landscape) and (max-height:540px){.simwrap.focusmap{display:grid;grid-template-columns:44% 1fr;gap:6px}.simwrap.focusmap>*{grid-column:2}.simwrap.focusmap canvas#sim{grid-column:1;grid-row:1/7;max-width:min(100%,95dvh);justify-self:center}}
 .studyAside select{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--card);min-width:0;max-width:100%}
@@ -439,7 +439,7 @@ h1[tabindex="-1"]:focus{outline:0}
 .simwrap .camera .btn{font:600 .9rem var(--body);padding:10px 14px;border-color:var(--line);background:var(--glass);border-radius:8px}
 .simwrap .camera .btn:hover{background:var(--foam);color:var(--navy)}
 .simControls{display:flex;flex-direction:column;gap:14px;width:100%;padding:10px 8px 6px 0;min-width:0}
-.simControls h3{font:600 1.36rem/1.2 var(--body)}
+.simControls h2{font:600 1.36rem/1.2 var(--body)}
 .simControls>.lab{display:flex;justify-content:space-between;align-items:center;font:500 1rem var(--body)}
 .simControls #scenario{flex:1;margin-left:16px;background:var(--glass);color:var(--white);border-color:var(--line)}
 .simControls #inst{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border-block:1px solid var(--line);padding:14px 0}
@@ -456,7 +456,7 @@ h1[tabindex="-1"]:focus{outline:0}
 .simControls .runRecord,.simControls .guide{border-top:1px solid var(--line);padding-top:9px}
 .simControls details[open] summary{margin-bottom:8px}
 #view-practice .focusmap{align-items:center;border-radius:0;align-content:center}
-.focusmap .simControls>details,.focusmap .simControls>.field,.focusmap .simControls>.lab,.focusmap .simControls>.row,.focusmap .simControls h3{display:none}
+.focusmap .simControls>details,.focusmap .simControls>.field,.focusmap .simControls>.lab,.focusmap .simControls>.row,.focusmap .simControls h2{display:none}
 .focusmap .camera canvas#sim{max-width:min(100%,calc((100dvh - 100px)*1.0625))}
 @media(min-width:960px){.focusmap .camera{align-items:center}.focusmap .camera .row{width:100%;justify-content:center}}
 @media(max-width:959px){
@@ -466,7 +466,7 @@ h1[tabindex="-1"]:focus{outline:0}
   .toolPicker{display:block;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 4px;max-width:100%;font-size:.85rem}
   #view-practice .simwrap{gap:10px;padding:12px;align-items:center}
   .simControls{padding:0;gap:9px}.simControls .eng .col>span{font-size:.69rem}
-  .simControls h3{display:none}.simControls #inst{padding:8px 0}.simControls #scenario{padding:7px}
+  .simControls h2{display:none}.simControls #inst{padding:8px 0}.simControls #scenario{padding:7px}
   .simwrap .camera{gap:9px}.simwrap .camera .row .btn{font-size:.83rem;padding:9px 13px}
   .simwrap .camera canvas#sim{max-width:min(100%,46svh)}
   .simwrap .camera .row{width:100%;max-width:490px;align-self:center}
@@ -588,8 +588,8 @@ h1[tabindex="-1"]:focus{outline:0}
 .courseModule[data-mod="m8"] summary:before{background:linear-gradient(90deg,var(--navy) 40%,rgba(8,38,53,.88)),url(basin.webp) center/cover}
 .courseModule[data-mod="m8"] .moduleArt path:first-child{fill:none}
 .courseModule summary:focus-visible{outline:3px solid var(--foam);outline-offset:-4px}
-.moduleInfo{width:59%}.moduleNo{font:600 .79rem var(--body);letter-spacing:.13em;color:var(--foam)}
-.moduleInfo h3{font:500 clamp(1.48rem,3vw,2rem)/1.12 var(--display);margin:5px 0;color:var(--white)}
+.moduleInfo{width:59%}.moduleNo{font:600 .79rem var(--body);display:block;margin-bottom:7px;color:var(--foam)}
+.moduleInfo h2{font:500 clamp(1.48rem,3vw,2rem)/1.12 var(--display);margin:5px 0;color:var(--white)}
 .moduleInfo .sub{color:var(--wash);font-size:.97rem}
 .moduleStats{justify-content:flex-start;gap:8px 12px;margin-top:14px;font-size:.85rem;font-variant-numeric:tabular-nums}
 .segments{width:90px;display:flex;gap:3px}.segments i{flex:1;height:5px;background:var(--white);opacity:.34;border-radius:3px}
@@ -655,9 +655,9 @@ h1[tabindex="-1"]:focus{outline:0}
 #tool .sit.checkDeck{padding:18px;gap:12px}
 #tool .sit.checkDeck>*{margin:0}
 #tool .sit.checkDeck>svg{margin:auto}
-#tool .script{background:var(--navy);color:var(--wash);border-left:5px solid var(--lagoon);border-radius:10px;padding:18px;overflow-wrap:anywhere}
+#tool .script{background:var(--navy);color:var(--wash);border-radius:10px;padding:18px;overflow-wrap:anywhere}
 #tool[data-practice=fuel]>.card>.stack:first-child,#tool[data-practice=mayday]>.card>.stack:first-child{background:linear-gradient(90deg,var(--navy),rgba(8,38,53,.78)),url(basin.webp) center/cover;padding:18px;border-radius:12px;color:var(--white);--ink2:var(--wash)}
-#tool[data-practice=fuel] .stack h3,#tool[data-practice=mayday] .stack h3,.knotCard h3{font-size:1.6rem}
+#tool[data-practice=fuel] .stack h2,#tool[data-practice=mayday] .stack h2,.knotCard h2{font-size:1.6rem}
 .knotIntro{display:grid;gap:12px;margin-bottom:16px}.knotIntro .row{justify-content:space-between}
 #findKnot{min-height:44px;min-width:0;max-width:100%;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:9px;padding:6px}
 .knotCard{margin-bottom:18px;scroll-margin-top:84px;gap:16px}
@@ -690,7 +690,7 @@ h1[tabindex="-1"]:focus{outline:0}
   #view-practice .practiceTop{display:flex;flex-direction:row;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px}
   #view-practice .practiceTop .lab{display:none}
   #view-practice .practiceTop h1{font-size:clamp(1.35rem,5.8vw,1.85rem)}
-  .practiceRail{display:flex;overflow-x:auto;scroll-snap-type:x proximity;gap:7px;scrollbar-width:thin}
+  .practiceRail{display:flex;overflow-x:auto;scroll-padding-inline:8px;padding-inline:8px;scroll-snap-type:x proximity;gap:7px;scrollbar-width:thin}
   .practiceRail button{flex:none;width:calc((100% - 14px)/3);scroll-snap-align:start;font-size:.8rem}
   .practiceRail .lessonArt{height:46px}.practiceRail button>span:last-child{padding:5px 0}
   #view-practice{gap:9px}
@@ -707,6 +707,8 @@ h1[tabindex="-1"]:focus{outline:0}
   .practiceRail button{font-size:.74rem}
   .toolPicker{font-size:.78rem}
 }
+#view-logbook p,#view-logbook .note{max-width:68ch}
+#view-logbook h2,#view-plan .card h2,#view-coach .card h2{font-size:1.32rem}
 </style>
 </head>
 <body>
