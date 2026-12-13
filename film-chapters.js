@@ -314,5 +314,89 @@ window.FILM_CHAPTERS = [
       "If you suspect dragging, alert the crew and act before you run out of room. If you can’t confirm a secure set, recover the anchor safely and choose another spot.",
       "Once secure, set an anchor alarm for the expected swing and keep a lookout. Recheck when wind or current changes. An alarm helps the watch. It doesn’t replace it."
     ]
+  },
+  {
+    "title": "Tack or gybe?",
+    "id": "m2l3",
+    "movie": "decisions-skills",
+    "start": 0,
+    "end": 36.8,
+    "question": "The stern will pass through the wind. Before turning, what should you confirm?",
+    "options": [
+      "The bow is pointing directly into the wind",
+      "The crew is clear of the moving gear and ready",
+      "Everyone is standing beside the traveller"
+    ],
+    "correct": 1,
+    "why": "This is a gybe. Control the boom and keep people clear of its path, the mainsheet and the traveller.",
+    "lines": [
+      "Watch the wind arrows. They point down the screen. Our catamaran is sailing across the wind at an angle. Which end of the boat will cross the wind first?",
+      "In a tack, the bow turns through the wind. Watch the front pass through the arrows. The wind now comes from the opposite side.",
+      "Now start downwind. In a gybe, it’s the stern that crosses the wind. Watch the highlighted area where the boom can sweep across the deck.",
+      "Before a planned gybe, warn the crew. Check everyone is clear of the boom, the traveller and the path of the mainsheet. Wait for a reply. Practise controlling the boom with an instructor, using your boat’s procedure."
+    ]
+  },
+  {
+    "title": "Crossing under power",
+    "id": "m4l3",
+    "movie": "decisions-skills",
+    "start": 36.8,
+    "end": 78.267,
+    "question": "Two ordinary powerboats are crossing in sight in open water with collision risk. The other is to starboard. What should you do?",
+    "options": [
+      "Take early, substantial action to keep clear",
+      "Hold course because you can see their port side",
+      "Wait until the other vessel changes course"
+    ],
+    "correct": 0,
+    "why": "You are the give-way vessel in this crossing. Avoid crossing ahead if circumstances allow and check that your action is effective.",
+    "lines": [
+      "Two ordinary power-driven boats are in sight of each other in open water. Neither is overtaking. Their courses cross and there’s a risk of collision.",
+      "You’re on the boat heading up the screen. Look to starboard, your right. The other boat is on that side. Which vessel must keep clear?",
+      "Yours. Act early and make your action obvious. Avoid crossing ahead if circumstances allow. Here there’s clear water to starboard, and our change of course takes us behind the other boat.",
+      "Keep checking until finally past and clear. This example is not an automatic turn to copy. A vessel detected only by radar in restricted visibility calls for a different assessment."
+    ]
+  },
+  {
+    "title": "Reading Region A buoys",
+    "id": "m5l4",
+    "movie": "decisions-skills",
+    "start": 78.267,
+    "end": 118.467,
+    "question": "You leave by the same channel, opposite the charted direction of buoyage. Where are the ordinary red lateral marks?",
+    "options": [
+      "To port",
+      "On either side depending on the tide",
+      "To starboard"
+    ],
+    "correct": 2,
+    "why": "In Region A red is to port in the conventional direction. Travelling in the opposite direction reverses the side.",
+    "lines": [
+      "This is a simplified channel in Croatia. The chart shows the conventional direction of buoyage going up the screen, into the harbour. Check that direction before you use the colours.",
+      "Following that direction in Region A, leave the red lateral marks to port and the green marks to starboard. Follow our boat through the channel.",
+      "Now imagine leaving along the same route. The buoys haven’t moved, but the boat has turned around. Which colour will you see on your starboard side?",
+      "Red. You’re travelling opposite the direction of buoyage. Red is now to your right as you face the bow. These are ordinary lateral marks, not a rule for every buoy you see."
+    ]
+  },
+  {
+    "title": "Person overboard: first decisions",
+    "id": "m7l2",
+    "movie": "decisions-skills",
+    "start": 118.467,
+    "end": 162.533,
+    "question": "A crew member marks the position after someone falls overboard. What has the plotter mark alone done?",
+    "options": [
+      "Requested outside help",
+      "Recorded a location",
+      "Tracked the person’s movement"
+    ],
+    "correct": 1,
+    "why": "A position mark is not a distress call. Keep sight of the person and alert rescuers without delay.",
+    "lines": [
+      "Someone falls overboard. Shout, person overboard! Are they still attached by a tether, or have they separated from the boat? This distinction matters immediately.",
+      "If still attached, stop the boat’s movement through the water immediately using the method you’ve practised. Keep their airway clear of the water. Alert rescuers at the first safe opportunity.",
+      "If separated, keep them in sight and throw flotation. With crew available, one person points continuously while another sends the distress alert immediately and the helm controls the boat.",
+      "Mark the position on the chart plotter. That mark records a location. It does not call for help. The person may drift away from it. Keep watching them, and practise recovery with an instructor."
+    ]
   }
 ];

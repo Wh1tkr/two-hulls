@@ -26,8 +26,8 @@ window.PHOTOS = {
   "src": "photos/m1l4.webp",
   "w": 1080,
   "h": 720,
-  "cap": "Same wind: the monohull leans, the catamaran stays flat and gives no warning.",
-  "alt": "Two sailboats sailing side by side in the same fresh breeze on the Adriatic: on the left a monohull sailboat heeling (leaning) clearly over, on the right a modern white cruising sailing catamaran sailing completely flat and upright."
+  "cap": "The monohull heels more than the catamaran. On a catamaran, don’t wait for a noticeable lean before reducing sail.",
+  "alt": "On the left, a monohull leans to one side. On the right, a white sailing catamaran sits nearly level."
  },
  "m2l1": {
   "src": "photos/m2l1.webp",
@@ -55,7 +55,7 @@ window.PHOTOS = {
   "w": 1080,
   "h": 720,
   "cap": "Telltales streaming straight back mean the sail is set right.",
-  "alt": "Close-up from the cockpit of the front edge of a white headsail with three short red and green ribbons (telltales) streaming straight back along both sides of the sail, sea and sky behind."
+  "alt": "Three pairs of red and green ribbons (telltales) stream straight back from the front edge of a white headsail."
  },
  "m2l5": {
   "src": "photos/m2l5.webp",
@@ -166,8 +166,8 @@ window.PHOTOS = {
   "src": "photos/m5l6.webp",
   "w": 1080,
   "h": 720,
-  "cap": "Almost no tide in the Adriatic: just a thin band on the quay.",
-  "alt": "A Croatian stone town quay at the water's edge, the sea calm and almost touching the top of the quay, only a thin band of dark algae a few centimetres high on the stone showing how little the water level changes."
+  "cap": "A waterline mark alone won’t tell you the tidal range. Check local tides and currents before planning your arrival.",
+  "alt": "A dark band of algae runs along a stone quay just above the water."
  },
  "m5l5": {
   "src": "photos/m5l5.webp",
@@ -236,8 +236,8 @@ window.PHOTOS = {
   "src": "photos/m7l3.webp",
   "w": 1080,
   "h": 720,
-  "cap": "Check the radio’s displayed position and time. A DSC distress alert can include position when the radio has it.",
-  "alt": "Close-up of a hand holding the handset of a marine VHF radio at a boat's navigation desk, the radio's red distress button visible under its protective cover."
+  "cap": "The screen here is blank. Before departure, turn on the VHF radio and check that it shows the correct position and time.",
+  "alt": "A hand holds a VHF microphone beside a radio with a blank screen. The clear cover over the red distress button is raised."
  },
  "m7l4": {
   "src": "photos/m7l4.webp",

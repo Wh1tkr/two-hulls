@@ -173,12 +173,12 @@
       ln(24, 58, 32, 58, "m", 3) + ln(24, 162, 32, 162, "m", 3) + tx(6, 110, "RUDDERS", "tl cm") + ln(28, 100, 28, 64, "m", .7) + ln(28, 116, 28, 156, "m", .7) +
       '<rect x="80" y="50" width="34" height="16" class="fc"/>' + tx(97, 61, "FUEL", "tl", "middle") +
       '<rect x="80" y="154" width="34" height="16" class="fc"/>' + tx(97, 165, "FUEL", "tl", "middle") +
-      '<rect x="150" y="50" width="38" height="16" class="fc"/>' + tx(169, 61, "HOLDING", "tl", "middle") +
+      '<rect x="140" y="50" width="52" height="16" class="fc"/>' + tx(166, 61, "HOLDING", "tl", "middle") +
       '<rect x="214" y="154" width="38" height="16" class="fc"/>' + tx(233, 165, "WATER", "tl", "middle") +
       '<rect x="214" y="50" width="38" height="16" class="fc"/>' + tx(233, 61, "WATER", "tl", "middle") +
       '<rect x="112" y="118" width="58" height="18" class="fk"/>' + tx(141, 130, "BATTERIES", "tl cc", "middle") +
       tx(180, 100, "SALOON", "tt", "middle") +
-      '<circle cx="300" cy="110" r="7" class="fc sk" style="stroke-width:1.4"/>' + tx(286, 132, "WINDLASS", "tl", "end") +
+      '<circle cx="300" cy="110" r="7" class="fc sk" style="stroke-width:1.4"/>' + ln(292, 114, 260, 128, "2", .8) + tx(257, 132, "WINDLASS", "tl", "end") +
       [[132, 58], [200, 58], [132, 162], [196, 162], [268, 58], [268, 162]].map(function (p) { return '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="4" class="fm"/>'; }).join("") +
       '<circle cx="196" cy="205" r="4" class="fm"/>' + tx(204, 209, "SEACOCK: a valve through the hull", "ts"))
   }, {
@@ -239,7 +239,7 @@
       var a = p[0] * Math.PI / 180, x = cx + R * Math.sin(a), y = cy - R * Math.cos(a), ab = Math.abs(p[0]);
       var b = Math.min(0.97, Math.max(0.12, Math.sin(Math.min(80, (ab - 30) * 0.6) * Math.PI / 180)));
       g += cat(x, y, p[0], 0.5, { boom: p[0] > 0 ? b : -b });
-      if (p[2]) { var lx = cx + (R + 30) * Math.sin(a), ly = cy - (R + 22) * Math.cos(a); if (ab === 90) lx += p[0] > 0 ? -13 : 13; g += tx(lx, ly + 3, p[1], "tl", p[0] === 180 ? "middle" : p[0] > 0 ? "start" : "end"); }
+      if (p[2]) { var lx = cx + (R + 30) * Math.sin(a), ly = cy - (R + 22) * Math.cos(a); if (ab === 90) { lx = p[0] > 0 ? 315 : 45; ly -= 18; } g += tx(lx, ly + 3, p[1], "tl", ab === 90 || p[0] === 180 ? "middle" : p[0] > 0 ? "start" : "end"); }
     });
     return { cap: "The wind blows down the page. Turn away from it and the sails (magenta) go further out. A catamaran's no-go zone is a little wider than a monohull's.", svg: svg(262, "Points of sail around the wind", g) };
   })()];
@@ -367,9 +367,9 @@
     svg: svg(130, "Six departure steps",
       G.chevrons(["FORECAST|+ PLAN B", "WOBBLE|ENGINES WARM", "HATCHES, STOW|SHORE POWER OFF", "BRIEF|THE CREW", "DROP LAZY|LINE, LET SINK", "STERN LINES|OFF, GO"], 8, 52, 3))
   }, {
-    cap: "Coming back: call the marina on VHF, usually channel 17 in Croatia, and arrive with daylight to spare.",
+    cap: "Confirm the marina’s working channel before arrival. Channel 17 is listed for ACI marinas. Allow daylight to spare.",
     svg: svg(70, "Arrival steps",
-      G.chevrons(["CALL MARINA|VHF CH 17", "SAILS DOWN|OUTSIDE", "FENDERS|+ LINES READY", "IN WITH|DAYLIGHT"], 8, 52, 4))
+      G.chevrons(["CALL MARINA|CHECK VHF", "SAILS DOWN|OUTSIDE", "FENDERS|+ LINES READY", "IN WITH|DAYLIGHT"], 8, 52, 4))
   }];
 })();
 (function () {
@@ -393,8 +393,8 @@
     }
     g += pa("M104 74l12 12M116 74l-12 12", "sp", 2.4) + tx(116, 66, "MEET HERE", "tl cp");
     g += tx(90, 222, "STEADY BEARING", "tl", "middle") + tx(90, 234, "= risk of collision: act early", "ts", "middle");
-    g += tx(270, 222, "BEARING CHANGING", "tl", "middle") + tx(270, 234, "= she passes ahead of you", "ts", "middle");
-    g += tx(8, 20, "YOU", "tl cm") + dot(34, 16, "m") + tx(44, 20, "OTHER VESSEL", "tl") + dot(116, 16, "k");
+    g += tx(270, 222, "BEARING CHANGING", "tl", "middle") + tx(270, 234, "Here she passes ahead. Keep watch.", "ts", "middle");
+    g += tx(8, 20, "YOU", "tl cm") + dot(38, 16, "m") + tx(50, 20, "OTHER VESSEL", "tl") + dot(139, 16, "k");
     return { cap: "Line the other vessel up against part of your own boat, such as a shroud. If she stays lined up while getting closer, you are on a collision course.", svg: svg(240, "Steady versus changing bearing over four time steps", g) };
   })()];
 
@@ -428,7 +428,7 @@
   }];
 
   F.m4l4 = [(function () {
-    var rows = [["NOT UNDER COMMAND", "broken down", "nuc"], ["RESTRICTED IN ABILITY TO MANOEUVRE", "dredger, diving boat", "ram"], ["CONSTRAINED BY DRAUGHT", "deep ship in a channel", "cbd"], ["FISHING", "with nets or trawl", "fish"], ["SAILING", "under sail alone", "sail"], ["POWER-DRIVEN", "including motorsailing", "pow"]];
+    var rows = [["NOT UNDER COMMAND", "unable to manoeuvre as required", "nuc"], ["RESTRICTED IN ABILITY TO MANOEUVRE", "dredger, diving boat", "ram"], ["CONSTRAINED BY DRAUGHT", "deep ship in a channel", "cbd"], ["FISHING", "with nets or trawl", "fish"], ["SAILING", "under sail alone", "sail"], ["POWER-DRIVEN", "Cone only when using sails and engine", "pow"]];
     var g = G.water(250) + '<rect x="16" y="20" width="48" height="212" rx="5" class="mark-inset"/>' + tx(40, 16, "DAY SHAPE", "tl c2", "middle");
     rows.forEach(function (rw, i) {
       var y = 40 + i * 35, x = 40, b = B.blk;
@@ -438,7 +438,7 @@
       if (rw[2] === "ram") g += '<circle cx="' + x + '" cy="' + (y - 11) + '" r="3.6"' + fill(b) + '/><path d="M' + x + " " + (y - 5) + "l4 5 -4 5 -4 -5z\"" + fill(b) + '/><circle cx="' + x + '" cy="' + (y + 11) + '" r="3.6"' + fill(b) + "/>";
       if (rw[2] === "cbd") g += '<rect x="' + (x - 4) + '" y="' + (y - 9) + '" width="8" height="18"' + fill(b) + "/>";
       if (rw[2] === "fish") g += '<path d="M' + (x - 5) + " " + (y - 10) + "h10l-5 10z M" + (x - 5) + " " + (y + 10) + "h10l-5 -10z\"" + fill(b) + "/>";
-      if (rw[2] === "pow") g += '<path d="M' + (x - 5) + " " + (y - 6) + 'h10l-5 10z"' + fill(b) + "/>" + tx(x, y + 14, "if sails up", "ts", "middle");
+      if (rw[2] === "pow") g += '<path d="M' + (x - 5) + " " + (y - 6) + 'h10l-5 10z"' + fill(b) + "/>";
     });
     g += tx(175, 241, "IDENTIFY THE SHAPE, THEN APPLY THE RULES", "ts", "middle");
 
@@ -540,7 +540,7 @@
     g += tx(282, 128, "EAST", "tl") + tx(282, 140, "points apart", "ts") + tx(282, 152, "(an egg)", "ts");
     g += tx(198, 222, "SOUTH: pass south", "tl") + tx(198, 234, "cones both down", "ts");
     g += tx(78, 128, "WEST", "tl", "end") + tx(78, 140, "points together", "ts", "end") + tx(78, 152, "(a wine glass)", "ts", "end");
-    g += '<rect x="327" y="206" width="12" height="24"' + fill(B.blk) + '/><rect x="327" y="214" width="12" height="8"' + fill(B.red) + '/><circle cx="333" cy="200" r="3.6"' + fill(B.blk) + '/><circle cx="333" cy="191" r="3.6"' + fill(B.blk) + "/>";
+    g += '<rect x="322" y="183" width="22" height="50" rx="4" class="mark-inset"/><rect x="327" y="206" width="12" height="24"' + fill(B.blk) + '/><rect x="327" y="214" width="12" height="8"' + fill(B.red) + '/><circle cx="333" cy="200" r="3.6"' + fill(B.blk) + '/><circle cx="333" cy="191" r="3.6"' + fill(B.blk) + "/>";
     g += tx(352, 176, "ISOLATED DANGER", "tl", "end") + tx(352, 244, "sits on the hazard", "ts", "end");
     return { cap: "Cardinal marks are yellow and black and name the side of safe water. The two cones on top tell you which one you are looking at, even at a distance.", svg: svg(250, "Four cardinal marks around a danger, plus an isolated danger mark", g) };
   })()];
@@ -592,9 +592,9 @@
     [6, 9, 12, 15, 18, 21].forEach(function (h) { g += tx(X(h), 184, (h < 10 ? "0" : "") + h + ":00", "ts", "middle"); });
     [0, 10, 20].forEach(function (k) { g += tx(40, Y(k) + 3, k + " kn", "ts", "end"); });
     g += pl(pts.map(function (p) { return [X(p[0]), Y(p[1])]; }), "m", 2.4);
-    g += G.windArrows(320, 38, 135, 1, 0, 22) + tx(300, 30, "FROM NW", "tl", "end");
+    g += G.windArrows(320, 26, -45, 1, 0, 22) + tx(300, 30, "FROM NW", "tl", "end");
     g += tx(190, 204, "ILLUSTRATIVE SUMMER DAY", "tl tiny c2", "middle");
-    return { cap: "The maestral's daily rhythm: calm mornings, building from late morning, strongest in the afternoon, gone by sunset.", svg: svg(210, "Graph of maestral wind speed through a summer day", g) };
+    return { cap: "Illustrative maestral pattern: a light morning breeze builds in the afternoon and often eases in the evening. Check the forecast.", svg: svg(210, "Graph of maestral wind speed through a summer day", g) };
   })()];
 
   F.m6l3 = [{
@@ -638,7 +638,7 @@
     cap: "VHF channels you will use in Dalmatia. Broadcast times and channels change, so check the current Plovput list each season.",
     svg: svg(232, "VHF channel reference card for the Croatian coast",
       '<rect x="4" y="4" width="352" height="224" rx="8" style="fill:#16222c"/>' +
-      [["16", "Distress and calling", "#ff6b5e"], ["70", "DSC digital alerts only, never speak", "#e0b455"], ["67", "Split harbourmaster forecast loop", "#8fe3b0"], ["73", "Šibenik and Dubrovnik forecast", "#8fe3b0"], ["69", "Rijeka forecast", "#8fe3b0"], ["07 21 23 28 81 84", "Split Radio working channels", "#cfe3ee"], ["17", "Most marinas (check the pilot book)", "#cfe3ee"]].map(function (c, i) {
+      [["16", "Distress and calling", "#ff6b5e"], ["70", "DSC digital alerts only, never speak", "#e0b455"], ["67", "Split recording (verify locally)", "#8fe3b0"], ["73", "Dubrovnik (verify locally)", "#8fe3b0"], ["69", "Rijeka (verify locally)", "#8fe3b0"], ["07 21 23 28 81 84", "Split Radio working channels", "#cfe3ee"], ["17", "ACI marinas (confirm locally)", "#cfe3ee"]].map(function (c, i) {
         var y = 32 + i * 28;
         return '<text x="18" y="' + y + '" style="font:600 ' + (c[0].length > 3 ? 11 : 17) + 'px var(--label);fill:' + c[2] + ';letter-spacing:.06em">' + c[0] + '</text><text x="' + (c[0].length > 3 ? 128 : 64) + '" y="' + y + '" style="font:400 11px var(--body);fill:#cfd8de">' + c[1] + "</text>";
       }).join("") + tx(346, 222, "VERIFY EACH SEASON", "tl tiny", "end").replace('class="tl tiny"', 'class="tl tiny" style="fill:#e0b455"'))
@@ -783,12 +783,12 @@
     var stops = [[43.51, 16.44, "Split"], [43.73, 15.89, "Šibenik"], [43.80, 15.30, "Kornati"], [43.40, 16.21, "Šolta"], [43.26, 16.65, "Brač"], [43.17, 16.44, "Hvar"], [43.06, 16.18, "Vis"], [42.96, 17.13, "Korčula"], [42.75, 16.88, "Lastovo"], [42.78, 17.37, "Mljet"], [42.68, 17.94, "Elaphiti"]];
     var pts = stops.map(function (s) { return P(s[0], s[1]); });
     g += pl(pts, "m", 1.8);
-    var off = [[8, -6], [6, -8], [8, 16], [-10, 12], [8, -8], [-6, 14], [-10, 12], [8, -6], [-10, 14], [8, 14], [-2, -12]];
+    var off = [[8, -6], [6, -8], [8, 16], [-10, 12], [8, -8], [-14, -4], [-10, 14], [8, -6], [-10, 14], [-3, 19], [-2, -15]];
     pts.forEach(function (p, i) {
       g += '<circle cx="' + r(p[0]) + '" cy="' + r(p[1]) + '" r="7" class="fm"/>' + tx(p[0], p[1] + 3, (i + 1) + "", "tiny cc", "middle");
       g += tx(p[0] + off[i][0], p[1] + off[i][1], stops[i][2].toUpperCase(), "tl", off[i][0] < 0 ? "end" : "start");
     });
-    g += tx(8, h - 22, "JUNE OR SEPTEMBER:", "tl cm") + tx(8, h - 10, "warm sea, half the boats", "ts") + G.nfn(h);
+    g += tx(8, h - 22, "JUNE OR SEPTEMBER:", "tl cm") + tx(8, h - 10, "often less crowded", "ts") + G.nfn(h);
     return { cap: "One natural two-month loop from Split: north to Šibenik and the Kornati, back through the central islands, south to Korčula, Lastovo and Mljet, then the Elaphiti islands near Dubrovnik before working home.", svg: svg(h, "Map of a two-month island route in Dalmatia", g) };
   })()];
 
@@ -1142,15 +1142,15 @@
     ln(189, 185, 351, 185, '2', 0.8) +
     tx(20, 245, 'Heeling: leaning over', 'ts') +
     tx(20, 263, 'A warning you can feel.', 'ts') +
-    tx(200, 245, 'Stays flat', 'ts') +
-    tx(200, 263, 'Gives no warning.', 'ts') +
+    tx(200, 245, 'Often heels less', 'ts') +
+    tx(200, 263, 'Less warning from heel.', 'ts') +
     '<rect x="8" y="286" width="344" height="43" rx="4" class="fc sm"/>' +
     tx(20, 303, 'Make the sails smaller early', 'tl cm') +
     tx(20, 319, 'when the wind builds.', 'ts');
 
   window.FIGS['m1l4'] = (window.FIGS['m1l4'] || []).concat([{
-    svg: G.svg(338, 'The same gust: a monohull leans as a warning, but a flat catamaran gives no warning', body),
-    cap: 'Heeling gives a warning you can feel, while a flat cat gives none, so make the sails smaller early when the wind builds.'
+    svg: G.svg(338, 'A cruising catamaran can heel less than a monohull in a gust', body),
+    cap: 'A cruising catamaran can give less warning through heel. Reduce sail early according to the boat’s guidance.'
   }]);
 })();
 
@@ -1788,7 +1788,7 @@
     panel(184, 34, 'SAME TACK') +
     tx(268, 70, 'WIND', 'tl c2', 'middle') + ar(268, 77, 268, 98, '2') +
     markedBoat(223, 121, 110, 0.55) + cat(285, 159, 60, 0.6, { boom: 0.55 }) +
-    tx(195, 125, 'A', 'tl cm') + tx(314, 168, 'B', 'tl') +
+    tx(198, 99, 'A', 'tl cm') + tx(314, 168, 'B', 'tl') +
     ar(244, 129, 267, 137, '2', 1.2, true) + ar(304, 148, 325, 136, '2', 1.2, true) +
     tx(268, 193, 'A is nearer the wind', 'ts', 'middle') +
     tx(268, 211, 'A gives way', 'tl cm', 'middle') +
@@ -1916,7 +1916,7 @@
 
   var rows = [
     { y: 82, title: 'Not under command', kind: 'nuc',
-      lights: ['red', 'red'], words: ['Red over red', "Cannot steer"] },
+      lights: ['red', 'red'], words: ['Red over red', "Cannot manoeuvre as required"] },
     { y: 174, title: 'Restricted in ability to manoeuvre', kind: 'ram',
       lights: ['red', 'white', 'red'], words: ['Red, white, red', 'Work limits movement'] },
     { y: 266, title: 'Constrained by draught', kind: 'cbd',
@@ -1933,7 +1933,7 @@
     if (row.kind === 'pow') {
       // m4l5 gives the cone only for boats using sails and engine.
       body += pa('M33 ' + (cy - 10) + 'h14l-7 14Z', 'day-shape') +
-        tx(40, cy + 20, 'If sails up', 'ts', 'middle');
+        tx(40, cy + 35, 'If sails up', 'ts', 'middle');
     } else {
       body += day(cy, row.kind);
     }
@@ -2420,7 +2420,7 @@
 
     ln(256, 184, 256, 204, 'm') +
     tx(16, 222, 'Choose a numbered channel', 'tl cm') +
-    tx(16, 240, 'For the forecast loop near Split, tune to 67.', 'ts') +
+    tx(16, 240, 'Confirm local recordings with the port.', 'ts') +
     tx(16, 258, 'Listen in English and write the forecast down.', 'ts') +
 
     ln(16, 276, 344, 276, 'l') +
@@ -2428,7 +2428,7 @@
     box(16, 312, 142, 58, 'CHANNEL 16', 'Calling and emergencies') +
     ar(165, 341, 195, 341, 'm') +
     box(202, 312, 142, 58, 'WORKING CHANNEL', 'Listen to the warning') +
-    tx(16, 391, 'Warning announced here first', 'ts') +
+    tx(16, 391, 'Listen for announcements', 'ts') +
     tx(202, 391, 'Warning read out here', 'ts') +
     tx(16, 419, 'Confirm channels each season:', 'ts') +
     tx(16, 435, 'check the current Plovput listing.', 'ts');
@@ -2706,13 +2706,13 @@
   }
 
   var body = tx(18, 24, 'PROTECT YOUR NIGHT VISION', 'tl') +
-    tx(18, 46, 'Your eyes take about 20 minutes', 'ts') +
+    tx(18, 46, 'Allow about 30 minutes for your eyes', 'ts') +
     tx(18, 60, 'to adjust to the dark.', 'ts') +
     '<rect x="12" y="78" width="336" height="90" rx="5" class="fc sl"/>' +
     torch(124, true) + ar(100, 124, 127, 124, '2') + eye(124) +
     tx(190, 104, 'RED LIGHT', 'tl cp') +
-    tx(190, 126, 'Keeps your night vision', 'ts') +
-    tx(190, 148, 'Use red lights only.', 'ts') +
+    tx(190, 126, 'Keep task lights dim.', 'ts') +
+    tx(190, 148, 'Shield the lookout.', 'ts') +
     '<rect x="12" y="180" width="336" height="90" rx="5" class="fc sl"/>' +
     torch(226, false) + ar(100, 226, 127, 226, '2') + eye(226) +
     ln(139, 212, 169, 240, 'm', 2) +
@@ -2722,8 +2722,8 @@
     tx(18, 296, 'Dim the screens too.', 'tl');
 
   window.FIGS['m8l2'] = (window.FIGS['m8l2'] || []).concat([{
-    svg: G.svg(312, 'Red light preserves night vision; one bright white light undoes the adjustment to darkness', body),
-    cap: 'Use red lights and dim screens to protect the night vision your eyes take about 20 minutes to develop.'
+    svg: G.svg(312, 'Dim task lights help protect night vision. Bright lights can disrupt it.', body),
+    cap: 'Allow about 30 minutes for night vision. Dim screens and task lights, never the required navigation lights.'
   }]);
 })();
 

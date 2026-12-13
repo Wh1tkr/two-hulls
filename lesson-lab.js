@@ -27,7 +27,7 @@
     m1l4: [
       "A friend says the wind cannot be strong because the cat is still level. What would you check instead?",
       "Think about what the two widely spaced hulls do.",
-      "The wide stance resists leaning. Check the true wind and this boat’s sail reduction guide instead of waiting for a big lean.",
+      "The wide stance resists leaning. Check wind speed and gusts. Use the wind reading specified by this boat’s sail reduction guide instead of waiting for a big lean.",
       "The sails are down in the marina. Can you ignore that same wind?",
       "No. Wind still pushes on the high sides. Allow for sideways drift even without sails."
     ],
@@ -62,7 +62,7 @@
     m2l5: [
       "A crewmate remembers a reefing speed from another cat. What information do you need on this boat?",
       "The boat may feel level even when overloaded.",
-      "Compare true wind and gusts with this boat’s reefing table. Use its own procedure rather than copying a threshold from another boat.",
+      "Check whether this boat’s reefing table uses true wind or apparent wind, the wind felt aboard. Use the matching reading and sailing angle, allow for gusts and reef early.",
       "You see short ties between two reinforced reef corners. Should they carry the pull of the sail?",
       "No. The reinforced corners carry the load. The short ties only gather loose sailcloth."
     ],
@@ -116,7 +116,7 @@
       "The other boat is windward and gives way. On the same tack, position relative to the wind decides. Keep monitoring even when standing on."
     ],
     m4l3: [
-      "You are using the engine with the sail up. An ordinary motorboat crosses from your starboard side in sight in open water. There is collision risk and no overtaking. What is your role?",
+      "Your engine is propelling the boat with the sail up. An ordinary motorboat crosses from your starboard side in sight in open water. There is collision risk and no overtaking. What is your role?",
       "Which source of power is propelling you?",
       "You are power-driven too. Keep clear and avoid crossing ahead if circumstances allow. Check the result of your action.",
       "In fog you detect a contact only by radar on the same side. Does the same crossing assignment apply?",
@@ -137,9 +137,9 @@
       "Assess collision risk. Keep watching, check bearing and distance with all available means, and do not assume the light is stationary."
     ],
     m5l1: [
-      "On a nautical chart your divider span matches three minutes on the nearby latitude scale. What distance does that represent?",
+      "On a Mercator chart your divider span matches three minutes on the nearby latitude scale. About what distance does that represent?",
       "Use the scale on the side of the chart.",
-      "Three nautical miles. One minute of latitude represents one nautical mile.",
+      "About three nautical miles. For this chart measurement, count one nautical mile per minute of latitude.",
       "Your partner used three minutes of longitude on the bottom edge instead. Can you accept the same answer?",
       "No. Longitude spacing changes with latitude. Transfer the span to the nearby latitude scale to measure the distance."
     ],
@@ -265,7 +265,7 @@
     m8l2: [
       "You step outside at night after reading a bright screen. Why is the horizon harder to see?",
       "Eyes need time to adjust to darkness.",
-      "Bright light disrupts night vision. Dim the screens and use suitable red lighting so your eyes can adapt.",
+      "Bright light disrupts night vision. Dim the screens and use a dim task light for reading. Keep the correct navigation lights on.",
       "You see a moving light but no matching AIS target. Can you dismiss it?",
       "No. Not every vessel broadcasts. Keep a visual lookout, check direction and relative movement, and use all available means."
     ],

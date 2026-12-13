@@ -696,7 +696,7 @@
   // Index by the original question, not by its position in a shuffled check.
   const moduleReview={
     m1:["m1l1","m1l2","m1l4","m1l3","m3l2"],m2:["m2l1","m2l3","m2l3","m2l4","m2l5"],
-    m3:["m3l1","m3l3","m3l3","m3l4","m3l4"],m4:["m4l1","m4l2","m4l3","m4l1","m4l5","m4l5"],
+    m3:["m3l1","m3l3","m3l3","m3l4","m3l4"],m4:["m4l1","m4l2","m4l3","m4l3","m4l5","m4l5"],
     m5:["m5l1","m5l4","m5l4","m5l3","m5l5","m5l6"],m6:["m6l3","m6l2","m6l4","m6l4","m6l5","m6l3"],
     m7:["m7l2","m7l2","m7l3","m7l3","m7l4","m7l5"],m8:["m8l1","m8l3","m8l3","m8l3","m8l4","m9l1"],
     m9:["m9l1","m9l2","m9l2","m9l2","m9l4"],m10:["m10l1","m10l2","m10l3","m10l4","m10l2"]
@@ -936,7 +936,7 @@
   var BERTH = { x: 170, quay: 40, L: 76, B: 42, others: [46, 108, 232, 294] };
   function toolEngines(box) {
     var best = cleanBerths();
-    box.innerHTML = '<div class="card simwrap"><h2>Back her in, stern to the quay</h2><canvas id="sim" width="680" height="640" aria-label="Top-down berthing simulator"></canvas><div class="simmsg" id="simmsg" aria-live="polite"></div><div class="eng"><div class="col p"><span>PORT ENGINE</span><div><button data-eng="p" data-v="-1">Astern</button><button data-eng="p" data-v="0" class="on">Neutral</button><button data-eng="p" data-v="1">Ahead</button></div></div><div class="col s"><span>STARBOARD ENGINE</span><div><button data-eng="s" data-v="-1">Astern</button><button data-eng="s" data-v="0" class="on">Neutral</button><button data-eng="s" data-v="1">Ahead</button></div></div></div><div class="field" style="max-width:400px;width:100%;align-self:center"><label class="lab" for="wind">Crosswind from the left: <span id="windv">0</span> knots</label><input type="range" id="wind" min="0" max="20" step="1" value="0"></div><div class="row" style="justify-content:center"><button class="btn sm" data-act="simReset">Start again</button><span class="note num" id="berths">Clean berths: ' + best + '</span></div><p class="note">Practise close-quarters control with twin engines. Settle between the marked boats with both levers in neutral, clear of the quay and nearly still in every direction. Engines stay in gear until you change them, like real levers. Port engine ahead pushes the bow to starboard. Once the stern faces the quay, the controls feel reversed: that confusion is the lesson. Keyboard: Q A Z for port, E D C for starboard.</p></div>';
+    box.innerHTML = '<div class="card simwrap"><h2>Back her in, stern to the quay</h2><canvas id="sim" width="680" height="640" aria-label="Top-down berthing simulator"></canvas><div class="simmsg" id="simmsg" aria-live="polite"></div><div class="eng"><div class="col p"><span>PORT ENGINE</span><div><button data-eng="p" data-v="-1">Astern</button><button data-eng="p" data-v="0" class="on">Neutral</button><button data-eng="p" data-v="1">Ahead</button></div></div><div class="col s"><span>STARBOARD ENGINE</span><div><button data-eng="s" data-v="-1">Astern</button><button data-eng="s" data-v="0" class="on">Neutral</button><button data-eng="s" data-v="1">Ahead</button></div></div></div><div class="field" style="max-width:400px;width:100%;align-self:center"><label class="lab" for="wind">Crosswind from the left: <span id="windv">0</span> knots</label><input type="range" id="wind" min="0" max="20" step="1" value="0"></div><div class="row" style="justify-content:center"><button class="btn sm" data-act="simReset">Start again</button><span class="note num" id="berths">Clean berths: ' + best + '</span></div><p class="note"></p></div>';
     const wrap=$(".simwrap");
     if(!waterPhoto){
       waterPhoto=new Image();waterPhoto.src="basin.webp";
@@ -953,7 +953,10 @@
     const guide=document.createElement("details");
     guide.className="guide";
     guide.innerHTML="<summary>How to practice</summary>";
-    guide.append($(".simwrap > p.note"));wrap.append(guide);
+    const notes=$(".simwrap > p.note");
+    notes.textContent="Back into the dashed box with the stern (back) towards the dock. Set both engines to Neutral and settle almost still without touching the dock or other boats. Gears stay selected until you change them. Pause to set both engines before resuming. Port means left when facing the bow (front); Starboard means right. Port Ahead turns the bow to starboard. Keyboard: Q / A / Z for port and E / D / C for starboard, in order Ahead / Neutral / Astern.";
+    notes.textContent+=" Speed includes sideways drift. In this model the wind setting applies to open water. The marked berth gradually shelters the boat as it backs in.";
+    guide.append(notes);wrap.append(guide);
     const controls=document.createElement("div");controls.className="simControls";
     const bar=$(".simwrap .row:has(#focusSim)");
     const goal=$(".simwrap h2");goal.textContent="Back into the marked berth";
@@ -986,7 +989,11 @@
   function simStep(dt) {
     var s = sim, eff = function (e) { return e > 0 ? 1 : e < 0 ? -0.7 : 0; }, fp = eff(s.p), fs = eff(s.s);
     var bx = Math.sin(s.th), by = -Math.cos(s.th), sx = Math.cos(s.th), sy = Math.sin(s.th);
-    var aw = s.wind * 0.9, wSurge = aw * bx * 0.3, wSway = aw * sx;
+    // Fade wind load between the moored boats. A constant beam wind would
+    // otherwise make the neutral drift limit unattainable even at 8 knots.
+    const exposure = Math.abs(s.x-BERTH.x) <= 24
+      ? Math.min(1,Math.max(0,(s.y-BERTH.quay-BERTH.L/2-12)/(BERTH.L/2))) : 1;
+    var aw = s.wind * exposure * 0.9, wSurge = aw * bx * 0.3, wSway = aw * sx;
     var px = s.x, py = s.y, pth = s.th;
     s.u += (20 * (fp + fs) + wSurge - 0.9 * s.u) * dt;
     s.v += (wSway - 1.5 * s.v) * dt;
@@ -996,15 +1003,22 @@
     if (hits(s)) {
       var hard = Math.abs(s.u) + Math.abs(s.v) > 9;
       s.x = px; s.y = py; s.th = pth; s.u = 0; s.v = 0; s.r = 0;
-      if (!s.inContact) s.bumps++;
+      if (!s.inContact) {
+        s.bumps++;
+        s.msg = hard ? "Hard contact. Reduce speed before reaching the quay." : "Contact. Leave clearance from the quay and other boats.";
+      }
       s.inContact = true;
-      s.msg = hard ? "Hard contact. Reduce speed before reaching the quay." : "Contact. Leave clearance from the quay and other boats.";
-    } else {s.inContact = false; s.msg="";}
+      s.clearTime = 0;
+    } else if (s.inContact) {
+      // Tiny free steps between collision responses are still one impact.
+      s.clearTime += dt;
+      if (s.clearTime >= 0.2) { s.inContact = false; s.msg = ""; }
+    }
     var dth = Math.abs(((s.th - Math.PI) % (2 * Math.PI) + 3 * Math.PI) % (2 * Math.PI) - Math.PI);
     var clearance = Math.min.apply(null, corners(s).map(function (p) { return p[1]; })) - BERTH.quay;
     if (!s.done && Math.abs(s.x - BERTH.x) < 13 && clearance >= 2 && clearance < 12 && dth < 0.17 && Math.abs(s.u) < 3 && Math.abs(s.v) < 2 && Math.abs(s.r) < 0.05 && !s.p && !s.s) {
       s.done = true; s.p = 0; s.s = 0; s.u = 0; s.v = 0; s.r = 0;
-      if (s.bumps === 0) { state.berthIds["b" + uniqueId()] = 1; touch(false); var b = $("#berths"); if (b) b.textContent = "Clean berths: " + cleanBerths(); s.msg = "Made fast, no contact. Now add wind."; }
+      if (s.bumps === 0) { state.berthIds["b" + uniqueId()] = 1; touch(false); var b = $("#berths"); if (b) b.textContent = "Clean berths: " + cleanBerths(); s.msg = "Berthed without contact."; }
       else s.msg = "Made fast, with " + s.bumps + (s.bumps === 1 ? " bump" : " bumps") + ". Try for a clean one.";
       $$(".eng button").forEach(function (b) { b.classList.toggle("on", b.dataset.v === "0"); });
     }
@@ -1107,14 +1121,16 @@
       if (ui.view !== "practice" || ui.tool !== "engines" || !document.body.contains(canvas)) { sim = null; return; }
       var dt = sim.last ? Math.min(0.05, (ts - sim.last) / 1000) : 0; sim.last = ts;
       if(sim.replaying){
-        sim.timer+=dt;
-        if(sim.timer>=.05){sim.timer=0;sim.playIndex++;if(sim.playIndex>=sim.history.length){sim.replaying=false;$("#reviewRun").textContent="Replay";}}
+        sim.timer+=dt*2;
+        const time=sim.history[0].elapsed+sim.timer;
+        while(sim.history[sim.playIndex+1]?.elapsed<=time)sim.playIndex++;
+        if(time>sim.history[sim.history.length-1].elapsed+.1){sim.replaying=false;$("#reviewRun").textContent="Replay";}
       }else if(!sim.paused&&!sim.done&&dt){
-        sim.elapsed+=dt;simStep(dt/2);simStep(dt/2);
+        sim.elapsed+=dt;simStep(dt/2);if(!sim.done)simStep(dt/2);
         if(!sim.history.length||sim.elapsed-sim.history[sim.history.length-1].elapsed>=.1||sim.done){
-          const {x,y,th,p,s,wind,mode,elapsed,u,bumps,changes}=sim;
-          sim.history.push({x,y,th,p,s,wind,mode,elapsed,u,bumps,changes});
-          if(sim.history.length>1200)sim.history.shift();
+          const {x,y,th,p,s,wind,mode,elapsed,u,v,bumps,changes,done}=sim;
+          sim.history.push({x,y,th,p,s,wind,mode,elapsed,u,v,bumps,changes,done});
+          while(elapsed-sim.history[0].elapsed>120)sim.history.shift();
         }
       }
       if (frame++ % 90 === 0) {palette={};readCols();}
@@ -1131,15 +1147,17 @@
           });
         });
         $("#pauseSim").disabled=!!(sim.done||sim.replaying);
+        $("#reviewRun").disabled=!sim.history.length;
+        $("#wind").disabled=!!sim.replaying;
         const head=(Math.round(sample.th*180/Math.PI)%360+360)%360;
         const sec=Math.floor(sample.elapsed);
-        [String(head).padStart(3,"0")+"°",(Math.abs(sample.u)/7).toFixed(1)+" kn",sample.wind+" kn",Math.floor(sec/60)+":"+String(sec%60).padStart(2,"0")].forEach((val,i)=>{
+        [String(head).padStart(3,"0")+"°",(Math.hypot(sample.u,sample.v)/7).toFixed(1)+" kn",sample.wind+" kn",Math.floor(sec/60)+":"+String(sec%60).padStart(2,"0")].forEach((val,i)=>{
           const out=$("#readout"+i);if(out.textContent!==val)out.textContent=val;
         });
-        $("#runStats").textContent=sample.bumps+" contacts · "+sample.changes+" engine changes · "+(sim.done?"Berthed":"In progress");
+        $("#runStats").textContent=sample.bumps+" contacts · "+sample.changes+" engine changes · "+(sample.done?"Berthed":"In progress");
       }
-      var kn=Math.abs(sample.u)/7;
-      const message=sim.replaying?"Replay · recorded track":sim.paused?"Paused":sim.msg || (kn>2.5?"Too fast near the quay":sim.p||sim.s?"Engines engaged":"Both engines neutral");
+      var kn=Math.hypot(sample.u,sample.v)/7;
+      const message=sim.replaying?"Replay · 2× speed":sim.paused?"Paused":sim.msg || (kn>2.5 && sample.y<BERTH.quay+2*BERTH.L?"Too fast near the quay":sim.p||sim.s?"Engines engaged":"Both engines neutral");
       if(msg.textContent!==message)msg.textContent=message;
       sim.raf = requestAnimationFrame(loop);
     }
@@ -1993,7 +2011,7 @@
     if((e.key==="Enter"||e.key===" ")&&e.target.dataset.act==="waypoint"){e.preventDefault();actions.waypoint(e.target,e.target.dataset.id);return;}
     if ($("#gl").open) return;
     if ((e.key === "Enter" || e.key === " ") && e.target.classList && e.target.classList.contains("gl")) { e.preventDefault(); showGloss(+e.target.dataset.id, e.target); return; }
-    if (!sim || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+    if (!sim || e.ctrlKey || e.metaKey || e.altKey || e.target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
     var map = { q: ["p", 1], a: ["p", 0], z: ["p", -1], e: ["s", 1], d: ["s", 0], c: ["s", -1] }, m = map[e.key.toLowerCase()];
     if (m) setEngine(m[0], m[1]);
   });

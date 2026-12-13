@@ -343,6 +343,12 @@ window.COURSE = {
     ]
   ],
   "sources": [
+    ["Croatian Ministry of the Sea, ACI marina VHF information", "https://mmpi.gov.hr/sea/nautics/marinas/8483"],
+    ["IALA R1001, Maritime Buoyage System", "https://www.iala.int/product/r1001/?download=true"],
+    ["Lagoon 450 S owner manual, sail reduction example", "https://emailing.catamarans-lagoon.com/Lagoon_450S_owner_manual.pdf"],
+    ["NOAA, chart compass roses and variation", "https://oceanservice.noaa.gov/education/tutorial_nautical_charts/nautical_charts02_information_2a.html"],
+    ["NOAA, tides", "https://oceanservice.noaa.gov/facts/tides.html"],
+    ["RYA, night vision and lighting", "https://www.rya.org.uk/water-safety/water-safety-at-night/powerboating-at-night/"],
     [
       "Croatian ministry table of recognised certificates (edition filed May 2026)",
       "https://mmpi.gov.hr/UserDocsImages/dokumenti/MORE/More%205_26/TABLICE%20MoU%20HR-EN%2021-5_26/TBL-%20MoU%20ENG%2021-5_26.pdf"
@@ -457,7 +463,7 @@ window.COURSE = {
     ],
     [
       "Pre-start cooling checks, Yanmar YM Series operation manual",
-      "https://www.yanmar.com/marine/wp-content/uploads/2024/03/0AYMM-EN002D_YMseries_OPM_20240117.pdf#page=47"
+      "https://www.yanmar.com/media/global/com/product/marinepleasure/sailBoatPropulsion/operationmanual/YM_V2_21JAN09.pdf"
     ],
     [
       "Handling waves under power, RYA",
@@ -518,6 +524,26 @@ window.COURSE = {
     [
       "Online tourist tax payment for boaters, eVisitor Nautika (Croatian National Tourist Board)",
       "https://www.nautika.evisitor.hr/"
+    ],
+    [
+      "Adriatic marine forecast and warnings, Croatian Meteorological and Hydrological Service",
+      "https://meteo.hr/prognoze_e.php?param=jadran&section=prognoze_specp"
+    ],
+    [
+      "Adriatic winds and local harbourmaster forecast channels, Boating.hr (confirm locally)",
+      "https://boating.hr/en/nautical-guide/weather-and-winds"
+    ],
+    [
+      "Seasickness medication and drowsiness, RYA Category C Medical Stores",
+      "https://www.rya.org.uk/media/114ain5i/category-c-medical-stores.pdf"
+    ],
+    [
+      "Pleasure craft customs and tax guidance, European Commission",
+      "https://taxation-customs.ec.europa.eu/document/download/8c62e3be-807f-4607-bb1e-9ff46db7d97e_en"
+    ],
+    [
+      "Leopard 46 Powercat specifications, Leopard Catamarans",
+      "https://www.leopardcatamarans.com/catamarans/leopard-46-powercat"
     ]
   ],
   "modules": [
@@ -551,8 +577,8 @@ window.COURSE = {
           "t": "Mast, sails and ropes",
           "mins": 5,
           "body": [
-            "The <b>mast</b> is the tall pole standing up from the boat. The <b>boom</b> is the pole that sticks out sideways from the mast, just above head height.",
-            "A cruising cat has two sails. The <b>mainsail</b> (or <b>main</b>) is the big sail behind the mast; its bottom edge is fixed along the boom. The <b>genoa</b>, also called the <b>jib</b>, is the sail in front of the mast. On most cats it rolls up around a wire like a window blind.",
+            "The <b>mast</b> is the tall pole standing up from the boat. The <b>boom</b> extends back from the mast and can swing across the boat. Stay out of its path. Never assume it will clear your head.",
+            "A typical sailing cat has a <b>mainsail</b> (or <b>main</b>) behind the mast, with its lower edge along the boom. A <b>jib</b> is a sail in front of the mast. A large jib that overlaps the mast is a <b>genoa</b>. On many cats the front sail rolls up like a window blind.",
             "Wires hold the mast up: the <b>shrouds</b> at the sides and the <b>forestay</b> at the front. The mast, boom and wires together are the <b>rig</b>.",
             "On a boat, ropes are called <b>lines</b>. These are the lines, and the fittings that work them, that you will use most:",
             [
@@ -583,7 +609,7 @@ window.COURSE = {
               "<b>Seacocks</b>: valves where a pipe passes through the hull, for example to bring in seawater to cool an engine. Closing one stops water coming in if its hose breaks."
             ],
             "Before starting either engine, use its manual and <b>WOBBLE</b>: <b>W</b>ater (check coolant when cold, open that engine's seawater inlet and inspect the <b>strainer</b>, the filter that catches weed), <b>O</b>il level, <b>B</b>elts, <b>B</b>ilges (look for unexpected water), <b>L</b>ook for leaks and <b>E</b>lectrics. If a cooling hose or valve has failed, keep that engine stopped until the fault is repaired.",
-            "On a wet-exhaust engine, cooling water should discharge with the exhaust gas when it starts. Check each hull's outlet from a safe position. If flow is missing, stop that engine promptly and investigate."
+            "On a wet-exhaust engine, cooling water should discharge with the exhaust gas when it starts. Check each hull's outlet from a safe position. If the flow is absent or too low, stop that engine immediately and have the cause corrected before restarting."
           ],
           "drill": "On any boat you step aboard, find every seacock and both fuel shut-off valves. Time yourself. Under two minutes is the goal."
         },
@@ -592,13 +618,13 @@ window.COURSE = {
           "t": "Why two hulls change everything",
           "mins": 5,
           "body": [
-            "A monohull leans over when there is too much wind for its sails. That leaning is called <b>heeling</b>. It is uncomfortable, but it is also a warning you can feel.",
-            "A catamaran stays flat and gives no warning. That silence is the most important thing to respect.",
+            "A sailing monohull often leans to one side under sail. That leaning is called <b>heeling</b>. Some heel is normal.",
+            "A cruising cat can carry too much sail while barely leaning. Do not wait for a big heel to warn you.",
             [
-              "<b>Stable because it is wide.</b> A monohull stays upright thanks to a heavy fin underneath called a <b>keel</b>. A cat stays upright because it is wide. It is flat, comfortable and quick to speed up.",
-              "<b>It won't come back up.</b> A monohull knocked flat by the wind swings back upright. A cat that <b>capsizes</b> (flips over) stays upside down. This is very rare on cruising cats, and avoiding it is simple: make the sails smaller early when the wind builds.",
+              "<b>Stable because it is wide.</b> Many cruising monohulls have a weighted fin underneath called a <b>keel</b> that helps them return upright. A cat relies mainly on its widely spaced hulls for stability.",
+              "<b>Prevent a capsize.</b> A cruising cat that <b>capsizes</b> (flips over) can stay upside down. Reduce sail early for the wind, gusts and sea conditions, following the boat’s manual.",
               "<b>Windage.</b> Windage is how much of the boat the wind can push on. A cat's high sides catch a lot of wind, so in a marina at slow speed the wind moves it more than the rudders do.",
-              "<b>Shallow draft.</b> With only about 1.3 metres underwater, you can anchor closer to the beach than most monohulls.",
+              "<b>Shallow draft.</b> Even a cat drawing only 1.3 metres needs room below both hulls at the lowest expected water level. Check depths, hazards and local restrictions before anchoring.",
               "<b>Weight matters.</b> Overloading slows a cat and lets waves slap the underside of the bridgedeck."
             ],
             "The payoff is two engines set far apart. You can spin a cat in its own length, which makes parking easier than in a monohull once you've learned how."
@@ -682,12 +708,12 @@ window.COURSE = {
               "Sailing <b>towards</b> the wind, it feels stronger than the true wind.",
               "Sailing <b>away</b> from the wind, it feels gentler than it really is. Check the true wind speed on the instrument before deciding it's calm."
             ],
-            "Wind strength is often given as a <b>Beaufort force</b>: a scale from 0 (calm) to 12 (hurricane). A <b>gust</b> is a short burst of stronger wind, and gusts matter more than the average.",
+            "The <b>Beaufort force</b> describes average wind strength on a scale from 0 (calm) to 12 (hurricane). A <b>gust</b> is a short burst of stronger wind. Check both, plus waves, crew ability and the boat’s limits. The scale does not tell you when it is safe to leave or when to reduce sail.",
             [
-              "Force 3, 7 to 10 knots: gentle, ideal for learning.",
-              "Force 4, 11 to 16 knots: good sailing.",
-              "Force 5, 17 to 21 knots: lively. A cat should be ready to make its sails smaller, which is called <b>reefing</b> (lesson 2.5).",
-              "Force 6, 22 to 27 knots: strong. Sails made smaller, experienced crew only.",
+              "Force 3, 7 to 10 knots: gentle breeze.",
+              "Force 4, 11 to 16 knots: moderate breeze.",
+              "Force 5, 17 to 21 knots: fresh breeze. Some boats already need smaller sails, called <b>reefing</b> (lesson 2.5), before this point.",
+              "Force 6, 22 to 27 knots: strong breeze. Not for independent beginner practice.",
               "Force 7 and above, 28 knots or more: stay in harbour for your first seasons."
             ]
           ],
@@ -718,7 +744,7 @@ window.COURSE = {
           "body": [
             "There are two ways to turn a sailboat so the wind ends up on its other side.",
             "<b>Tacking</b> turns the bow through the wind. You use it when sailing upwind. The skipper calls \"Ready about?\", the crew answers \"Ready\", then the skipper says \"Tacking\" and turns.",
-            "A cat is wide and light, so it slows down a lot while tacking. Get up to speed first and turn steadily. Hold the jib on its old side for a moment so the wind pushes the bow round. If the boat stops while pointing straight into the wind, it is <b>in irons</b> (stuck). Use an engine for a moment to finish the turn.",
+            "A cruising cat can lose speed in a tack. Start with enough speed to steer and turn steadily. On some boats, holding the jib briefly on its old side helps push the bow round. If the boat stops pointing into the wind, it is <b>in irons</b> (stuck). Practise recovery with an instructor. Before using engine power to help finish the turn, check that people and lines are clear of the propellers and that you have room. Under engine power you count as a power-driven vessel (lesson 4.3).",
             "<b>Gybing</b> (said \"JIBE-ing\") turns the stern through the wind. You use it when sailing downwind. As the wind crosses the stern, the boom swings across the boat with real force.",
             "For a controlled gybe, the helm calls “Ready to gybe?” Each person moves clear of the boom, traveller and the path of the mainsheet, the rope that controls the mainsail. Wait for their reply. Follow this boat's procedure for bringing the boom under control. Call “Gybing,” turn steadily, then ease the sheet under control as the boom crosses and trim for the new course.",
             "An <b>accidental gybe</b> is when the wind catches the other side of the mainsail without warning and the boom slams across. It is how booms injure people. With the wind behind you, steer a broad reach rather than a run."
@@ -738,7 +764,7 @@ window.COURSE = {
               "The windward one (on the side the wind hits) is lifting or spinning: pull the sheet in, or steer a little away from the wind. Steering away from the wind is called <b>bearing away</b>.",
               "The leeward one (on the sheltered side) is lifting: let the sheet out, or steer a little towards the wind. Steering towards the wind is called <b>heading up</b>."
             ],
-            "On a cat, use the traveller first. When a gust hits, slide the traveller to the leeward side to spill wind out of the mainsail.",
+            "On many cats, easing the traveller towards the leeward side reduces the mainsail’s pull. Learn how to control the loaded lines with an instructor. This adjustment is no substitute for reducing sail early.",
             "A sail pulled in too tight looks neat but slows you down. Judge by the boat speed on the instruments, not by how the sail looks."
           ],
           "drill": "On a beam reach, let the jib out until it flaps, pull it in until it stops, and note your speed. Then pull it in too tight and watch the speed drop."
@@ -750,8 +776,8 @@ window.COURSE = {
           "body": [
             "<b>Reefing</b> reduces sail area. On a typical slab-reefed mainsail, lowering part of the sail creates a new lower front corner (the <b>reef tack</b>) and a new lower back corner (the <b>reef clew</b>). These reinforced corners carry the load. Secure and tension them using this boat's reefing system and manual. Each reduction is a <b>reef</b>. On a roller-furling genoa, part of the sail rolls away.",
             "Short ties between the corners, if fitted, gather loose sailcloth only. Keep the sailing load off these ties. Follow the sailmaker's instructions about where to lead them and release them before raising the sail again. Restoring full sail is called <b>shaking out</b> a reef.",
-            "On a monohull you reef when the boat leans too far. A cat stays flat, so you reef by numbers: the wind speed on the instrument and the builder's <b>reefing table</b>, a table of wind speeds in the boat's manual.",
-            "Every boat's table is different. As an example only, many cats call for the first reef at about 18 to 20 knots of apparent wind when sailing upwind, the second at about 25, and the third above 30.",
+            "Do not wait for the boat to lean. Find the builder's <b>reefing table</b> in this boat's manual. It tells you how much sail to carry for different wind strengths and directions.",
+            "Check whether the table uses true or apparent wind. Match the instrument and the wind angle to the table. Downwind, the breeze can feel gentle until you turn across it. Check true wind too and consider reducing sail before turning. Allow for gusts and rough seas.",
             [
               "If you are wondering whether to reef, reef.",
               "Reef before dark, always.",
@@ -761,7 +787,7 @@ window.COURSE = {
             "Signs you waited too long: lines creaking under strain, spray coming over the front of the boat, and a wheel that is hard to turn."
           ],
           "drill": "On your boat, find its reefing table and follow its checklist with an instructor. Identify the two reinforced corners, check where the loads go and demonstrate setting and shaking out a reef before bringing the sail back under load.",
-          "verify": "Reefing wind speeds here are illustrative. Use your own boat's manual."
+          "verify": "The diagram’s wind speeds are illustrative, not operating limits. Use your own boat's manual."
         }
       ],
       "quiz": [
@@ -818,7 +844,7 @@ window.COURSE = {
             "Wait until steady rudder pressure becomes tiring"
           ],
           "c": 1,
-          "why": "No heel means no natural warning. You go by the numbers."
+          "why": "A cat may heel very little even with too much sail. Check the boat’s table, the wind angle, gusts and sea conditions."
         }
       ]
     },
@@ -834,7 +860,7 @@ window.COURSE = {
           "mins": 5,
           "body": [
             "Each engine has a <b>throttle</b>: a lever that sets gear and power. Push it forward for <b>ahead</b> (forwards), pull it back for <b>astern</b> (backwards). The middle is <b>neutral</b>: engine running, no drive.",
-            "At slow speed a cat's rudders barely work. Centre the wheel and leave it there. Steer with the two throttles instead, like a tank or a shopping trolley.",
+            "With little water flowing past the rudders, they have little effect. For this low-speed exercise, centre the wheel and steer with the two throttles. These are the expected movements in calm water with no current; the exact path varies by boat.",
             [
               "Both ahead: straight forward.",
               "Both astern: straight back.",
@@ -842,24 +868,24 @@ window.COURSE = {
               "Starboard ahead, port astern: spins the other way, bow swinging left.",
               "One engine ahead, the other in neutral: a wide turn away from the working engine."
             ],
-            "Use short bursts of power, then go back to neutral and wait to see what the boat does. Neutral is where the throttles should be most of the time."
+            "Use brief inputs and watch the result in neutral. Shift at idle, the engine’s lowest running speed. When changing direction, pause in neutral as the engine and gearbox manuals specify."
           ],
-          "drill": "In open water, spin the boat a full circle each way on the spot, then go backwards in a straight line for five boat lengths. Do this on every new boat before you try to park."
+          "drill": "With an instructor in clear open water, practise turning a full circle each way, then going slowly backwards in a straight line. Keep a lookout all round and learn how much room you need to stop before trying to park."
         },
         {
           "id": "m3l2",
           "t": "Wind, slowing down and going slowly",
           "mins": 4,
           "body": [
-            "A cat is light and has tall sides. Two things follow:",
+            "At low speed, watch both the boat’s remaining motion and the wind:",
             [
-              "It stops quickly when you take the power off, so you can afford to come in slowly.",
-              "It gets blown sideways quickly, and the bows blow away from the wind first."
+              "Neutral removes engine drive. It does not stop the boat. Approach slowly and allow for the stopping distance you measured on this boat.",
+              "The tall sides catch a crosswind. Expect sideways drift, often with the bows blowing downwind first. Current can also move you."
             ],
             "Before any <b>manoeuvre</b> (a planned move at slow speed, such as parking or leaving), ask: where will the wind push me if I do nothing? Then plan so the wind helps you, or so you have space when it doesn't.",
             "The rule every instructor repeats: never approach a <b>quay</b> (said \"key\": the solid harbour edge you tie up to) faster than you'd be willing to hit it. If an approach looks wrong, back out and try again. Nobody remembers a second attempt. Everybody remembers a crash."
           ],
-          "drill": "In open water, stop beside a floating buoy and keep the boat within one boat length of it for two minutes using only the engines: first with the bow facing the wind, then with the wind on the side."
+          "drill": "With an instructor in clear open water, use a practice marker well clear of the propellers. Try to hold a steady distance for two minutes, first with the bow facing the wind and then with wind on the side."
         },
         {
           "id": "m3l3",
@@ -870,7 +896,7 @@ window.COURSE = {
             "In a laid-mooring berth, two <b>stern lines</b> lead from the boat's back corners to the quay. A heavier <b>bow line</b> leads from the bow to a fixed mooring on the seabed ahead. A thinner <b>lazy line</b> lets the crew retrieve that bow line from the quay.",
             [
               "Ask the marina how the berth is rigged. Set <b>fenders</b> (protective bumpers) on both sides and at the stern. Prepare the stern lines and a <b>boat hook</b>, a pole for picking up a line. Agree who steers, who handles lines and what signal means stop.",
-              "Line up outside the berth and reverse slowly. In a crosswind, make the windward stern line fast first so the boat cannot drift onto the neighbour.",
+              "Line up outside the berth and reverse slowly. In this crosswind example, secure the windward stern line first to help limit drift. The bow can still blow onto the neighbour.",
               "Keep the propellers clear of loose lines. Walk the light pickup line forward, haul up the heavy bow line and secure that heavy line to a <b>cleat</b>, a deck fitting for securing a line. Make the second stern line fast.",
               "Adjust the opposing lines together. If the bow line needs tightening, ease the stern lines under control, take up the bow line, then retension the stern lines. Confirm that the stern stays clear of the quay as the boat moves. Ahead thrust loads the stern lines and cannot prove that the bow line is holding."
             ]
@@ -893,9 +919,10 @@ window.COURSE = {
               "Set the anchor with a gradual increase in reverse power following the boat's procedure. Check fixed shore bearings and your position over time for <b>dragging</b>, when the anchor slides across the seabed. Recheck when wind or current shifts.",
               "Set an anchor alarm and keep a lookout. If you cannot establish that the anchor holds or there is insufficient room for the required chain, choose another spot."
             ],
-            "In narrow bays, people often anchor and then run two long lines from the sterns to rocks or posts on shore, so the boat can't swing. Before settling in, ask where a night-time wind from the north-east, the dangerous <b>bura</b> (lesson 6.3), would push you."
+            "Lines from the stern to shore limit swinging but can leave the boat side-on to a wind shift. In Croatia, check current shore-mooring restrictions and local notices first. Never damage shore vegetation. Learn this technique with an instructor. Ask where a night-time wind from the north-east, the dangerous <b>bura</b> (lesson 6.3), would push you."
           ],
-          "drill": "Anchor for lunch on every sailing day, even when you don't need to. Ten nights at anchor is the Phase 3 target."
+          "drill": "Practise anchoring for lunch with an instructor where permitted and conditions allow. Explain how you checked depth, swing room and holding. Ten nights at anchor is the Phase 3 target.",
+          "verify": "Before using shore lines, check the current Croatian navigation ordinance, Article 53 as amended, local harbourmaster restrictions and protected-area rules."
         },
         {
           "id": "m3l5",
@@ -910,7 +937,7 @@ window.COURSE = {
               "Crew told who lets go of which line, and in what order.",
               "Release the heavy bow line in the agreed order. Confirm that it and its pickup line have sunk clear of both propellers before engaging gear."
             ],
-            "Coming back: call the marina on the <b>VHF radio</b>, the boat's two-way radio (lesson 7.3). Most Croatian marinas listen on channel 17 (radio channels are numbered, like stations on a car radio). Take the sails down outside the harbour, have fenders and lines ready before you enter, and arrive while there is plenty of daylight."
+            "Coming back: call the marina on the <b>VHF radio</b>, the boat's two-way radio (lesson 7.3). Croatia’s ministry lists channel 17 for ACI marinas. Confirm your destination’s working channel before arrival. Take sails down in clear water outside the harbour, have fenders and lines ready before you enter, and arrive while there is plenty of daylight."
           ],
           "drill": "Write your own leaving checklist on one card. Read it aloud every time during your first season."
         }
@@ -936,7 +963,7 @@ window.COURSE = {
             "Neither, bow line first"
           ],
           "c": 1,
-          "why": "The windward line stops the boat blowing down onto your neighbour."
+          "why": "The windward stern line helps control sideways drift. Keep watching the bow as it can still swing downwind."
         },
         {
           "q": "The marina worker hands you the lazy line near your port stern. What do you do with the port engine?",
@@ -994,7 +1021,7 @@ window.COURSE = {
             "A vessel drawing closer on a steady <b>bearing</b> (compass direction from you) signals risk of collision. Use repeated compass bearings if available. A changing bearing can still hide danger at close range, near a large ship or near a tow. If in doubt, treat the risk as real.",
             "When required to stand on, hold course and speed initially. You may act when the give-way vessel clearly fails to act appropriately. If her action alone can no longer prevent collision, you must take the action that best helps avoid it."
           ],
-          "drill": "On any boat, pick three other vessels and say for each one: is she staying lined up, or moving along my railing?"
+          "drill": "With an instructor, track three vessels. Compare repeated compass bearings and distances. If your boat turns, a railing reference shifts too, so do not rely on that alone."
         },
         {
           "id": "m4l2",
@@ -1006,13 +1033,13 @@ window.COURSE = {
               "<b>Port tack</b>: wind coming over your port (left) side.",
               "<b>Starboard tack</b>: wind coming over your starboard (right) side."
             ],
-            "The rules:",
+            "For Rule 12, take the windward side to be the side opposite the mainsail. That resolves the question when the wind comes from directly behind.",
             [
               "Opposite tacks: the boat on port tack <b>gives way</b>, meaning it keeps out of the other's way.",
               "Same tack: the windward boat (the one nearer the wind) gives way.",
-              "Overtaking: the boat coming up from behind keeps clear, whatever the tacks. This applies to every vessel."
+              "Overtaking: if you are catching up from more than 22.5° behind the other boat’s sideways line, you must keep clear until finally past and clear. Think of the sector where you would see her stern light but neither sidelight. If in doubt, assume you are overtaking."
             ],
-            "If you're on port tack and see a sailboat upwind of you, but can't tell which tack she is on, assume you give way.",
+            "If you're on port tack and see a sailboat upwind of you but can't tell which tack she is on, you must keep clear.",
             "When you give way, take early, substantial action and check the other vessel passes safely. To <b>stand on</b> means to keep course and speed initially while monitoring the encounter. Be ready to intervene as described in lesson 4.1."
           ],
           "drill": "Work through Who gives way under Practice until you score ten out of ten twice in a row."
@@ -1025,11 +1052,13 @@ window.COURSE = {
             "A boat propelled by machinery is a <b>power-driven vessel</b>. It keeps this status even with a sail up. Using sail and engine power together is called <b>motorsailing</b>.",
             "These examples assume two ordinary power-driven boats in sight of each other, in open water with a risk of collision:",
             [
-              "Head-on: both alter course to starboard and pass port side to port side.",
-              "Crossing: if she is on your starboard side, keep clear. Avoid crossing ahead of her if circumstances allow. If she is on your port side, stand on initially and monitor her actions.",
-              "Overtaking: the overtaking vessel keeps clear until finally past and clear. If uncertain whether you are overtaking, assume you are."
+              "Check for overtaking first. If you are coming up from more than 22.5° behind the other boat’s sideways line, keep clear until finally past and clear. If uncertain whether you are overtaking, assume you are.",
+              "Head-on or nearly head-on: both alter course to starboard and pass port side to port side. If in doubt whether it is head-on, treat it as head-on.",
+              "Crossing: if she is on your starboard side, keep clear. Avoid crossing ahead of her if circumstances allow. If she is on your port side, stand on initially and monitor her actions. If you act early because she is not giving way, avoid turning to port for her if circumstances allow."
             ],
-            "In fog, if you detect another boat only by radar, neither boat is assigned the in-sight crossing role. Follow Rule 19: use a safe speed, have the engines ready, assess the risk and act in ample time. For a contact ahead of the beam, avoid turning to port where possible unless you are overtaking. Keep checking the effect of your action."
+            "In or near restricted visibility, such as fog, Rule 19 applies to vessels not in sight of one another. There are no in-sight crossing roles. Use a safe speed, keep engines ready for immediate use and sound the required signals (lesson 4.5).",
+            "For a radar-only contact, assess collision risk and whether you will get too close. If either applies, act in ample time. If changing course, avoid these turns where possible: to port for a vessel forward of the beam (ahead of the line across your boat), unless overtaking her; or towards a vessel level with or behind that line. Check the result.",
+            "Unless you have ruled out collision risk, if you hear a fog signal apparently forward of the beam or cannot avoid getting too close to a vessel there, slow to the minimum speed that keeps you on course. Stop moving through the water if necessary. Navigate with extreme caution until the danger has passed."
           ],
           "drill": "Describe two scenarios with an instructor: a visible motorboat crossing on your port side, then a radar-only contact in fog on the same bearing. Explain which rules apply and how you check that risk is falling."
         },
@@ -1043,36 +1072,36 @@ window.COURSE = {
               "<b>Not under command</b> means an exceptional circumstance prevents the vessel from manoeuvring as the rules require. Look for two black balls by day or two all-round red lights at night.",
               "<b>Restricted in ability to manoeuvre</b> means the vessel’s work limits her ability to keep clear, for example while dredging.",
               "A vessel <b>engaged in fishing</b> is using gear that restricts her manoeuvrability. Fishing with an unrestricted trolling line does not qualify.",
-              "An ordinary power-driven vessel underway keeps clear of vessels not under command, restricted by their work, engaged in fishing, or under sail, subject to the other applicable rules.",
-              "<b>Constrained by draught</b> describes a power-driven vessel severely restricted by her depth relative to the available depth and width. A cruising cat should avoid impeding her safe passage when she exhibits the prescribed signals and circumstances permit."
+              "Underway means not anchored, tied to shore or aground. Subject to the other applicable rules, an ordinary cruising boat underway, under sail or power, keeps clear of vessels not under command, restricted by their work or engaged in fishing. Under power, she also keeps clear of sailing vessels.",
+              "<b>Constrained by draught</b> describes a power-driven vessel severely restricted by her depth relative to the available depth and width. An ordinary cruising cat must avoid impeding her safe passage when she exhibits the prescribed signals and circumstances permit."
             ],
-            "In a narrow channel, a vessel under 20 m or a sailing vessel must not impede a vessel that can safely navigate only within the channel. Keep clear early enough to leave room. Continue to assess collision risk.",
+            "In a narrow channel, a vessel under 20 m or a sailing vessel must not impede a vessel that can safely navigate only within the channel. In a traffic separation scheme (marked lanes for opposing traffic), the same small or sailing vessel must not impede a power-driven vessel following a traffic lane. Leave room early and continue to assess collision risk.",
             "A ferry’s size or timetable does not itself give it priority. Check the water it can use, the encounter and your bearings."
           ],
-          "drill": "Watch ferries on an AIS app for ten minutes (AIS is a system where ships broadcast their name, position and speed). Note a ferry's speed, then work out how far it travels in the six minutes you might need to cross in front of it."
+          "drill": "From home, look at ferry speeds on an AIS app (AIS lets ships broadcast their identity, position and speed). Divide a speed in knots by ten to estimate nautical miles travelled in six minutes. This is a timing exercise, not a way to decide whether to cross ahead."
         },
         {
           "id": "m4l5",
           "t": "Lights, shapes and sounds",
           "mins": 6,
           "body": [
-            "At night you recognise vessels by their <b>navigation lights</b>:",
+            "Show the prescribed <b>navigation lights</b> from sunset to sunrise and also by day in restricted visibility. What you can see of another boat’s lights depends on your viewing angle:",
             [
-              "<b>Sidelights</b>: red on the port side, green on the starboard side, shining forward and out to that side.",
-              "<b>Stern light</b>: white, shining backwards.",
-              "<b>Masthead light</b>: a white forward-facing light covering 225°. An ordinary power-driven vessel underway shows a masthead light or the permitted small-vessel alternative, even if stopped in the water.",
+              "<b>Sidelights</b>: red on the port side, green on the starboard side. Each covers 112.5° from straight ahead to just behind its own side.",
+              "<b>Stern light</b>: white, covering 135° centred on the direction straight back.",
+              "<b>Masthead light</b>: a white light covering 225° forward. An ordinary 14 m cat underway under power shows a masthead light, sidelights and stern light, even when stopped in the water. An ordinary powerboat under 12 m may instead show an all-round white light and sidelights.",
               "Under sail alone: sidelights and stern light, but no masthead light.",
               "At anchor: a cruising cat under 50 m can show one all-round white light where best seen. By day, look for a black ball."
             ],
-            "By day, a boat that is motorsailing should hang a black cone, point down.",
-            "<b>Sound signals</b> are made on the horn. A short blast is about one second; a prolonged blast is four to six seconds. The first four signals below are for vessels in sight of each other.",
+            "By day under the international rules, a boat using both sail and engine propulsion must show a black cone, point down, forward where it is best seen.",
+            "<b>Sound signals</b> are made on the horn. A short blast is about one second; a prolonged blast is four to six seconds. With vessels in sight of one another, a power-driven vessel underway uses the first three signals below when manoeuvring under the international rules.",
             [
               "One short: I am turning to starboard (right).",
               "Two short: I am turning to port (left).",
-              "Three short: my engines are going backwards.",
-              "Five or more short: I don't understand what you're doing. Ferries use this on small boats.",
+              "Three short: I am using astern propulsion. The boat may still be moving forward.",
+              "At least five short, rapid blasts: when approaching in sight, either vessel must signal immediately if unsure of the other’s intentions or actions, or whether she is doing enough to avoid collision.",
               "Restricted visibility: a power-driven vessel making way through the water sounds one prolonged blast at intervals of no more than two minutes. Underway but stopped and making no way, she sounds two prolonged blasts about two seconds apart, at the same maximum interval.",
-              "A sailing vessel underway sounds one prolonged followed by two short blasts at intervals of no more than two minutes. Other vessel types use that signal too."
+              "In restricted visibility a sailing vessel underway sounds one prolonged followed by two short blasts at intervals of no more than two minutes. Other vessel types use that signal too. Vessels under 12 m that do not give the prescribed fog signals must make another effective sound signal at least every two minutes."
             ]
           ],
           "drill": "Practise describing the colors, order and relative movement of lights before naming a vessel. A single white light could belong to a vessel at anchor, one seen from astern, or a small craft. Keep watching and use all available means."
@@ -1080,7 +1109,7 @@ window.COURSE = {
       ],
       "quiz": [
         {
-          "q": "A vessel stays lined up with your shroud (a mast wire) while getting closer. This means…",
+          "q": "A vessel stays on a steady compass bearing while getting closer. This signals…",
           "a": [
             "She will pass ahead",
             "She will pass astern",
@@ -1088,7 +1117,7 @@ window.COURSE = {
             "She is at anchor"
           ],
           "c": 2,
-          "why": "Staying lined up while getting closer means you're on a collision course."
+          "why": "A steady bearing with decreasing distance signals risk of collision. Do not wait for certainty before assessing and acting."
         },
         {
           "q": "In sight and in open water, two yachts under sail converge without overtaking. You are on port tack; the other is on starboard. Who gives way?",
@@ -1124,7 +1153,7 @@ window.COURSE = {
           "why": "Rule 19 applies to vessels out of sight in or near restricted visibility. The usual in-sight stand-on roles do not apply."
         },
         {
-          "q": "A ferry sounds five short blasts at you. What is it saying?",
+          "q": "An approaching ferry in sight sounds five short, rapid blasts. What is it saying?",
           "a": [
             "I am altering my course to starboard",
             "I am altering my course towards port",
@@ -1132,7 +1161,7 @@ window.COURSE = {
             "I am operating my propulsion astern"
           ],
           "c": 2,
-          "why": "Five or more short blasts is the doubt and danger signal."
+          "why": "At least five short, rapid blasts signal doubt about the other vessel’s intentions or whether her action is sufficient."
         },
         {
           "q": "At night a single steady white light is visible near the water. What can you establish from this alone?",
@@ -1158,12 +1187,12 @@ window.COURSE = {
           "t": "Reading a chart",
           "mins": 5,
           "body": [
-            "A <b>chart</b> is a sailor's map of the sea. It shows how deep the water is, rocks, lights and buoys. Land is coloured sand-brown; shallow water is blue.",
+            "A <b>chart</b> is a sailor's map of the sea. It shows depths, rocks, lights and buoys. Colours vary by chart and screen settings. Read the depth numbers and symbols rather than relying on colour alone.",
             "The small numbers are <b>soundings</b>, depths referred to a level called <b>chart datum</b>. Check the chart legend for its units and reference. Croatian Hydrographic Institute charts use Mean Lower Low Water Springs, a low-water reference that the sea can fall below. Add the predicted water level relative to that datum to the sounding, account for weather effects and subtract the boat’s draught to estimate clearance under the keel. Allow a safety margin.",
             "Positions are given as <b>latitude</b> (how far north or south) and <b>longitude</b> (how far east or west), in degrees and minutes. A degree has 60 minutes. Split is at about 43°30′ North, 16°26′ East.",
-            "The one fact to remember: <b>one minute of latitude is one nautical mile</b> (1,852 metres). That is why sea distances use nautical miles, written <b>nm</b>. Measure distances on the latitude scale down the left or right edge of the chart, never along the top or bottom.",
+            "For chart work, <b>one minute of latitude is about one nautical mile</b>. A nautical mile (<b>nm</b>) is exactly 1,852 metres. On a standard Mercator chart, measure against the latitude scale on the side near the same latitude as your route. Do not use the longitude scale.",
             "A knot, the unit of speed at sea, is one nautical mile per hour.",
-            "Learn the danger symbols first. A small cross, sometimes circled with dots, marks a rock at or just under the surface: the kind that sinks boats."
+            "Learn the danger symbols first. Different rock symbols can mean different depths. Check the chart’s symbol key, nearby depth figures and notes before deciding how far to stay clear."
           ],
           "drill": "On a paper chart or a charting app such as Navionics, measure three distances between Dalmatian islands using the latitude scale. Split to Vis town is about 30 nm."
         },
@@ -1173,11 +1202,11 @@ window.COURSE = {
           "mins": 4,
           "body": [
             "Directions at sea are given as three-digit numbers of degrees, counted clockwise from north: 000 is north, 090 east, 180 south and 270 west.",
-            "A <b>compass</b> points to magnetic north, which isn't quite the same as true north on the chart. The difference is called <b>variation</b>. In the Adriatic it is small, about 5 degrees east, and it is printed on the chart's <b>compass rose</b> (the circle of degrees drawn on the chart).",
+            "A magnetic <b>compass</b> responds to magnetic north, which can differ from true north on the chart. The difference is called <b>variation</b>. It changes with place and time. Check the chart's <b>compass rose</b> (the circle of degrees), its date and the annual change.",
             "The boat's own metal and electrics also pull the compass needle a little. That error is called <b>deviation</b>.",
-            "A bearing is the direction from you to something, in degrees. Take bearings on two landmarks that are marked on the chart, draw both lines on the chart, and you are where they cross. That position is called a <b>fix</b>. It works even if your <b>GPS</b> (satellite positioning) fails."
+            "A bearing is the direction from you to something, in degrees. Take bearings close together in time on two charted landmarks well apart in direction. Correct compass bearings for deviation and local variation to get true bearings before plotting on the true scale. From each landmark draw a line back towards you, opposite its true bearing. The crossing gives an estimated position, a <b>fix</b>. Check it with a third bearing or <b>GPS</b> (satellite positioning)."
           ],
-          "drill": "With a hand-held compass or a phone compass app, take bearings on two landmarks, draw them on a chart, and see where they cross. Compare it with the GPS position."
+          "drill": "With an instructor, take two bearings from a known position. Say whether each reading is compass, magnetic or true. Apply only the corrections needed, plot the lines and compare your fix with your actual position."
         },
         {
           "id": "m5l3",
@@ -1190,7 +1219,7 @@ window.COURSE = {
               "At 6 knots you cover 1 nm every 10 minutes.",
               "An 85 nm crossing at 6.5 knots takes about 13 hours."
             ],
-            "Plan with a careful speed. A cruising cat might sail at 7 or 8 knots in a good wind and 5 knots against wind and waves. Use 5.5 to 6 knots for planning, and check you have enough fuel to motor the whole way if the wind dies."
+            "Use the planned route distance and realistic speed over the ground, allowing for current, wind and waves. Repeat the calculation at a slower speed. Include time for approaches and delays, and check fuel for motoring the whole way plus a reserve."
           ],
           "drill": "Before each day sail, write down your ETA (estimated time of arrival). Afterwards, compare it with when you really arrived. Your estimates will sharpen within a few weeks."
         },
@@ -1200,7 +1229,7 @@ window.COURSE = {
           "mins": 5,
           "body": [
             "Buoys and posts that guide boats are called <b>marks</b>. Here's the trap for Americans: the US uses \"red, right, returning\", meaning red marks on your right as you come into harbour. Europe does the opposite. Its system is called <b>IALA Region A</b>.",
-            "In Croatia and Italy, coming into harbour from the sea: keep <b>red</b> marks on your port (left) side and <b>green</b> marks on your starboard (right) side. These are called <b>lateral marks</b>. Tip: on the way in, they match your own boat's light colours.",
+            "Check the chart for the direction of buoyage, usually from sea into harbour. In Croatia and Italy, going in that direction, keep ordinary <b>red</b> channel marks on your port (left) side and <b>green</b> ones on your starboard (right) side. These are <b>lateral marks</b>. Going the other way, reverse the sides.",
             "<b>Cardinal marks</b> are yellow and black. They sit north, south, east or west of a danger, and their name tells you which side the safe water is: pass north of a north cardinal. You tell them apart by the two black cones on top:",
             [
               "North: both point up.",
@@ -1208,7 +1237,7 @@ window.COURSE = {
               "East: points facing away from each other, like an egg.",
               "West: points facing each other, like a wine glass."
             ],
-            "An <b>isolated danger mark</b> is black with a red band and two black balls on top. It sits right on a small danger with safe water all round it."
+            "An <b>isolated danger mark</b> is black with one or more horizontal red bands and two black balls on top. It sits on or near a danger with navigable water around it. The mark does not tell you how far the danger extends. Check the chart and sailing directions for clearance."
           ],
           "drill": "Draw the four cardinal tops from memory every morning for a week."
         },
@@ -1219,22 +1248,22 @@ window.COURSE = {
           "body": [
             "Professional sailors plan in four steps, called <b>APEM</b>:",
             [
-              "<b>Appraise</b>: gather information. Charts, the <b>pilot book</b> (a guidebook to harbours, anchoring spots and hazards), the forecast, how fit your crew is, hours of daylight, and fuel.",
+              "<b>Appraise</b>: gather current charts, the <b>pilot book</b> (a guidebook to harbours, anchoring spots and hazards), forecasts, tides and currents. Check crew fitness, daylight and fuel.",
               "<b>Plan</b>: draw the route as a series of <b>waypoints</b> (points you will pass through), mark the dangers, and choose <b>bolt-holes</b>: safe harbours you can escape to if the weather turns.",
-              "<b>Execute</b>: explain the plan to the crew and go, at a time you chose.",
-              "<b>Monitor</b>: check your position against the plan regularly and write it in the <b>logbook</b>, the boat's diary of times, positions and events."
+              "<b>Execute</b>: brief the crew. Tell someone ashore your route, expected arrival and when to raise the alarm. Recheck conditions and postpone if necessary.",
+              "<b>Monitor</b>: keep checking your position, traffic, weather and progress against the plan. Adjust or divert if necessary. Record positions and decisions in the <b>logbook</b>, the boat's diary of times, positions and events."
             ],
-            "A <b>chartplotter</b> (the electronic chart screen by the wheel) is excellent but has two traps. When you zoom out, small rocks disappear from the screen, so zoom in along the whole route. And it can fail, so carry a paper chart or a second device with the charts downloaded.",
+            "On a <b>chartplotter</b> (the electronic chart screen by the wheel), zooming out can hide hazards. Check the entire route on current, detailed charts. Carry an independent backup and practise fixing your position without GPS. Two screens can lose the same satellite signal.",
             "Arrive in daylight at any harbour you don't know."
           ],
-          "drill": "Plan Split to Vis on paper: the distance, the time at 6 knots, three dangers, two bolt-holes, and the forecast you'd want. Ask the Coach to check it."
+          "drill": "Plan Split to Vis on current charts: route distance, time at 6 knots, three dangers, two bolt-holes and the forecast you would want. Review the plan with a qualified local instructor before relying on it."
         },
         {
           "id": "m5l6",
           "t": "Tides and currents",
           "mins": 3,
           "body": [
-            "The <b>tide</b> is the regular rise and fall of the sea, about twice a day, caused by the moon. A <b>current</b> is water flowing sideways.",
+            "The <b>tide</b> is the regular rise and fall of the sea caused mainly by the gravitational pull of the Moon and Sun. The timing and number of highs and lows vary by location. A <b>current</b> is water flowing from one place to another.",
             "The tidal range varies by place and date. Weather can shift the actual water level away from a tide prediction. Check local tide and current information, especially in narrow passages, before deciding your clearance or arrival time.",
             "The Royal Yachting Association (<b>RYA</b>) considers waters tidal for Yachtmaster experience when published current, stream or tidal range data matter for planning and executing the passage. Record where and how the tide affected your trip.",
             "For the first Yachtmaster Offshore exam in your discipline, at least half the qualifying sea time should be in tidal waters and on vessels under 24 m overall. One training week can develop skills; it does not automatically meet this requirement."
@@ -1244,7 +1273,7 @@ window.COURSE = {
       ],
       "quiz": [
         {
-          "q": "One minute of latitude equals…",
+          "q": "For chart work, one minute of latitude is approximately…",
           "a": [
             "One kilometre",
             "One nautical mile",
@@ -1329,7 +1358,7 @@ window.COURSE = {
               "Apps such as Windy or PredictWind show the wind on a map, hour by hour. Compare them with DHMZ's own <b>ALADIN</b> model on its website: a detailed computer forecast made for Croatia's coast and islands."
             ],
             "Read a forecast in this order: warnings first, then the general situation (where areas of high and low air pressure are), then the wind for your area, then the trend for the next few days.",
-            "Watch the <b>barometer</b>, the instrument that measures air pressure. Falling pressure brings wind and bad weather; a fast fall means wind is coming soon, often the jugo. Pay more attention to forecast gusts than to the average wind."
+            "Watch the <b>barometer</b>, the instrument that measures air pressure. A rapid fall is a reason to check for worsening weather, not a prediction of a particular wind. Compare the forecast average wind, gusts and waves with your crew’s limits."
           ],
           "drill": "Starting now, read the DHMZ Adriatic sea forecast once a week and compare it with what Windy shows for Split. You'll know the patterns before you arrive."
         },
@@ -1338,9 +1367,9 @@ window.COURSE = {
           "t": "Maestral, the friendly wind",
           "mins": 3,
           "body": [
-            "The Adriatic's winds have local names. The <b>maestral</b> is the friendly one: a summer sea breeze from the north-west. It starts in late morning, builds to Force 4 or 5 in the afternoon, and dies at sunset.",
-            "It means stable, fine weather. White puffy clouds over the islands and mountains go with it.",
-            "Plan your day around it. Mornings are calm: good for motoring or practising. Afternoons give a fast sail towards the south-east. It is strongest in the channels between the islands and the mainland.",
+            "The <b>maestral</b> is a summer sea breeze that usually settles into a north-westerly. It often builds from late morning, peaks in the afternoon and eases towards sunset.",
+            "It is common in settled weather, but it does not rule out thunderstorms.",
+            "A calmer morning may suit practice. Check the afternoon forecast before sailing south-east: the breeze can strengthen in channels between islands and the mainland.",
             "By late afternoon it raises a <b>chop</b> (short, steep little waves), so an <b>anchorage</b> (a bay where boats anchor) that faces north-west gets uncomfortable. Choose your lunch stop for the 3 pm wind, not the 10 am calm."
           ],
           "drill": "For any planned day, write down which hours you expect to motor and which to sail, based on the maestral's daily pattern."
@@ -1355,7 +1384,7 @@ window.COURSE = {
               "Signs: a band of cloud sitting on the mountain tops (a <b>cloud cap</b>), unusually clear air, and a sudden chill.",
               "Where: worst in the north, below the Velebit mountains, and anywhere a valley funnels it down to the coast.",
               "Sea: short, steep waves and flying spray. Gusts hit from above and can turn the water white.",
-              "When: mostly autumn to spring, when it can last for days. Summer bura is shorter but can still reach <b>gale force</b> (Force 8: 34 knots or more)."
+              "When: mostly autumn to spring, when it can last for days. Summer bura can still reach <b>gale force</b> (Force 8: 34 to 40 knots) or stronger."
             ],
             "What to do: when bura is forecast, be tied up or anchored somewhere sheltered from the north-east before it arrives, with extra lines out. Never anchor where a north-east wind would push you onto the shore. Never go out to test it."
           ],
@@ -1378,10 +1407,10 @@ window.COURSE = {
           "t": "Nevera, the summer storm",
           "mins": 4,
           "body": [
-            "A <b>nevera</b> is a summer thunderstorm with a sudden, violent wind, called a squall. It usually arrives from the west on a hot, humid afternoon or evening. It lasts under an hour but can bring 40 knots or more, heavy rain, lightning and a sudden change of wind direction.",
+            "A <b>nevera</b> is a thunderstorm with a sudden, violent wind, called a squall. In summer it often approaches from the west, but watch the whole sky. Expect heavy rain, lightning and abrupt wind shifts. More storms may follow.",
             [
               "Signs: tall dark clouds to the west with a flat, spreading top shaped like an <b>anvil</b>; distant thunder; an eerie calm; crackling on the radio.",
-              "If you're sailing: take the sails down and tie them up early, start the engines, put everyone in lifejackets, shut the hatches, and head for open water away from the shore.",
+              "Underway: put on lifejackets, clip on and reduce sail early while it is safe. Secure loose gear, shut hatches and check lines are clear before starting engines. Keep room to manoeuvre away from hazards without steering into the storm.",
               "At anchor, check whether your anchor is holding, nearby boats, the space you can swing through if the wind shifts, and a safe escape route. Extra chain increases that swing. Pay out more only if appropriate and clear all round. Keep an engine available and monitor your position and neighbours."
             ],
             "Check current thunderstorm warnings and radar before departure and while you are anchored. Reassess shelter before conditions deteriorate."
@@ -1396,13 +1425,13 @@ window.COURSE = {
             "<b>Coast radio stations</b> read the Adriatic forecast and warnings in Croatian and English on the VHF radio. VHF uses numbered <b>channels</b>, like stations on a car radio.",
             [
               "<b>Split Radio</b> covers central Dalmatia. It reads forecasts four times a day on its working channels, which include 07, 21, 23, 28, 81 and 84.",
-              "The <b>harbourmaster</b> offices (the government port authority for each area) broadcast a forecast on a constant loop: channel 67 near Split, 73 near Šibenik and Dubrovnik, and 69 near Rijeka.",
-              "Channel 16 is for calling and emergencies. Warnings are announced there first, then read out on a working channel."
+              "Local <b>harbourmaster</b> offices also provide recorded forecasts. The local listings give channel 67 near Split, 73 near Dubrovnik and 69 near Rijeka. Confirm availability with the port before relying on a recording.",
+              "Channel 16 is for distress, safety and calling. Listen for announcements directing you to a working channel."
             ],
             "Listening to the English forecast every day is also the quickest way to learn the weather words that examiners expect you to know."
           ],
-          "drill": "On your first Croatian trip, tune to channel 67 near Split each morning and write the forecast down by hand.",
-          "verify": "Channels and broadcast times change. Confirm against the current Plovput listing each season."
+          "drill": "Confirm the current forecast service for your area with the port. Listen and write down the forecast and any warnings, then compare with the official marine bulletin.",
+          "verify": "Check Plovput for scheduled coast radio broadcasts. Its times are in UTC, not Croatian local time. Check recorded forecasts separately with the local harbourmaster."
         }
       ],
       "quiz": [
@@ -1531,7 +1560,7 @@ window.COURSE = {
               "How many people are aboard.",
               "Anything else useful. Over (meaning: your turn to speak)."
             ],
-            "<b>Pan-Pan</b> (said \"pahn-pahn\") is the call for urgent problems that aren't yet life-threatening, such as engine failure while drifting slowly towards the shore.",
+            "<b>Pan-Pan</b> is the call for an urgent safety problem without grave and imminent danger, such as loss of propulsion with plenty of sea room but a need for help. If drifting onto rocks poses grave and imminent danger, use Mayday immediately.",
             "In Croatia you can also phone <b>195</b> for sea rescue, or the general emergency number 112."
           ],
           "drill": "Practise two scripts off the air: first with a current GPS fix, then with the radio's position missing. In the second, use an independent position or a named landmark. Say which person is overboard and how many remain aboard."
@@ -1543,7 +1572,7 @@ window.COURSE = {
           "body": [
             "<b>Fire at sea:</b> raise the alarm, move everyone out of smoke onto a safe part of the deck and put on lifejackets. Send a distress alert and voice Mayday early. With two aboard, one calls while the other accounts for both people and prepares an escape. Isolate fuel or gas only from a safe position. Attempt to extinguish only a small fire if trained, with the right equipment and a clear escape route. Keep a burning engine compartment closed.",
             "<b>Flooding:</b> alert the crew, check both hulls and start the bilge pumps. Trace the water visually to the failed pipe, fitting or hull opening if it is safe to do so. Bilges may contain fuel or cleaning chemicals. Close the affected seacock or plug the opening with a <b>bung</b>, a tapered plug. Monitor the water level. If flooding threatens the boat or people, send a distress alert and Mayday without waiting for repairs. Keep an engine stopped if its cooling-water supply is isolated.",
-            "<b>Engine failure:</b> you still have a second engine. On one engine the boat turns away from the working side, so steer against it with the rudders and keep some speed on. The usual causes are simple: a blocked fuel filter, a worn <b>impeller</b> (the rubber pump wheel that pushes cooling seawater through the engine), or a rope round the propeller.",
+            "<b>Engine failure:</b> check your drift and distance from danger. Get help early. Both engines can fail, for example from contaminated fuel. If the other engine is safe to use, forward thrust tends to turn the boat away from the working side. Allow room to steer and stop. Possible faults include a blocked fuel filter, a worn <b>impeller</b> (the rubber pump wheel that moves cooling water), or a rope round the propeller.",
             "If a rope is round a propeller, stop that engine at once. Don't try to power through it."
           ],
           "drill": "On your course, ask to park the boat using only one engine. On your own boat, change an impeller and a fuel filter yourself while in the marina."
@@ -1553,7 +1582,7 @@ window.COURSE = {
           "t": "Bad weather",
           "mins": 4,
           "body": [
-            "The best way to handle strong wind and big waves is to be in harbour before they arrive. With today's forecasts, Adriatic sailors can nearly always do that.",
+            "Choose safe shelter before strong wind and big waves arrive. Local squalls can develop faster than forecast, so agree on a fallback before departure.",
             "If you're caught out:",
             [
               "Reef early and a lot: make the sails much smaller.",
@@ -1651,10 +1680,10 @@ window.COURSE = {
             [
               "<b>Watches</b>: the crew split into teams that take turns on duty, for example three hours on and three hours off. At least one fully alert person is always on deck.",
               "Tiredness is the main danger. The skipper must sleep too, and leaves clear written instructions about when to be woken.",
-              "Seasickness: cats have a quick, jerky motion. Take seasickness tablets before leaving, not once you feel sick.",
+              "Seasickness: ask a pharmacist about suitable options and timing before departure. Some remedies cause drowsiness. Never stand watch impaired. Arrange relief, or postpone if you cannot keep a safe watch.",
               "Food and water: prepare it before leaving, so it's easy to eat with one hand."
             ],
-            "Instructions every skipper leaves: wake me for any ship coming within two nautical miles, any change in the wind, and anything you're unsure about. No one is ever in trouble for waking the skipper."
+            "Agree when to wake the skipper. Call early for approaching traffic, worsening weather, a change in visibility or any doubt. Never wait for a fixed distance or delay action needed to avoid a collision."
           ],
           "drill": "Do your first overnight trip as crew with an experienced skipper. Notice how they set up the watches and what they ask to be woken for."
         },
@@ -1667,7 +1696,7 @@ window.COURSE = {
             [
               "Reef before dark.",
               "Everyone outside wears a lifejacket and is clipped on. Nobody leaves the cockpit alone.",
-              "Protect your <b>night vision</b>: use red lights only and dim the screens. Your eyes take about 20 minutes to adjust to the dark, and one bright light undoes it.",
+              "Protect your <b>night vision</b>: allow about 30 minutes for your eyes to adjust. Dim screens and task lights, not the boat’s required navigation lights. Keep those on and unobstructed. Shield any light you use to read a chart from the lookout’s eyes.",
               "Use <b>AIS</b> (the system where ships broadcast their name, position and speed) to identify ships and see how close they will pass. Use <b>radar</b> too if the boat has it: it shows other boats and land as echoes on a screen. Small fishing boats often show on neither.",
               "Identify every light: what is it, which way is it going, and is its bearing staying the same (lesson 4.1)?"
             ],
@@ -1708,9 +1737,9 @@ window.COURSE = {
               "The boat's radio licence (a separate licence for the radio set itself)."
             ],
             "For a Croatian-flag yacht, match the exact skipper credential to the Croatian ministry’s table. For example, ASA Bareboat Chartering (104) covers Croatian waters; ASA Advanced Coastal Cruising (106) includes international Adriatic voyages on yachts up to 24 m. The table has a radio-operator condition when VHF is installed.",
-            "Croatia charges two fees for a private boat. The <b>navigation safety fee</b>, often called the <b>vignette</b>, is paid once per calendar year, however long you sail. Its amount depends on the boat’s length and total engine power, and you receive a certificate of payment to keep aboard.",
+            "For a visiting private boat, check Croatia’s <b>navigation safety fee</b>, often called the <b>vignette</b>. It covers a calendar year. Its amount depends on the boat’s length and total engine power. Keep the certificate of payment aboard.",
             "The <b>tourist tax</b> covers the owner or user and everyone who sleeps aboard a boat over 7 m with built-in berths. Pay it online at nautika.evisitor.hr before leaving the marina, either as a lump sum set by boat length and number of days, or per person per night. Keep the e-mailed receipt aboard and show it when asked. When chartering, ask the company which of these it has already paid.",
-            "The skipper of a visiting foreign-flag boat must also report foreign nationals staying aboard and have the crew and passenger list certified at a harbourmaster’s office.",
+            "On arrival in Croatia, report foreign nationals staying aboard as required. Before leaving Croatia, the official guide for visiting foreign boats calls for the harbourmaster or a branch office to certify the crew and passenger list. Confirm the procedure in advance. This is separate from border control.",
             "A non-EU visitor arriving in Italy via Croatia on a short tourist stay may need to file a <b>declaration of presence</b>. Italian guidance gives eight days from entry for visitors arriving from another Schengen country. Hotel registration can serve this purpose. If sleeping aboard, check with the local <b>Questura</b> (police headquarters) how and where to file and keep the receipt. Check each person’s nationality, residence and short-stay allowance.",
             "Italy applies flag-state licensing rules to foreign citizens operating foreign-flag recreational craft under its rules. Different circumstances, including Italian registration, call for separate checks. Confirm the exact boat, operator, radio, insurance and charter permissions with the relevant authorities and operator."
           ],
@@ -1726,13 +1755,13 @@ window.COURSE = {
             [
               "Weather: check it every morning and evening. Move on good days; stay put on doubtful ones.",
               "Water: the tanks last a few days if you're careful. Refill at marinas and town quays.",
-              "Power: solar panels cover most needs at anchor in summer. Check the battery level every day.",
+              "Power: compare battery use with what the solar panels actually replace. Keep enough charge for essential systems overnight.",
               "Holding tanks: plan regular stops at an equipped <b>pump-out station</b>, a reception facility that removes sewage from the boat. Croatian Maritime Code Articles 49b and 49c prohibit discharging sewage into the sea and specify equipped reception facilities for emptying tanks.",
               "Nights: mix anchoring, mooring buoys, town quays and marinas. Marinas cost the most, and cats pay extra for their width.",
-              "Maintenance: one hour a week on engine checks, bilges, the rigging, and anything that has started to squeak."
+              "Maintenance: check engines and bilges before departure, inspect rigging regularly and investigate changes promptly. Follow the boat’s service schedule."
             ],
             "One natural loop from Split: north to the Šibenik islands and the Kornati, back through Šolta, Brač, Hvar and Vis, then south to Korčula, Lastovo and Mljet, and on to the Elaphiti islands near Dubrovnik before working home.",
-            "July and August are crowded and expensive. June and September have the same warm sea and half the boats."
+            "June and September can be quieter than July and August. Check seasonal weather and which services are open."
           ],
           "drill": "Sketch a two-month route with a safe harbour for bura and one for jugo near every stop. This is the final exercise of the plan.",
           "verify": "Confirm pump-out location, operating hours and tank capacity before the next leg. Check the rules separately when entering another country’s waters."
@@ -1834,8 +1863,8 @@ window.COURSE = {
             "Croatia has one of the world's largest <b>charter</b> fleets (boats rented out by the week), so many three- to six-year-old ex-charter catamarans are for sale. They are cheaper and well equipped, but they've had hard use.",
             [
               "<b>Survey</b>: always pay an independent <b>marine surveyor</b> (a professional boat inspector) to check the boat while it's lifted out of the water.",
-              "<b>Sea trial</b>: a test sail before you buy. Run both engines at full power, hoist every sail, and switch on every system.",
-              "<b>VAT</b>: ask for proof that EU VAT (sales tax) was paid. If it wasn't, you may have to pay it.",
+              "<b>Sea trial</b>: a test trip before you buy. Have the surveyor and skipper check both engines within the maker’s limits and test the sails and systems in suitable conditions.",
+              "<b>VAT</b> means value added tax. Ask for invoices and import documents. Have a specialist check both tax and customs status for the proposed purchase and where you will keep the boat.",
               "Flag: confirm the rules of the country of registration and the coastal states where you intend to operate.",
               "Insurance: ask the insurer what experience and evidence it requires for the exact boat and cruising area. Keep signed training and sea-time records where available.",
               "Berth: a year-round marina space in a popular Dalmatian spot is hard to get, and costs more for a cat's width."
@@ -1911,7 +1940,7 @@ window.COURSE = {
             "It fixes the insured value at sale"
           ],
           "c": 1,
-          "why": "An unpaid VAT liability can transfer to the buyer."
+          "why": "The sale or import may trigger VAT. Check the documents and your proposed use before committing."
         },
         {
           "q": "Which option tests how a model handles and feels to live on before you buy?",
@@ -1956,7 +1985,7 @@ window.COURSE = {
               "<b>Faster.</b> Split to Vis takes under two hours instead of five.",
               "<b>Simpler to drive.</b> No sails to set, trim or reef.",
               "<b>Fuel is the big cost.</b> Every mile is on diesel, and fast miles use a lot of it (lesson 10.2).",
-              "<b>No back-up.</b> A sailing cat with two broken engines can still sail home. A power cat can't."
+              "<b>No sails as backup.</b> If both engines fail, a power cat cannot use sails to keep clear of danger. Even a sailing cat needs suitable wind and room."
             ],
             "A power cat under engine is a <b>power-driven vessel</b>. To decide who keeps clear, first check visibility, overtaking and any narrow-channel or traffic-lane rules, then the vessels’ status and courses (module 4)."
           ],
@@ -1967,8 +1996,8 @@ window.COURSE = {
           "t": "Speed and fuel",
           "mins": 5,
           "body": [
-            "Fuel use rises very steeply with speed. Going two and a half times as fast (from 8 to 20 knots) uses about nine times as much fuel per hour.",
-            "Sea-trial figures for the tested Leopard 46 Powercat with about 1,850 L tank capacity. The burn rates combine both engines. The ranges below use the test publication's allowance:",
+            "In these Leopard 46 Powercat examples, going from 8 to 20 knots uses about nine times as much fuel per hour. Your boat, load and sea conditions can change that ratio.",
+            "These are combined figures for both engines. Motor Boat & Yachting tested a boat with twin 370 hp engines and 1,852 L capacity. Its published ranges are not planning limits. The 8-knot measurement comes from a separate Boote test. Check your own tanks: the builder also lists a 1,800 L version.",
             [
               "At 5.2 knots: 4.3 litres per hour, a range of about 1,785 nautical miles.",
               "At 8 knots: about 12.4 litres per hour.",
@@ -2035,7 +2064,7 @@ window.COURSE = {
           "mins": 5,
           "body": [
             "For a Croatian-flag boat, verify the precise credential and power endorsement for the boat’s size, use and area. The listed entries require an appropriate radio operator certificate when the specified VHF equipment is installed.",
-            "<b>American route.</b> US Sailing's sister programme, <b>US Powerboating</b>, runs the power courses. With its Basic Powerboat Cruising and Inshore Powerboat Cruising certificates, US Sailing will issue a power IPC, for boats 26 to 52 feet long. A combined sail and power IPC needs US Sailing's own sailing certificates. If your sailing courses are ASA, as in this plan, you hold two IPCs: the ASA one for sail and the US Sailing one for power.",
+            "<b>American route.</b> Current US Sailing members with <b>US Powerboating</b> Basic Powerboat Cruising and Inshore Powerboat Cruising certificates can apply and pay for a power IPC. The application lists powerboats 26 to 52 feet long. A dual sail and power IPC also requires US Sailing certification through Bareboat Cruising. ASA sailing courses do not automatically give you either IPC. Check eligibility and apply separately.",
             "The RYA motor cruising courses build from Helmsman and Day Skipper Motor to Coastal Skipper Motor. For the latter, the published entry experience is 15 days, 2 as skipper, 300 miles and 8 night hours. It also assumes Day Skipper-level boat handling and Coastal Skipper/Yachtmaster Offshore-level navigation knowledge. A full mileage bar alone cannot show readiness.",
             "The <b>ICC</b> is an International Certificate for Operators of Pleasure Craft. Check RYA eligibility and the endorsements actually printed on it. Croatia’s coastal power ICC entry for up to 24 m includes international Adriatic voyages for Croatian-flag yachts up to 24 m, subject to the radio condition.",
             "The separate RYA Powerboat Level 2 and Advanced Powerboat Certificate of Competence entries cover Croatian waters and yachts up to 18 m under the Croatian-flag table. A voyage to Italy needs an appropriate navigation area plus the flag, destination and charter checks in lesson 8.4.",
@@ -2407,13 +2436,13 @@ window.COURSE = {
         ]
       ],
       "a": [
-        "Port side of a sailing vessel, crossing right to left",
+        "Possible port sidelight; check for other lights",
         "A vessel at anchor",
         "A power vessel coming at you",
         "A fishing vessel"
       ],
       "c": 0,
-      "why": "A red sidelight alone, with no white masthead light, is the port side of a vessel under sail. She is heading to your left."
+      "why": "A port sidelight is red. A red light alone does not prove the vessel’s course or propulsion. Look for other lights and check bearing and range over time."
     },
     {
       "l": [
@@ -2425,12 +2454,12 @@ window.COURSE = {
       ],
       "a": [
         "A vessel at anchor",
-        "Starboard side of a sailing vessel, crossing left to right",
+        "Possible starboard sidelight; check for other lights",
         "A pilot vessel",
         "A vessel aground"
       ],
       "c": 1,
-      "why": "A green sidelight alone is the starboard side of a vessel under sail, heading to your right."
+      "why": "A starboard sidelight is green. A single light does not establish course, propulsion or collision risk. Check for other lights and monitor movement."
     },
     {
       "l": [
@@ -2550,7 +2579,7 @@ window.COURSE = {
         "Pilot vessel"
       ],
       "c": 0,
-      "why": "Green over white, trawling tonight. She is towing a net behind her. Pass well astern."
+      "why": "Green over white indicates trawling. Keep well clear of both the vessel and its gear. Do not assume the water behind it is clear."
     },
     {
       "l": [

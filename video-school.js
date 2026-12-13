@@ -32,10 +32,10 @@ window.createVideoSchool = function ({panel, esc, readAid, remember}) {
     let i = chapters[+index] ? +index : 0, c = chapters[i];
     const source = movieId(c), base = "videos/" + source, movie = base + ".mp4";
     const rates = [.5, .75, 1, 1.25, 1.5, 1.75, 2];
-    panel(source === "harbour-skills" ? "Harbour skills" : "Skipper essentials", `
+    panel(source === "harbour-skills" ? "Harbour skills" : source === "decisions-skills" ? "On the water" : "Skipper essentials", `
       <div class="filmSchool">
         <div class="filmMain">
-          <video controls playsinline preload="metadata" poster="${esc(poster(c))}">
+          <video controls playsinline preload="metadata" poster="${esc(window.PHOTOS?.[c.id]?.src || poster(c))}">
             <track kind="captions" srclang="en" label="English" src="${esc(base)}.vtt" default>
           </video>
           <div class="filmError" role="alert" hidden>

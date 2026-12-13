@@ -8,7 +8,8 @@ window.createReviewLab = function (helpers) {
   const lessons = new Map(window.COURSE.modules.flatMap(m => m.lessons.map(l => [l.id, l])));
   function index(source, title, q, lesson, power) {
     // Keep identity through question and choice shuffling, including in practice exams.
-    const id = source + ":" + q.q;
+    // Edited prompts keep their original storage key so scheduled reviews survive.
+    const id = source + ":" + (q.reviewKey || q.q);
     bank.set(id, { id, title, q, lesson, power });
     byQuestion.set(q, id);
   }

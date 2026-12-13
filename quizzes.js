@@ -161,7 +161,7 @@ window.LESSON_QUIZ = {
     "40 knots"
    ],
    "c": 1,
-   "why": "Force 5 is 17 to 21 knots: time to think about a first reef on a cat."
+   "why": "Force 5 is 17 to 21 knots. It is not a universal reefing threshold. Follow this boat’s table and allow for gusts."
   },
   {
    "q": "You are sailing downwind and it feels gentle. What should you do before deciding not to reef?",
@@ -172,7 +172,7 @@ window.LESSON_QUIZ = {
     "Wait for the next gust to arrive"
    ],
    "c": 0,
-   "why": "Going downwind, your own speed hides some of the wind."
+   "why": "Going downwind, your own speed can hide the strength of the true wind. For reefing, use the wind type and sailing angle specified in this boat’s table."
   }
  ],
  "m2l2": [
@@ -269,7 +269,8 @@ window.LESSON_QUIZ = {
    "why": "Ease the sail until the front edge begins to flutter, then trim it just enough to stop the flutter."
   },
   {
-   "q": "What tells you if your trim is actually right?",
+   "reviewKey": "What tells you if your trim is actually right?",
+   "q": "With wind and course steady, which reading helps compare two sail settings?",
    "a": [
     "How neat the sail looks",
     "The boat speed",
@@ -277,7 +278,7 @@ window.LESSON_QUIZ = {
     "The depth"
    ],
    "c": 1,
-   "why": "An over-tight sail looks tidy and goes slowly."
+   "why": "Compare boat speed in similar conditions and check the airflow ribbons on the sail. A tidy-looking sail may be pulled in too far."
   }
  ],
  "m2l5": [
@@ -398,7 +399,8 @@ window.LESSON_QUIZ = {
    "why": "The light line lets you retrieve the heavier bow line attached to the seabed mooring. Secure the load-bearing line as directed."
   },
   {
-   "q": "Which stern line goes ashore first in a crosswind?",
+   "reviewKey": "Which stern line goes ashore first in a crosswind?",
+   "q": "You are reversing into a stern-to berth with a laid bow mooring. In a crosswind, which stern line normally goes ashore first?",
    "a": [
     "Windward stern line",
     "Leeward stern line",
@@ -406,7 +408,7 @@ window.LESSON_QUIZ = {
     "Bow line before either stern line"
    ],
    "c": 0,
-   "why": "It stops you blowing down onto the boat beside you."
+   "why": "Securing the windward stern line first helps limit drift towards the boat downwind. Follow the agreed plan for that berth."
   },
   {
    "q": "Why keep the pickup line clear of both propellers and keep the nearby propeller stopped?",
@@ -457,18 +459,20 @@ window.LESSON_QUIZ = {
  ],
  "m3l5": [
   {
-   "q": "What do you do with the lazy line before any propeller turns?",
+   "reviewKey": "What do you do with the lazy line before any propeller turns?",
+   "q": "You have released the bow line and its pickup line. What must you do before engaging gear?",
    "a": [
     "Hold it clear by hand",
-    "Drop it and give it time to sink",
+    "Check both lines have sunk clear",
     "Tie it to a stern cleat out of the way",
     "Hold it on the boat hook until you leave"
    ],
    "c": 1,
-   "why": "A floating line near the propellers is the classic mistake when leaving."
+   "why": "Release the heavy bow line and its light pickup line in the agreed order. Confirm both have sunk clear of both propellers before engaging gear. Waiting alone is not a check."
   },
   {
-   "q": "Which VHF channel do most Croatian marinas use?",
+   "reviewKey": "Which VHF channel do most Croatian marinas use?",
+   "q": "Which VHF channel does Croatia’s maritime ministry list for ACI marinas?",
    "a": [
     "16",
     "70",
@@ -476,7 +480,7 @@ window.LESSON_QUIZ = {
     "67"
    ],
    "c": 2,
-   "why": "Channel 17 is common for marinas, but check the pilot book for each one."
+   "why": "The ministry lists channel 17 for ACI marinas. Check the current contact details for your destination rather than assuming every marina uses it."
   },
   {
    "q": "When should you plan to arrive at an unfamiliar harbour?",
@@ -538,7 +542,8 @@ window.LESSON_QUIZ = {
    "why": "Tack is named after the side the wind comes over."
   },
   {
-   "q": "Two sailing boats on the same tack converge. Who gives way?",
+   "reviewKey": "Two sailing boats on the same tack converge. Who gives way?",
+   "q": "Two boats under sail alone are in sight in open water on the same tack. There is collision risk and neither is overtaking. Who gives way?",
    "a": [
     "The leeward boat",
     "The faster boat",
@@ -546,7 +551,7 @@ window.LESSON_QUIZ = {
     "The bigger boat"
    ],
    "c": 2,
-   "why": "Same tack: windward keeps clear of leeward."
+   "why": "On the same tack, the windward boat keeps clear of the leeward boat here. If one was overtaking, the overtaking boat would keep clear instead."
   },
   {
    "q": "You are giving way. How should you do it?",
@@ -570,10 +575,11 @@ window.LESSON_QUIZ = {
     "Only when steering with the throttles"
    ],
    "c": 1,
-   "why": "Even with sails up, an engine in gear makes you power-driven."
+   "why": "If the engine propels the boat, it is power-driven even with sails up. An engine running in neutral does not propel the boat."
   },
   {
-   "q": "Two motorboats meet head on. What do both do?",
+   "reviewKey": "Two motorboats meet head on. What do both do?",
+   "q": "Two ordinary motorboats in sight in open water are meeting head-on with risk of collision. What must both do?",
    "a": [
     "Turn to port",
     "Stop",
@@ -581,7 +587,7 @@ window.LESSON_QUIZ = {
     "Sound five blasts"
    ],
    "c": 2,
-   "why": "Both turn to starboard and pass port to port."
+   "why": "Both turn to starboard and pass port to port. If the boats cannot see each other in fog, the restricted-visibility rules apply instead."
   },
   {
    "q": "In fog, radar shows a vessel to port that you cannot see. Which decision comes first?",
@@ -662,12 +668,13 @@ window.LESSON_QUIZ = {
     "I doubt your intentions"
    ],
    "c": 0,
-   "why": "One short is starboard, two short is port, three short is astern."
+   "why": "One short blast means altering course to starboard, two mean altering to port. Three mean using astern propulsion, not necessarily moving backwards."
   }
  ],
  "m5l1": [
   {
-   "q": "Where on the chart do you measure distance?",
+   "reviewKey": "Where on the chart do you measure distance?",
+   "q": "Which scale do you use to measure distance on a Mercator nautical chart?",
    "a": [
     "The longitude scale at top and bottom",
     "The latitude scale at the sides",
@@ -675,7 +682,7 @@ window.LESSON_QUIZ = {
     "Anywhere"
    ],
    "c": 1,
-   "why": "One minute of latitude is one nautical mile."
+   "why": "Use the latitude scale alongside the route, not the longitude scale. One minute of latitude is approximately one nautical mile."
   },
   {
    "q": "How long is a nautical mile?",
@@ -732,7 +739,7 @@ window.LESSON_QUIZ = {
     "Plot the compass direction your bow is pointing in"
    ],
    "c": 1,
-   "why": "Where the two bearing lines cross is your position."
+   "why": "Take the bearings close together in time and plot them using the correct north reference. Their intersection estimates your position. Cross-check it if possible."
   }
  ],
  "m5l3": [
@@ -899,7 +906,8 @@ window.LESSON_QUIZ = {
    "why": "In the Adriatic a steady fall often means jugo is on the way."
   },
   {
-   "q": "Which matters more for a cat: average wind or gusts?",
+   "reviewKey": "Which matters more for a cat: average wind or gusts?",
+   "q": "Which forecast detail warns of sudden extra loads on a catamaran’s sails?",
    "a": [
     "Average wind",
     "Gusts",
@@ -907,7 +915,7 @@ window.LESSON_QUIZ = {
     "Only temperature"
    ],
    "c": 1,
-   "why": "Gusts are what overload the rig."
+   "why": "Gusts can overload the rig even when the average looks manageable. Check both sustained wind and gusts."
   }
  ],
  "m6l2": [
@@ -923,7 +931,8 @@ window.LESSON_QUIZ = {
    "why": "It is the north-west summer sea breeze."
   },
   {
-   "q": "When is it strongest?",
+   "reviewKey": "When is it strongest?",
+   "q": "When is the summer maestral usually strongest?",
    "a": [
     "Early morning",
     "Afternoon",
@@ -1052,7 +1061,8 @@ window.LESSON_QUIZ = {
  ],
  "m6l6": [
   {
-   "q": "Which channel is for distress and calling?",
+   "reviewKey": "Which channel is for distress and calling?",
+   "q": "Which marine VHF channel is used for voice distress calls and initial calling?",
    "a": [
     "67",
     "16",
@@ -1060,10 +1070,11 @@ window.LESSON_QUIZ = {
     "17"
    ],
    "c": 1,
-   "why": "Channel 16. Warnings are announced there first."
+   "why": "Use channel 16 for a spoken Mayday. A digital distress alert does not replace the voice call."
   },
   {
-   "q": "Which channel carries the Split harbourmaster's forecast loop?",
+   "reviewKey": "Which channel carries the Split harbourmaster's forecast loop?",
+   "q": "Which VHF channel is listed for the Split harbourmaster’s recorded forecast, subject to local confirmation?",
    "a": [
     "67",
     "16",
@@ -1071,7 +1082,7 @@ window.LESSON_QUIZ = {
     "69"
    ],
    "c": 0,
-   "why": "Channel 67 off Split. Check the current list each season."
+   "why": "Local listings give channel 67 near Split. Confirm availability with the harbourmaster. This is separate from Split Radio’s scheduled broadcasts."
   },
   {
    "q": "Why listen to the forecast in English each day?",
@@ -1203,7 +1214,8 @@ window.LESSON_QUIZ = {
    "why": "Alert the crew, pump, trace ingress and isolate the affected fitting if safe. Treat unknown bilge water as contaminated. Call for help early if flooding threatens safety."
   },
   {
-   "q": "A seacock handle sits across the pipe. Is it open or closed?",
+   "reviewKey": "A seacock handle sits across the pipe. Is it open or closed?",
+   "q": "On a standard quarter-turn ball-valve seacock, the lever is across the pipe. What is its normal position?",
    "a": [
     "Open",
     "Closed",
@@ -1211,7 +1223,7 @@ window.LESSON_QUIZ = {
     "Broken"
    ],
    "c": 1,
-   "why": "In line with the pipe is open; across it is closed."
+   "why": "On this type, in line with the pipe normally means open and across it means closed. Check the actual fitting before relying on the handle position."
   },
   {
    "q": "A rope is caught around a propeller. What do you do?",
@@ -1284,7 +1296,8 @@ window.LESSON_QUIZ = {
    "why": "Arrange rest and relief so someone is always alert on watch. Agree when the person off watch should be called."
   },
   {
-   "q": "A ship is closing to within two miles on your watch. What do you do?",
+   "reviewKey": "A ship is closing to within two miles on your watch. What do you do?",
+   "q": "Under this lesson’s watch instructions, a ship is closing to within two nautical miles. What do you do?",
    "a": [
     "Handle it alone quietly",
     "Wake the skipper",
@@ -1292,20 +1305,20 @@ window.LESSON_QUIZ = {
     "Go below"
    ],
    "c": 1,
-   "why": "Standing orders: wake the skipper for any doubt."
+   "why": "This is a call threshold in the example, not a safe passing distance. Wake the skipper earlier if unsure. Keep watch and do not delay action to avoid a collision."
   }
  ],
  "m8l2": [
   {
    "q": "How long do your eyes take to adapt to darkness?",
    "a": [
-    "About 20 minutes",
-    "1 second",
-    "2 hours",
-    "They don't"
+    "About 30 minutes",
+    "About 30 seconds",
+    "Only 2 minutes",
+    "About 5 minutes"
    ],
    "c": 0,
-   "why": "And one bright light ruins it, so use red light only."
+   "why": "Allow about half an hour for good night vision. Dim bright screens and use a dim reading light. Keep the correct navigation lights on."
   },
   {
    "q": "You identify a vessel’s green sidelight at night. What does that observation tell you?",
@@ -1354,7 +1367,8 @@ window.LESSON_QUIZ = {
    "why": "If crossing is necessary, use a heading as nearly as practicable at right angles to the general traffic flow. Current can alter ground track. Keep assessing collision risk throughout."
   },
   {
-   "q": "What is your best piece of safety equipment for the crossing?",
+   "reviewKey": "What is your best piece of safety equipment for the crossing?",
+   "q": "Which planning choice reduces pressure to start an Adriatic crossing in unsafe weather?",
    "a": [
     "A bigger engine so you can outrun the weather",
     "No deadline, so you can wait for good weather",
@@ -1476,7 +1490,7 @@ window.LESSON_QUIZ = {
    "a": [
     "Arrange an independent haul-out survey",
     "Rely on the broker’s check of the submerged hulls",
-    "Read the seller’s service records",
+    "Rely on service records alone",
     "Use the sea trial to replace the structural inspection"
    ],
    "c": 0,
@@ -1507,7 +1521,8 @@ window.LESSON_QUIZ = {
  ],
  "m9l3": [
   {
-   "q": "Why do engine jobs take twice as long on a cat?",
+   "reviewKey": "Why do engine jobs take twice as long on a cat?",
+   "q": "Why might you need two sets of service parts on a typical cruising catamaran?",
    "a": [
     "Bigger engines",
     "Two engines",
@@ -1515,7 +1530,7 @@ window.LESSON_QUIZ = {
     "Special oil"
    ],
    "c": 1,
-   "why": "Everything on the engines is done twice."
+   "why": "Each engine needs its own service. Check its running hours, service history and manual separately."
   },
   {
    "q": "Why does hauling out a cat need booking early?",
@@ -1771,7 +1786,7 @@ window.LESSON_QUIZ = {
     "Up to 24 m whenever the boat is privately owned"
    ],
    "c": 1,
-   "why": "Not enough for the trip to Italy."
+   "why": "These two entries cover the specified Croatian waters, not an international voyage to Italy. Check the current table for the exact certificate and boat."
   },
   {
    "q": "You plan to use an ICC for a power cat. Which part of the certificate needs checking alongside the operating area?",
