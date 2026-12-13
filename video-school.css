@@ -33,6 +33,9 @@
 .filmActions{margin-top:4px}
 .filmStudy .link,.filmError .btn{justify-self:start}
 .filmText p{line-height:1.6}
+.filmSteps{display:grid;gap:4px}
+.filmSteps .btn{justify-content:flex-start;gap:12px;text-align:left;white-space:normal}
+.filmSteps span{color:var(--magenta);font-variant-numeric:tabular-nums}
 @media(max-width:520px){
   #panelBody:has(.filmSchool){padding:10px 12px}
   #panel:has(.filmSchool)>header{padding:10px 12px;gap:6px}

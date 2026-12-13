@@ -208,5 +208,111 @@ window.FILM_CHAPTERS = [
       "For thirty nautical miles, you’d use one hundred and twenty litres or one hundred and eighty. The faster trip saves one hour.",
       "That hour costs sixty extra litres, before reserves. Use your own boat’s figures and check conditions before planning a real passage."
     ]
+  },
+  {
+    "title": "Docking stern-to in a crosswind",
+    "id": "m3l3",
+    "movie": "harbour-skills",
+    "start": 0,
+    "end": 158.933,
+    "steps": [
+      [
+        0,
+        "Prepare the berth"
+      ],
+      [
+        38.4,
+        "When to stop"
+      ],
+      [
+        73.133,
+        "Reverse slowly"
+      ],
+      [
+        109.533,
+        "Secure the lines"
+      ]
+    ],
+    "question": "You’re stopped short of the dock in the example berth. The wind blows from left to right. Which line do you secure first?",
+    "options": [
+      "The right stern line, nearest the downwind boat",
+      "The thin pickup line, tied to a bow cleat",
+      "The left stern line, on the upwind side"
+    ],
+    "correct": 2,
+    "why": "In this crosswind example the left stern line helps limit drift to the right. The light pickup line retrieves the heavy mooring line. It is not the line that secures the bow.",
+    "lines": [
+      "You’re approaching a marina with a crosswind. Your berth is the gap between two boats. You’ll reverse in, with the stern facing the dock.",
+      "Before you enter, ask the marina how this berth is rigged. Here, a heavy line runs out to a fixed mooring ahead. A lighter pickup line lets you retrieve it.",
+      "Put fenders on both sides and across the stern. Prepare two stern lines and a boat hook. Keep the lines on deck, away from both propellers.",
+      "Name the helm, the line handlers and a lookout. Agree on a stop signal everyone can use. Nobody jumps ashore or uses a hand or foot as a fender.",
+      "Watch the arrows. Wind blows from left to right, across the berth. If we do nothing, which boat are we likely to drift toward?",
+      "Look at the right-hand neighbour. Our bow is blowing toward it. The gap is closing, and we’re still outside the berth.",
+      "Call stop. Don’t try to save the approach with a last-second burst of power. Check the way out, including traffic and loose lines.",
+      "In this example the fairway is clear. We move back into open water and line up again. If we can’t control the drift, we stay out and ask for assistance.",
+      "This time we start slightly farther upwind. The offset depends on the boat and the conditions. There’s no fixed distance to copy.",
+      "With the wheel centred, use a short, gentle pulse of both engines astern. Return to neutral and watch. The boat keeps moving.",
+      "Compare the gaps on both sides. The lookout calls the distance from the stern to the dock. Keep enough room to stop before reaching it.",
+      "With the water clear of lines, a brief push ahead checks our backward motion. Back to neutral. Confirm the boat has stopped, leaving a gap. Only now do we pass a line.",
+      "Which stern line first? The wind comes from the left, so the left side of our picture is upwind. Secure that stern line first with help from the dock.",
+      "Keep both propellers stopped and clear of ropes. Take the light pickup line forward along the outside. Keep hands and feet out of loops.",
+      "Retrieve the heavy mooring line. Secure that heavy line at the bow, not the thin pickup line. Then secure the other stern line.",
+      "Adjust the opposing lines together. If the bow line needs tightening, ease the stern lines under control, take up the bow line, then retension the stern lines.",
+      "Watch the gap as the boat moves. The stern must stay clear. Pushing ahead just loads the stern lines. It doesn’t prove the bow line holds. Practise with an instructor before trying this yourself."
+    ]
+  },
+  {
+    "title": "Anchoring from approach to anchor watch",
+    "id": "m3l4",
+    "movie": "harbour-skills",
+    "start": 158.933,
+    "end": 342.667,
+    "steps": [
+      [
+        0,
+        "Choose a spot"
+      ],
+      [
+        35.933,
+        "Calculate scope"
+      ],
+      [
+        88.6,
+        "Lower and rig"
+      ],
+      [
+        134.8,
+        "Check for drag"
+      ]
+    ],
+    "question": "At the highest water level you expect 5 m of water, with the bow roller 1 m above the surface. At an illustrative 5:1 scope, how much chain would you plan for?",
+    "options": [
+      "25 m, using water depth alone",
+      "30 m, using the full vertical distance",
+      "26 m, adding roller height after multiplying"
+    ],
+    "correct": 1,
+    "why": "Add the roller height first: 5 + 1 = 6 m. At 5:1 that gives 30 m. Check equipment guidance, conditions and swing room before choosing an actual scope.",
+    "lines": [
+      "Now we’re in a sheltered bay. Before choosing a spot, check the chart, local restrictions, the forecast and the bottom. This drawing is an example, not a navigation chart.",
+      "Look at the first patch of sand. The anchor might fit, but imagine the boat swinging when the wind changes. Where would the stern go?",
+      "The circle overlaps the rocks. Reject that spot. We need room for the whole boat, not just the chain. Other boats can swing differently, too.",
+      "Our second patch has more room. Check that the anchor and chain will stay clear of seagrass. If you can’t confirm the bottom or the clearance, move on.",
+      "Before lowering the anchor, work out the vertical distance from the seabed to the roller where the chain leaves the bow.",
+      "Check the depth sounder’s reference. A reading below the keel is not the same as water depth. Convert it to depth from the surface, and allow for the highest water during your stay.",
+      "Here, that gives us six metres of water. The roller is another metre and a half above the surface. Add them together. Seven and a half metres.",
+      "Scope compares chain deployed with that vertical distance. For this example only, use five to one. Pause and calculate the length.",
+      "Five times seven and a half gives thirty-seven and a half metres. Multiplying just the water depth would leave us seven and a half metres short. Choose real scope using the equipment guidance, weather and bottom.",
+      "Check the swing room again with the length you’ve chosen. Here, wind is the dominant force. Approach into it and stop over the chosen drop point.",
+      "Agree on signals between the helm and the person at the bow. Keep fingers and feet away from the chain and the powered winch, called the windlass.",
+      "Lower the anchor under control until it reaches the bottom. Now let the boat move slowly back while paying out chain. Watch the chain spread out instead of piling up.",
+      "At our example length, secure the gear following the boat’s procedure. Fit the bridle. Its two arms share the load between the bows.",
+      "Look at the shape from above. Both arms lead to the chain, well clear of the propellers. Check the attachment before putting the system under load.",
+      "With the crew clear and the bridle secure, gradually increase reverse power according to the boat’s procedure. Check whether the anchor sets into the bottom.",
+      "Watch two fixed landmarks and track the boat’s position over time. The boat may move back as the chain straightens. A single position doesn’t prove the anchor is holding.",
+      "Now compare these two tracks. The first boat swings around a fixed point. The second keeps moving downwind, beyond its expected arc. That’s a warning of dragging.",
+      "If you suspect dragging, alert the crew and act before you run out of room. If you can’t confirm a secure set, recover the anchor safely and choose another spot.",
+      "Once secure, set an anchor alarm for the expected swing and keep a lookout. Recheck when wind or current changes. An alarm helps the watch. It doesn’t replace it."
+    ]
   }
 ];

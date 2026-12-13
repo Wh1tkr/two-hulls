@@ -1,12 +1,13 @@
 /* Chapter positions are device-only study aids, not course credit. */
 window.createVideoSchool = function ({panel, esc, readAid, remember}) {
   const chapters = window.FILM_CHAPTERS || [];
-  const poster = "videos/poster.webp";
+  const movieId = c => c.movie || "skipper-essentials";
+  const poster = c => movieId(c) === "skipper-essentials" ? "videos/poster.webp" : "videos/" + movieId(c) + ".webp";
   const clock = seconds => {
     const t = Math.max(0, Math.round(seconds));
     return Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0");
   };
-  const key = c => "film." + c.id;
+  const key = c => "film." + (movieId(c) === "skipper-essentials" ? "" : movieId(c) + ".") + c.id;
   function resume(c) {
     const pos = Number(readAid(key(c), 0));
     return pos > 0 && pos < c.end - c.start - .25 ? pos : 0;
@@ -18,23 +19,24 @@ window.createVideoSchool = function ({panel, esc, readAid, remember}) {
   function button(index) {
     const c = chapters[+index];
     if (!c) return "";
-    const img = window.PHOTOS?.[c.id]?.src || poster;
+    const img = window.PHOTOS?.[c.id]?.src || poster(c);
     return `<button class="filmLaunch" type="button" data-act="watchFilm" data-id="${+index}" aria-haspopup="dialog">
       <span class="filmThumb" aria-hidden="true"><img loading="lazy" src="${esc(img)}" alt=""></span>
       <span><small>${label(c)}</small><strong>${esc(c.title)}</strong></span>
     </button>`;
   }
   let dispose;
-  function open(index) {
+  function open(index, preferences = {}) {
     if (!chapters.length) return;
     if (dispose) dispose();
     let i = chapters[+index] ? +index : 0, c = chapters[i];
+    const source = movieId(c), base = "videos/" + source, movie = base + ".mp4";
     const rates = [.5, .75, 1, 1.25, 1.5, 1.75, 2];
-    panel("Skipper essentials", `
+    panel(source === "harbour-skills" ? "Harbour skills" : "Skipper essentials", `
       <div class="filmSchool">
         <div class="filmMain">
-          <video controls playsinline preload="metadata" poster="${poster}">
-            <track kind="captions" srclang="en" label="English" src="videos/skipper-essentials.vtt" default>
+          <video controls playsinline preload="metadata" poster="${esc(poster(c))}">
+            <track kind="captions" srclang="en" label="English" src="${esc(base)}.vtt" default>
           </video>
           <div class="filmError" role="alert" hidden>
             <p>Video unavailable. Check your connection and try again, or read this chapter below.</p>
@@ -50,6 +52,7 @@ window.createVideoSchool = function ({panel, esc, readAid, remember}) {
           <label class="lab" for="filmPicker"></label>
           <select id="filmPicker" aria-label="Choose a chapter">${chapters.map((ch,j)=>`<option value="${j}">${j+1}. ${esc(ch.title)}</option>`).join("")}</select>
           <p class="filmStatus" role="status"></p>
+          <div class="filmSteps" role="group" aria-label="Jump to a demonstration step" hidden></div>
           <details class="filmCheck"><summary>Quick check</summary><div></div></details>
           <div class="filmActions">
             <button type="button" class="btn go" data-film="next">Next chapter</button>
@@ -78,6 +81,10 @@ window.createVideoSchool = function ({panel, esc, readAid, remember}) {
     }
     function render() {
       picker.value = i;
+      const steps = get(".filmSteps");
+      steps.hidden = !c.steps;
+      steps.innerHTML = (c.steps || []).map(([offset,name], j) =>
+        `<button class="btn sm" type="button" data-step="${j}"><span>${clock(offset)}</span> ${esc(name)}</button>`).join("");
       get('label[for="filmPicker"]').textContent = "Chapter " + (i+1) + " of " + chapters.length + " · " + clock(c.end - c.start);
       video.setAttribute("aria-label", c.title);
       text.querySelector("div").innerHTML = c.lines.map(s=>`<p>${esc(s)}</p>`).join("");
@@ -122,7 +129,6 @@ window.createVideoSchool = function ({panel, esc, readAid, remember}) {
     // Some static hosts return the entire file to a range request. In that
     // case Chromium reports a zero-length seekable range even during playback.
     let objectURL, fetching;
-    const movie = "videos/skipper-essentials.mp4";
     function seek() {
       if (closed || !video.readyState || pending === null) return;
       if (!objectURL && pending > 0 && video.seekable.length && !video.seekable.end(0)) {
@@ -148,7 +154,14 @@ window.createVideoSchool = function ({panel, esc, readAid, remember}) {
       video.currentTime = pending;
       pending = null;
     }
-    function select(n, offset = 0) {
+    function select(n, offset = resume(chapters[n])) {
+      if (closed) return;
+      // Replacing the media element isolates pending loads, blob URLs and caption tracks.
+      if (movieId(chapters[n]) !== source) {
+        open(n, {speed:+rate.value, captions:cc.disabled ? undefined : track.track.mode === "showing"});
+        document.querySelector("#filmPicker").focus({preventScroll:true});
+        return;
+      }
       save(true);
       i = n;
       c = chapters[i];
@@ -157,14 +170,14 @@ window.createVideoSchool = function ({panel, esc, readAid, remember}) {
       dialog.scrollTop = 0;
       if (!error.hidden) return;
       seek();
-      play();
+      if (!fetching) play();
     }
     video.addEventListener("loadedmetadata", seek);
     video.addEventListener("seeked", () => {
       if (closed || pending !== null) return;
       const t = video.currentTime;
       // Scrubbing the native timeline can change chapters in either direction.
-      const n = chapters.findIndex(ch => t >= ch.start && t < ch.end);
+      const n = chapters.findIndex(ch => movieId(ch) === source && t >= ch.start && t < ch.end);
       if (n >= 0 && (n !== i || finished)) {
         i = n; c = chapters[n]; render();
       }
@@ -186,6 +199,7 @@ window.createVideoSchool = function ({panel, esc, readAid, remember}) {
     picker.onchange = ()=>select(+picker.value);
     rate.onchange = ()=>{ video.playbackRate = +rate.value; };
     video.onratechange = ()=> {
+      if (closed) return;
       if (rates.includes(video.playbackRate)) {
         rate.value = video.playbackRate;
         remember("filmRate", video.playbackRate);
@@ -200,7 +214,7 @@ window.createVideoSchool = function ({panel, esc, readAid, remember}) {
       cc.disabled = true;
       get(".filmCaptionMsg").textContent = "Captions unavailable. Open the chapter transcript to follow along.";
     };
-    captions(readAid("filmCC", true));
+    captions(preferences.captions ?? readAid("filmCC", true));
     video.textTracks.onchange = ()=> {
       if (closed || cc.disabled) return;
       const showing = track.track.mode === "showing";
@@ -210,7 +224,7 @@ window.createVideoSchool = function ({panel, esc, readAid, remember}) {
     function load() {
       error.hidden = true;
       video.hidden = get(".filmControls").hidden = get('[data-film="replay"]').hidden = false;
-      const speed = readAid("filmRate", 1);
+      const speed = +rate.value || preferences.speed || readAid("filmRate", 1);
       video.defaultPlaybackRate = rates.includes(speed) ? speed : 1;
       rate.value = video.defaultPlaybackRate;
       video.src = objectURL || movie;
@@ -219,11 +233,23 @@ window.createVideoSchool = function ({panel, esc, readAid, remember}) {
     root.addEventListener("click", e => {
       const b = e.target.closest("button");
       if (!b) return;
+      if (b.dataset.step !== undefined && c.steps) {
+        select(i, c.steps[+b.dataset.step][0]);
+        video.focus({preventScroll:true});
+        return;
+      }
       switch (b.dataset.film) {
         case "cc": captions(track.track.mode !== "showing"); break;
         case "next": if (i+1 < chapters.length) select(i+1); break;
-        case "replay": select(i); break;
-        case "retry": pending = c.start + resume(c); finished = false; load(); break;
+        case "replay": select(i, 0); break;
+        case "retry":
+          pending = c.start + resume(c);
+          finished = false;
+          status.textContent = "";
+          if (objectURL) URL.revokeObjectURL(objectURL);
+          objectURL = null;
+          load();
+          break;
       }
       if (b.dataset.option !== undefined) {
         const right = +b.dataset.option === c.correct;
@@ -255,6 +281,7 @@ window.createVideoSchool = function ({panel, esc, readAid, remember}) {
       dispose = null;
     };
     render();
+    rate.value = preferences.speed || readAid("filmRate", 1);
     load();
   }
   return {open, button};

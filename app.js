@@ -474,8 +474,8 @@
   function localLesson(id) { return readAid("study." + id, {}); }
   const filmChapters = window.FILM_CHAPTERS || [];
   const videoSchool = window.createVideoSchool({panel, esc, readAid, remember});
-  function moduleFilm(m) {
-    return filmChapters.findIndex(ch => m.lessons.some(l => l.id === ch.id));
+  function moduleFilms(m) {
+    return m.lessons.map(l => filmChapters.findIndex(ch => ch.id === l.id)).filter(i => i >= 0);
   }
   function stat(label, value) { return '<div><strong>' + value + '</strong><span>' + label + '</span></div>'; }
   function renderHome() {
@@ -492,7 +492,8 @@
     h+='<div class="bridge"><section><div class="sectionhead"><h2>'+(saved?'Resume learning':'Your next lesson')+'</h2><button class="link" data-act="academy">All lessons →</button></div>';
     if (nl) h+='<button class="coursepic" data-act="'+(saved?'resume':'openLesson')+'" data-id="'+nl.l.id+'"><img src="'+PHOTOS[nl.l.id].src+'" alt=""><span><small class="eyebrow">LESSON '+lessonNo(nl)+' &nbsp; / &nbsp; '+nl.l.mins+' MIN</small><b>'+esc(nl.l.t)+'</b><span>'+esc(nl.m.t)+'</span></span><i>→</i></button>';
     else h+='<p>All track lessons reviewed. Revisit a knowledge check or practice a skill.</p>';
-    h+=videoSchool.button(nl ? moduleFilm(nl.m) : 0);
+    const films=nl ? moduleFilms(nl.m) : [];
+    h+=videoSchool.button(films.find(i=>filmChapters[i].id===nl.l.id) ?? films[0] ?? 0);
     if(reviewLab.counts().total)h+='<div class="row recallRow">'+reviewLab.button()+'</div>';
     h+='<div class="sectionhead"><h2>Quick practice</h2><a href="#practice">All drills →</a></div><div class="quickgrid">'+[["engines","m3l3","Berthing"],["lights","m4l5","Night lights"],state.track==="power"?["fuel","m10l2","Fuel planner"]:["sail","m2l3","Points of sail"]].map(x=>'<button data-act="launch" data-id="'+x[0]+'"><img src="photos/'+x[1]+'.webp" alt=""><span>'+x[2]+'</span></button>').join("")+'</div><div class="row"><button class="link" data-act="review" data-id="5">Five-question review</button><button class="link" data-act="flash">Flashcards</button></div></section>';
     h+='<section><div class="sectionhead"><h2>Your voyage</h2><a href="#plan">Open plan →</a></div><div class="journey"><a href="#plan" class="chart">'+chartSvg(cur)+'</a><div><h3>'+esc(ph.name)+'</h3><p class="note">Stage '+(ci+1)+' of 6 · '+esc(ph.when)+'</p><p>'+(step?esc(step[1]):'Checklist complete')+'</p><label class="lab" for="homeTrack">Training track</label><select id="homeTrack" data-chg="track">'+["both","sail","power"].map(k=>'<option value="'+k+'" '+(k===(state.track||"both")?'selected':'')+'>'+({both:"Sail and power",sail:"Sail",power:"Power"})[k]+'</option>').join("")+'</select></div></div></section></div>';
@@ -793,9 +794,11 @@
     }
     const next=nextLesson();
     const onTrack=new Set(trackLessons().map(f=>f.m.id));
+    const harbour=filmChapters.map((ch,i)=>ch.movie==="harbour-skills"?videoSchool.button(i):"").join("");
     let out='<div class="schoolHead"><div><h1>Learn to skipper</h1><p>'+onTrack.size+' modules on your track · '+lessonsDone()+' of '+trackLessons().length+' lessons reviewed</p></div>'+
       '<div class="row">'+(filmChapters.length?'<button class="btn go" data-act="watchFilm" data-id="0" aria-haspopup="dialog">Watch video lessons · '+filmChapters.length+' chapters</button>':'')+
       '<button class="btn" data-act="atlas">Browse lesson graphics →</button></div></div>'+
+      (harbour?'<section class="stack"><h2>Harbour skills</h2><div class="grid2" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr))">'+harbour+'</div></section>':'')+
       '<div class="tools schoolTools"><button class="btn sm" data-act="lookup">Search</button><button class="btn sm" data-act="words">Glossary</button><button class="btn sm" data-act="library">Saved lessons</button><button class="btn sm" data-act="review" data-id="15">Practice exam</button><button class="btn sm" data-act="flash">Flashcards</button></div>';
     C.modules.forEach(function (m) {
       var d = m.lessons.filter(function (l) { return state.done[l.id]; }).length, sc = state.quiz[m.id];
@@ -808,7 +811,7 @@
         const up=next?.l===l;
         out+='<li><button data-act="openLesson" data-id="'+l.id+'">'+window.learnArt(l.id)+'<span class="t"><small>'+m.n+'.'+(i+1)+(up?' · Up next':state.done[l.id]?' · Reviewed':'')+'</small>'+esc(l.t)+'</span><span class="m num">'+l.mins+' min'+(state.lq[l.id]!=null?'<small>Check '+esc(state.lq[l.id])+'/3</small>':'')+'</span></button></li>';
       });
-      out+='</ul>'+videoSchool.button(moduleFilm(m))+'<p class="note">Each lesson includes a practice task, a scenario and three questions. Score 80% to pass the module check.</p>';
+      out+='</ul>'+moduleFilms(m).map(videoSchool.button).join("")+'<p class="note">Each lesson includes a practice task, a scenario and three questions. Score 80% to pass the module check.</p>';
       out += '<div class="row"><button class="btn sm' + (d === m.lessons.length && !quizPassed(m) ? " go" : "") + '" data-act="startQuiz" data-id="' + m.id + '">' + (sc == null ? "Take the check" : "Retake the check") + "</button>" + (sc != null ? '<span class="note num">Best score ' + esc(sc) + "/" + m.quiz.length + (quizPassed(m) ? ", passed" : ", not yet a pass") + "</span>" : "") + "</div></div></details>";
     });
     v.innerHTML = out;
