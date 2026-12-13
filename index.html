@@ -417,6 +417,76 @@ h1[tabindex="-1"]:focus{outline:0}
 #panel input[type=range]{width:75%;accent-color:var(--magenta)}
 @media(min-width:960px){.lesson .studyAside{max-height:calc(100dvh - 110px);overflow:auto}.simwrap canvas#sim{grid-row:1/10}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+/* Home and simulator: put the next action beside the working view. */
+.horizon .sailNow{background:color-mix(in srgb,var(--navy) 52%,transparent);border:1px solid var(--white);color:var(--white);padding:12px 20px;margin-left:12px}
+.horizon .sailNow:hover{color:var(--navy)}
+.deckstats{align-items:start}.deckstats progress{height:6px;width:100%;max-width:140px;border:none;accent-color:var(--magenta);border-radius:5px;overflow:hidden}
+.deckstats progress::-webkit-progress-bar{background:var(--line)}.deckstats progress::-webkit-progress-value{background:var(--magenta)}
+.stageLine{position:relative;display:grid;grid-template-columns:repeat(6,1fr);text-decoration:none;margin-top:6px}
+.stageLine:before{content:"";position:absolute;left:8.33%;width:83.33%;top:13px;border-bottom:1px dashed var(--ink2)}
+.stageLine span{display:grid;justify-items:center;gap:7px;text-align:center;font:500 .84rem/1.15 var(--body);color:var(--ink2);position:relative}
+.stageLine b{display:grid;place-items:center;background:var(--paper);border:1px solid var(--line);width:28px;height:28px;border-radius:50%}
+.stageLine .present,.stageLine .past{color:var(--magenta)}.stageLine .present b,.stageLine .past b{background:var(--magenta);color:var(--on-magenta)}
+.stageLine .present b{outline:3px solid color-mix(in srgb,var(--magenta) 18%,transparent)}
+.stageLine:hover b{border-color:var(--magenta)}.toolPicker{display:none}
+#view-practice:has(.simwrap){max-width:1180px;gap:14px}
+#view-practice:has(.simwrap)>.stack{gap:5px}
+#view-practice:has(.simwrap) .stack .lab{letter-spacing:.11em;color:var(--magenta)}
+#view-practice .simwrap{padding:18px;gap:24px;grid-template-columns:minmax(0,1.28fr) minmax(340px,1fr);border:0;border-radius:18px;align-items:start}
+.simwrap .camera{grid-column:1;display:flex;flex-direction:column;gap:12px;min-width:0;width:100%;align-self:center}
+.simwrap .camera canvas#sim{width:100%;max-width:100%;display:block;border:0}
+.simwrap .camera .row{gap:8px;display:flex;flex-wrap:wrap;margin:0}
+.simwrap .camera .btn{font:600 .9rem var(--body);padding:10px 14px;border-color:var(--line);background:var(--glass);border-radius:8px}
+.simwrap .camera .btn:hover{background:var(--foam);color:var(--navy)}
+.simControls{display:flex;flex-direction:column;gap:14px;width:100%;padding:10px 8px 6px 0;min-width:0}
+.simControls h3{font:600 1.36rem/1.2 var(--body)}
+.simControls>.lab{display:flex;justify-content:space-between;align-items:center;font:500 1rem var(--body)}
+.simControls #scenario{flex:1;margin-left:16px;background:var(--glass);color:var(--white);border-color:var(--line)}
+.simControls #inst{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border-block:1px solid var(--line);padding:14px 0}
+#inst div{display:grid;gap:4px;text-align:center}#inst div+div{border-left:1px solid var(--line)}
+#inst small{font:500 .79rem var(--body);color:var(--ink2)}#inst b{font:600 clamp(.98rem,1.35vw,1.35rem) var(--body);font-variant-numeric:tabular-nums}
+.simControls #simmsg{color:var(--foam);font-weight:500;font-size:.96rem}
+.simControls .eng,.simControls .field{max-width:none!important;width:100%}
+.simControls .eng button{border-radius:8px;font-weight:500;background:var(--glass)}
+.simControls .eng .col>span{font-size:.8rem;letter-spacing:.06em}
+.simControls details{font-size:.93rem;color:var(--ink2)}
+.simControls .field .lab{font:500 .9rem var(--body)}
+.simControls .row:has(#berths){justify-content:space-between!important}
+.simControls .row:has(#berths) .btn{border:1px solid var(--line);background:var(--glass)}
+.simControls .runRecord,.simControls .guide{border-top:1px solid var(--line);padding-top:9px}
+.simControls details[open] summary{margin-bottom:8px}
+#view-practice .focusmap{align-items:center;border-radius:0;align-content:center}
+.focusmap .simControls>details,.focusmap .simControls>.field,.focusmap .simControls>.lab,.focusmap .simControls>.row,.focusmap .simControls h3{display:none}
+.focusmap .camera canvas#sim{max-width:min(100%,calc((100dvh - 100px)*1.0625))}
+@media(min-width:960px){.focusmap .camera{align-items:center}.focusmap .camera .row{width:100%;justify-content:center}}
+@media(max-width:959px){
+  #view-practice:has(.simwrap)>.stack{display:flex;flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap}
+  #view-practice:has(.simwrap)>.stack h1{font-size:1.85rem}
+  #view-practice:has(.simwrap)>.stack .lab,#view-practice:has(.simwrap)>.chips{display:none}
+  .toolPicker{display:block;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 4px;max-width:100%;font-size:.85rem}
+  #view-practice .simwrap{gap:10px;padding:12px;align-items:center}
+  .simControls{padding:0;gap:9px}.simControls .eng .col>span{font-size:.69rem}
+  .simControls h3{display:none}.simControls #inst{padding:8px 0}.simControls #scenario{padding:7px}
+  .simwrap .camera{gap:9px}.simwrap .camera .row .btn{font-size:.83rem;padding:9px 13px}
+  .simwrap .camera canvas#sim{max-width:min(100%,46svh)}
+  .simwrap .camera .row{width:100%;max-width:490px;align-self:center}
+  .simwrap.focusmap .camera canvas#sim{max-width:min(100%,calc((100dvh - 290px)*1.06))}
+  .simwrap.focusmap .camera .row{order:-1}
+}
+@media(max-width:620px){
+  .horizon .btn,.horizon .sailNow{font-size:.9rem;padding:11px 12px;margin-top:14px}.horizon .sailNow{margin-left:6px;padding:10px}
+  .horizon>div{display:block}.horizon h1,.horizon p,.horizon .eyebrow{width:100%}
+  .horizon p{max-width:18ch;margin-bottom:13px}.deckstats{gap:2px;grid-template-columns:repeat(4,minmax(0,1fr))}.deckstats>div{min-width:0}.deckstats progress{width:100%}
+  .horizon .btn{font-size:clamp(.76rem,3.55vw,.91rem);padding-inline:10px}
+  .stageLine span{font-size:.74rem}.stageLine span:first-child{overflow-wrap:anywhere}
+  #view-practice:has(.simwrap)>.stack h1{font-size:clamp(1.34rem,6.1vw,1.72rem)}
+  #view-practice:has(.simwrap){gap:9px}
+  .simControls>.lab{font-size:.87rem}.simControls #scenario{font-size:.87rem}
+}
+@media(orientation:landscape) and (max-height:540px){
+  #view-practice .simwrap.focusmap{grid-template-columns:minmax(0,1fr) minmax(320px,1fr);display:grid;align-content:safe center}
+  .simwrap.focusmap .camera canvas#sim{max-width:min(100%,calc((100dvh - 85px)*1.06))}
+}
 </style>
 </head>
 <body>

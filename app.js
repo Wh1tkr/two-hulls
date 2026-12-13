@@ -482,6 +482,7 @@
     var h = '<section class="horizon"><img src="photos/adriatic-v2.webp" alt="" fetchpriority="high"><div><span class="eyebrow">SKIPPER TRAINING &nbsp; / &nbsp; ADRIATIC SEA</span><h1>' + (last || done ? esc(ph.name) : 'Learn to skipper<br>a catamaran') + '</h1><p>From the islands of Dalmatia to the coast of Italy.</p>';
     if (nl) h+='<button class="btn" data-act="'+(saved?'resume':'openLesson')+'" data-id="'+nl.l.id+'">'+(saved?'Resume lesson '+lessonNo(nl):done?'Continue training':'Start training')+' &nbsp; →</button>';
     else h+='<a class="btn" href="#practice">Practice skills →</a>';
+    h+='<button class="btn sailNow" data-act="launch" data-id="engines">Open simulator</button>';
     h+='</div></section><div class="deckstats">'+stat("Lessons reviewed",done+'<small> / '+total+'</small>')+stat("Checks passed",passed)+stat("Sea miles",fmt(t.nm))+stat("Days at sea",fmt(t.days))+'</div>';
     h+='<div class="bridge"><section><div class="sectionhead"><h2>'+(saved?'Resume learning':'Your next lesson')+'</h2><button class="link" data-act="academy">All lessons →</button></div>';
     if (nl) h+='<button class="coursepic" data-act="'+(saved?'resume':'openLesson')+'" data-id="'+nl.l.id+'"><img src="'+PHOTOS[nl.l.id].src+'" alt=""><span><small class="eyebrow">LESSON '+lessonNo(nl)+' &nbsp; / &nbsp; '+nl.l.mins+' MIN</small><b>'+esc(nl.l.t)+'</b><span>'+esc(nl.m.t)+'</span></span><i>→</i></button>';
@@ -492,6 +493,14 @@
     if (OFFLINE_OK) h += '<section class="card offline" id="offlineCard"><h3>Use it at sea</h3><p class="note" id="offMsg" role="status">Checking what is saved on this device…</p><button class="btn sm" data-act="saveOffline" id="offBtn" hidden>Save for offline</button><p class="note">On iPhone, do this in the copy you open from your home screen: it keeps its own storage, separate from Safari.</p></section>';
     h += '<p class="note foot">This app teaches. It does not replace instruction on the water or the current rules.</p>';
     $("#view-home").innerHTML = h;
+    const path=document.createElement("a");
+    path.href="#plan";path.className="stageLine";
+    path.setAttribute("aria-label","Training stages. Open voyage plan");
+    path.innerHTML=SHORT.map((label,i)=>'<span class="'+(i<cur?'past':i===cur?'present':'')+'"><b>'+(i<cur?'✓':i+1)+'</b>'+esc(label)+'</span>').join("");
+    $(".journey").after(path);
+    const caption=$(".deckstats div");
+    caption.insertAdjacentHTML("beforeend",'<progress aria-label="Lessons reviewed" max="'+total+'" value="'+done+'"></progress>');
+    if(saved) $(".horizon p").textContent="Lesson "+lessonNo(saved)+" · "+saved.l.t+" · "+saved.l.mins+" min";
     if (OFFLINE_OK) offlineStatus();
   }
 
@@ -744,6 +753,16 @@
     TOOLS.forEach(function (t) { h += '<button class="chip' + (ui.tool === t[0] ? " on" : "") + '" aria-pressed="' + (ui.tool===t[0]) + '" data-act="tool" data-id="' + t[0] + '">' + t[1] + "</button>"; });
     h += '</div><div id="tool"></div>';
     $("#view-practice").innerHTML = h;
+    if(ui.tool==="engines"){
+      $("#view-practice h1").textContent="Berthing simulator";
+      const label=$("#view-practice .lab");
+      label.textContent="PRACTICE  /  TWIN ENGINES";
+      const picker=document.createElement("select");
+      picker.className="toolPicker";picker.setAttribute("aria-label","Practice tool");
+      TOOLS.forEach(([id,name])=>picker.add(new Option(name,id)));
+      picker.onchange=()=>actions.tool(null,picker.value);
+      $("#view-practice .stack").append(picker);
+    }
     var box = $("#tool");
     if (ui.tool === "engines") toolEngines(box);
     else if (ui.tool === "sail") toolSail(box);
@@ -755,18 +774,36 @@
 
   /* twin-engine berthing simulator */
   var sim = null;
+  let waterPhoto,boatPhoto;
   var BERTH = { x: 170, quay: 40, L: 76, B: 42, others: [46, 108, 232, 294] };
   function toolEngines(box) {
     var best = cleanBerths();
     box.innerHTML = '<div class="card simwrap"><h3>Back her in, stern to the quay</h3><canvas id="sim" width="680" height="640" aria-label="Top-down berthing simulator"></canvas><div class="simmsg" id="simmsg" aria-live="polite"></div><div class="eng"><div class="col p"><span>PORT ENGINE</span><div><button data-eng="p" data-v="-1">Astern</button><button data-eng="p" data-v="0" class="on">Neutral</button><button data-eng="p" data-v="1">Ahead</button></div></div><div class="col s"><span>STARBOARD ENGINE</span><div><button data-eng="s" data-v="-1">Astern</button><button data-eng="s" data-v="0" class="on">Neutral</button><button data-eng="s" data-v="1">Ahead</button></div></div></div><div class="field" style="max-width:400px;width:100%;align-self:center"><label class="lab" for="wind">Crosswind from the left: <span id="windv">0</span> knots</label><input type="range" id="wind" min="0" max="20" step="1" value="0"></div><div class="row" style="justify-content:center"><button class="btn sm" data-act="simReset">Start again</button><span class="note num" id="berths">Clean berths: ' + best + '</span></div><p class="note">Practise close-quarters control with twin engines. Settle between the marked boats with both levers in neutral, clear of the quay and nearly still in every direction. Engines stay in gear until you change them, like real levers. Port engine ahead pushes the bow to starboard. Once the stern faces the quay, the controls feel reversed: that confusion is the lesson. Keyboard: Q A Z for port, E D C for starboard.</p></div>';
     const wrap=$(".simwrap");
+    if(!waterPhoto){
+      waterPhoto=new Image();waterPhoto.src="basin.webp";
+      boatPhoto=new Image();boatPhoto.src="catamaran.webp";
+    }
     $("h3",wrap).insertAdjacentHTML("afterend",'<label class="lab">Scenario<select id="scenario"><option value="0">Calm marina</option><option value="1">Aligned approach</option><option value="2">Crosswind · 8 kn</option><option value="3">Night arrival</option><option value="4">Opposite approach</option></select></label>');
     $("#simmsg").insertAdjacentHTML("beforebegin",'<div class="instruments" id="inst"></div>');
     $(".eng",wrap).insertAdjacentHTML("afterend",'<div class="row"><button class="btn sm" data-act="pause" id="pauseSim">Pause</button><button class="btn sm" data-act="replay" id="reviewRun">Replay</button><button class="btn sm" data-act="full" id="focusSim">Full screen</button></div>');
-    $(".note",wrap).insertAdjacentHTML("afterend",'<details><summary>Review this run</summary><p id="runStats"></p><p class="note">Training model only. Heading is relative to screen up. Replays show the last two minutes.</p></details>');
+    $(".row:has(#berths)",wrap).insertAdjacentHTML("afterend",'<details class="runRecord"><summary>Review this run</summary><p id="runStats"></p><p class="note">Training model only. Heading is relative to screen up. Replays show the last two minutes.</p></details>');
     $("#scenario").addEventListener("change",()=>actions.simReset(null,"scenario"));
     $(".eng",wrap).insertAdjacentHTML("afterend",'<details class="lever"><summary>Twin throttle levers</summary>'+["p","s"].map((side,i)=>'<label class="helm">'+(i?"Starboard":"Port")+' <input type="range" min="-1" value="0" max="1" step="1" id="lever'+side+'" aria-valuetext="Neutral"></label>').join("")+'<small>Left: astern · Centre: neutral · Right: ahead</small></details>');
     ["p","s"].forEach(side=>$("#lever"+side).oninput=e=>setEngine(side,+e.target.value));
+    $("#inst").innerHTML=["Heading","Speed","Wind","Elapsed"].map((name,i)=>'<div><small>'+name+'</small><b id="readout'+i+'">...</b></div>').join("");
+    const guide=document.createElement("details");
+    guide.className="guide";
+    guide.innerHTML="<summary>How to practice</summary>";
+    guide.append($(".simwrap > p.note"));wrap.append(guide);
+    const controls=document.createElement("div");controls.className="simControls";
+    const bar=$(".simwrap .row:has(#focusSim)");
+    const goal=$(".simwrap h3");goal.textContent="Back into the marked berth";
+    const footer=$(".simwrap .row:has(#berths)");
+    const camera=document.createElement("div");camera.className="camera";
+    camera.append($("#sim"),bar);
+    controls.append(goal,$(".simwrap>.lab"),$("#inst"),$("#simmsg"),$(".simwrap>.eng"),$(".simwrap>.lever"),$(".simwrap>.field"),footer,$(".simwrap>.runRecord"),guide);
+    wrap.append(camera,controls);
     startSim($("#sim"));
   }
   function simFresh(wind) { return { history:[], elapsed:0, changes:0, mode:0, x: 110, y: 250, th: Math.PI / 2, u: 0, v: 0, r: 0, p: 0, s: 0, wind: wind || 0, bumps: 0, done: false, msg: "", last: 0 }; }
@@ -804,7 +841,7 @@
       if (!s.inContact) s.bumps++;
       s.inContact = true;
       s.msg = hard ? "Hard contact. Reduce speed before reaching the quay." : "Contact. Leave clearance from the quay and other boats.";
-    } else s.inContact = false;
+    } else {s.inContact = false; s.msg="";}
     var dth = Math.abs(((s.th - Math.PI) % (2 * Math.PI) + 3 * Math.PI) % (2 * Math.PI) - Math.PI);
     var clearance = Math.min.apply(null, corners(s).map(function (p) { return p[1]; })) - BERTH.quay;
     if (!s.done && Math.abs(s.x - BERTH.x) < 13 && clearance >= 2 && clearance < 12 && dth < 0.17 && Math.abs(s.u) < 3 && Math.abs(s.v) < 2 && Math.abs(s.r) < 0.05 && !s.p && !s.s) {
@@ -822,6 +859,11 @@
     water.addColorStop(0,night?cssVar("--navy"):cssVar("--sea"));
     water.addColorStop(1,night?cssVar("--glass"):cssVar("--lagoon"));
     ctx.fillStyle=water;ctx.fillRect(0,0,340,320);
+    if(waterPhoto.naturalWidth){
+      ctx.globalAlpha=night?.27:.94;
+      ctx.drawImage(waterPhoto,0,0,340,320);
+      ctx.globalAlpha=1;
+    }
     ctx.save();ctx.fillStyle=cssVar("--white");
     for(let j=0;j<250;j++){
       ctx.globalAlpha=.03+.07*(j%5)/5;
@@ -834,15 +876,28 @@
     ctx.fillRect(0,39,340,4);ctx.restore();
     ctx.fillStyle=night?cssVar("--safe"):cssVar("--navy");ctx.font="bold 9px sans-serif";ctx.fillText("QUAY",10,21);
     for(let i=15;i<340;i+=31){ctx.fillRect(i,34,6,4);ctx.fillRect(i-1,33,8,2);}
-    ctx.fillText("BERTH",154,23);
-    ctx.fillStyle=cssVar("--white");ctx.font="bold 10px sans-serif";ctx.fillText("N",316,63);
-    ctx.beginPath();ctx.moveTo(319,44);ctx.lineTo(315,53);ctx.lineTo(323,53);ctx.fill();
+    ctx.fillStyle=cssVar("--navy");ctx.fillRect(144,8,52,21);
+    ctx.fillStyle=cssVar("--safe");ctx.fillText("BERTH 03",148,22);
+    ctx.save();ctx.translate(312,289);ctx.fillStyle=cssVar("--navy");ctx.globalAlpha=.75;
+    ctx.beginPath();ctx.arc(0,0,20,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
+    ctx.fillStyle=cssVar("--white");ctx.font="bold 8px sans-serif";ctx.fillText("N",-3,-8);
+    ctx.beginPath();ctx.moveTo(0,-5);ctx.lineTo(-6,11);ctx.lineTo(0,7);ctx.lineTo(6,11);ctx.fill();ctx.restore();
   }
   function drawCat(ctx, col, portCol, stbdCol, deck) {
     var hl = BERTH.L / 2;
     ctx.save();
     const white=cssVar("--white"),glass=cssVar("--glass"),trim=portCol?cssVar("--safe"):cssVar("--wash");
     ctx.shadowOffsetX=3;ctx.shadowOffsetY=4;ctx.shadowBlur=5;ctx.shadowColor=cssVar("--navy");
+    if(boatPhoto.naturalWidth){
+      ctx.drawImage(boatPhoto,-21,-hl,42,hl*2);ctx.restore();
+      if(portCol){
+        ctx.fillStyle=cssVar("--safe");ctx.fillRect(-10,-6,20,11);
+        ctx.fillStyle=glass;ctx.beginPath();ctx.moveTo(0,-5);ctx.lineTo(6,3);ctx.lineTo(0,1);ctx.lineTo(-6,3);ctx.fill();
+        ctx.fillStyle=portCol;ctx.fillRect(-19,hl-9,7,5);
+        ctx.fillStyle=stbdCol;ctx.fillRect(12,hl-9,7,5);
+      }
+      return;
+    }
     col=portCol?white:cssVar("--wash");deck=col;
     ctx.fillStyle = deck; ctx.fillRect(-13, -12, 26, 40);
     ctx.fillStyle = col;
@@ -862,6 +917,15 @@
     marina(ctx,s);
     col.magenta=cssVar("--safe");col.ink2=cssVar("--white");col.card=col.ink2;
     BERTH.others.forEach(function (ox) { ctx.save(); ctx.translate(ox, BERTH.quay + 4 + BERTH.L / 2); ctx.rotate(Math.PI); drawCat(ctx, col.ink2, null, null, col.line); ctx.restore(); });
+    ctx.save();
+    ctx.fillStyle=cssVar("--safe");ctx.globalAlpha=.14;ctx.fillRect(BERTH.x-24,44,48,78);ctx.globalAlpha=1;
+    ctx.strokeStyle=cssVar("--wash");ctx.lineWidth=.65;
+    for(const x of BERTH.others){for(const side of [-1,1]){ctx.beginPath();ctx.moveTo(x+side*14,49);ctx.lineTo(x+side*24,36);ctx.stroke();}}
+    if(s.mode===3){
+      ctx.fillStyle=cssVar("--safe");ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=10;
+      for(let x=18;x<340;x+=31){ctx.beginPath();ctx.arc(x,35,1.6,0,Math.PI*2);ctx.fill();}
+    }
+    ctx.restore();
     ctx.setLineDash([5, 4]); ctx.strokeStyle = col.magenta; ctx.lineWidth = 1.5; ctx.strokeRect(BERTH.x - 24, BERTH.quay + 4, 48, BERTH.L + 2); ctx.setLineDash([]);
     if(sim.replaying){
       ctx.strokeStyle=col.magenta;ctx.beginPath();sim.history.slice(0,sim.playIndex+1).forEach(pt=>ctx.lineTo(pt.x,pt.y));ctx.stroke();
@@ -908,11 +972,14 @@
         });
         $("#pauseSim").disabled=!!(sim.done||sim.replaying);
         const head=(Math.round(sample.th*180/Math.PI)%360+360)%360;
-        $("#inst").textContent=String(head).padStart(3,"0")+"°  ·  "+sample.wind+" kn wind  ·  "+Math.floor(sample.elapsed)+" s";
+        const sec=Math.floor(sample.elapsed);
+        [String(head).padStart(3,"0")+"°",(Math.abs(sample.u)/7).toFixed(1)+" kn",sample.wind+" kn",Math.floor(sec/60)+":"+String(sec%60).padStart(2,"0")].forEach((val,i)=>{
+          const out=$("#readout"+i);if(out.textContent!==val)out.textContent=val;
+        });
         $("#runStats").textContent=sample.bumps+" contacts · "+sample.changes+" engine changes · "+(sim.done?"Berthed":"In progress");
       }
       var kn=Math.abs(sample.u)/7;
-      const message=sim.replaying?"Replay · "+kn.toFixed(1)+" kn":sim.paused?"Paused":sim.msg || ("Speed " + kn.toFixed(1) + " kn" + (kn > 2.5 ? " · too fast near the quay" : ""));
+      const message=sim.replaying?"Replay · recorded track":sim.paused?"Paused":sim.msg || (kn>2.5?"Too fast near the quay":sim.p||sim.s?"Engines engaged":"Both engines neutral");
       if(msg.textContent!==message)msg.textContent=message;
       sim.raf = requestAnimationFrame(loop);
     }
