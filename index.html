@@ -579,10 +579,16 @@ h1[tabindex="-1"]:focus{outline:0}
 .schoolTools .btn{min-height:44px}
 .courseModule{overflow:hidden;min-width:0;border-radius:16px}
 .courseModule summary{position:relative;isolation:isolate;display:flex;justify-content:space-between;background:var(--navy);padding:22px 26px;gap:14px;color:var(--white)}
-.courseModule summary>img,.courseModule summary:before{position:absolute;right:0;inset-block:0;width:58%;height:100%;object-fit:cover;z-index:-2}
-.courseModule summary:before{content:"";z-index:-1;background:linear-gradient(90deg,var(--navy),transparent 80%),linear-gradient(270deg,rgba(8,38,53,.52),transparent 35%)}
+.courseArt{--rescue:#ff5948;--starLamp:#18d787;--coastFill:#756244;display:block;pointer-events:none}
+.courseArt svg{width:100%;height:100%;display:block}
+.courseArt image{filter:drop-shadow(1px 3px 2px var(--navy))}
+.courseModule summary:before{content:"";position:absolute;inset:0;z-index:-2;background:linear-gradient(90deg,var(--navy) 35%,rgba(8,38,53,.8) 50%,rgba(8,38,53,.22) 75%),url(basin.webp) right center/cover}
+.moduleArt{position:absolute;right:9%;width:31%;height:100%;top:0;z-index:-1;display:grid;place-items:center}
+.moduleArt svg{max-height:174px}
+.courseModule[data-mod="m8"] summary:before{background:linear-gradient(90deg,var(--navy) 40%,rgba(8,38,53,.88)),url(basin.webp) center/cover}
+.courseModule[data-mod="m8"] .moduleArt path:first-child{fill:none}
 .courseModule summary:focus-visible{outline:3px solid var(--foam);outline-offset:-4px}
-.moduleInfo{width:62%}.moduleNo{font:600 .79rem var(--body);letter-spacing:.13em;color:var(--foam)}
+.moduleInfo{width:59%}.moduleNo{font:600 .79rem var(--body);letter-spacing:.13em;color:var(--foam)}
 .moduleInfo h3{font:500 clamp(1.48rem,3vw,2rem)/1.12 var(--display);margin:5px 0;color:var(--white)}
 .moduleInfo .sub{color:var(--wash);font-size:.97rem}
 .moduleStats{justify-content:flex-start;gap:8px 12px;margin-top:14px;font-size:.85rem;font-variant-numeric:tabular-nums}
@@ -592,8 +598,9 @@ h1[tabindex="-1"]:focus{outline:0}
 .fold:after{content:"";border:solid var(--white);border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg);width:9px;height:9px}
 .courseModule[open] .fold:after{transform:translateY(2px) rotate(225deg)}
 .courseModule .in{padding:0 24px 18px}
-.courseModule .les button{align-items:center;grid-template-columns:84px minmax(0,1fr) auto;gap:16px;padding:12px 0}
-.courseModule .les img{width:100%;aspect-ratio:1.6;object-fit:cover;border-radius:8px;background:var(--glass)}
+.courseModule .les button{align-items:center;grid-template-columns:104px minmax(0,1fr) auto;gap:16px;padding:12px 0}
+.lessonArt{width:100%;aspect-ratio:1.6;overflow:hidden;border-radius:9px;background:linear-gradient(rgba(8,38,53,.42),rgba(8,38,53,.18)),url(basin.webp) center/cover}
+.courseModule .les button:hover .lessonArt,.courseModule .les button:focus-visible .lessonArt{outline:2px solid var(--lagoon);outline-offset:2px}
 .courseModule .les small{display:block;font-size:.8rem;margin-bottom:3px}
 .courseModule .les .t{font-weight:550;line-height:1.3}.courseModule .les .m{text-align:right}
 .courseModule .les .m small{margin:3px 0 0}.courseModule .in .btn{min-height:44px}
@@ -615,12 +622,14 @@ h1[tabindex="-1"]:focus{outline:0}
 .practiceCheck #explain{min-width:0}
 @media(max-width:600px){
   .schoolHead>.btn{width:100%}.schoolTools{gap:6px}.schoolTools .btn{flex:auto;font-size:.87rem}
-  .courseModule summary{padding:16px 14px}.moduleInfo{width:81%}
-  .courseModule summary>img,.courseModule summary:before{width:65%}
-  .courseModule summary:before{background:linear-gradient(90deg,var(--navy),rgba(8,38,53,.74) 48%,rgba(8,38,53,.22))}
+  .courseModule summary{padding:16px 14px}.moduleInfo{width:60%}
+  .courseModule summary:before{background:linear-gradient(90deg,var(--navy) 20%,rgba(8,38,53,.77) 54%,rgba(8,38,53,.2)),url(basin.webp) center/cover}
+  .courseModule .fold{position:absolute;right:12px;top:10px;width:28px;height:28px}
+  .courseModule .fold:after{width:7px;height:7px}
+  .moduleArt{width:37%;right:1%;top:36px;height:calc(100% - 46px)}
   .moduleInfo .sub{font-size:.87rem}.moduleStats{font-size:.78rem;gap:6px 9px}.segments{width:65px}
-  .courseModule .in{padding:0 12px 14px}.courseModule .les button{grid-template-columns:54px minmax(0,1fr) auto;gap:9px;font-size:.95rem}
-  .courseModule .les img{aspect-ratio:1.1}.courseModule .les .m,.courseModule .les small{font-size:.74rem}
+  .courseModule .in{padding:0 12px 14px}.courseModule .les button{grid-template-columns:clamp(64px,21vw,92px) minmax(0,1fr) auto;gap:9px;font-size:.95rem}
+  .courseModule .les .m,.courseModule .les small{font-size:.74rem}
   .checkRoute{padding:12px 12px 5px;font-size:.83rem}.checkRoute>div{gap:4px}
   .checkDeck .opt{padding:10px;gap:9px;font-size:.97rem}
   .checkDeck .plateHead{flex-wrap:wrap}.checkDeck .plateHead button{font-size:.78rem}
@@ -657,6 +666,7 @@ h1[tabindex="-1"]:focus{outline:0}
 <script src="photos.js"></script>
 <script src="quizzes.js"></script>
 <script src="glossary.js"></script>
+<script src="learn-art.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

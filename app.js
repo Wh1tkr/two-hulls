@@ -763,14 +763,13 @@
     C.modules.forEach(function (m) {
       var d = m.lessons.filter(function (l) { return state.done[l.id]; }).length, sc = state.quiz[m.id];
       var open = ui.moduleId === m.id || (!ui.moduleId && next?.m === m);
-      const cover=m.lessons[[0,1,2,2,0,2,1,2,1,0][m.n-1]];
       out+='<details class="mod courseModule" data-mod="'+m.id+'"'+(open?" open":"")+'><summary>'+
-        '<img loading="lazy" alt="" src="'+PHOTOS[cover.id].src+'"><div class="moduleInfo"><span class="moduleNo">MODULE '+String(m.n).padStart(2,"0")+'</span><h3>'+esc(m.t)+'</h3>'+
+        window.learnArt(m.id)+'<div class="moduleInfo"><span class="moduleNo">MODULE '+String(m.n).padStart(2,"0")+'</span><h3>'+esc(m.t)+'</h3>'+
         '<span class="sub">'+esc(m.sub)+'</span><div class="moduleStats"><span class="segments" aria-hidden="true">'+m.lessons.map(l=>'<i class="'+(state.done[l.id]?"done":"")+'"></i>').join("")+'</span>'+
         '<span>'+d+'/'+m.lessons.length+' reviewed</span>'+(sc!=null?'<span>Check '+esc(sc)+'/'+m.quiz.length+(quizPassed(m)?" · Passed":"")+'</span>':"")+'</div></div><span class="fold" aria-hidden="true"></span></summary><div class="in"><ul class="les">';
       m.lessons.forEach(function(l,i){
         const up=next?.l===l;
-        out+='<li><button data-act="openLesson" data-id="'+l.id+'"><img alt="" loading="lazy" src="'+PHOTOS[l.id].src+'"><span class="t"><small>'+m.n+'.'+(i+1)+(up?' · Up next':state.done[l.id]?' · Reviewed':'')+'</small>'+esc(l.t)+'</span><span class="m num">'+l.mins+' min'+(state.lq[l.id]!=null?'<small>Check '+esc(state.lq[l.id])+'/3</small>':'')+'</span></button></li>';
+        out+='<li><button data-act="openLesson" data-id="'+l.id+'">'+window.learnArt(l.id)+'<span class="t"><small>'+m.n+'.'+(i+1)+(up?' · Up next':state.done[l.id]?' · Reviewed':'')+'</small>'+esc(l.t)+'</span><span class="m num">'+l.mins+' min'+(state.lq[l.id]!=null?'<small>Check '+esc(state.lq[l.id])+'/3</small>':'')+'</span></button></li>';
       });
       out+='</ul><p class="note">Each lesson includes three questions and an on-water task. Score 80% to pass the module check.</p>';
       out += '<div class="row"><button class="btn sm' + (d === m.lessons.length && !quizPassed(m) ? " go" : "") + '" data-act="startQuiz" data-id="' + m.id + '">' + (sc == null ? "Take the check" : "Retake the check") + "</button>" + (sc != null ? '<span class="note num">Best score ' + esc(sc) + "/" + m.quiz.length + (quizPassed(m) ? ", passed" : ", not yet a pass") + "</span>" : "") + "</div></div></details>";
