@@ -487,6 +487,47 @@ h1[tabindex="-1"]:focus{outline:0}
   #view-practice .simwrap.focusmap{grid-template-columns:minmax(0,1fr) minmax(320px,1fr);display:grid;align-content:safe center}
   .simwrap.focusmap .camera canvas#sim{max-width:min(100%,calc((100dvh - 85px)*1.06))}
 }
+/* The diagram surrounds follow the helm; schematic symbols retain their own inks. */
+.plate{--chartPaper:#082635;--chartPanel:#103648;--chartLine:#416579;--chartLabel:#d8eef2;--chartCourse:#81efdc;--chartSignal:#ffdc86;--chartTimber:#ddb985;--chartPort:#ff8c82;--chartStarboard:#76f6a6;background:var(--chartPaper);border:1px solid var(--chartLine);border-radius:14px;isolation:isolate}
+.plateHead{display:flex;align-items:center;gap:3px;background:var(--chartPaper);border-bottom:1px solid var(--chartLine);padding:5px 10px}
+.plateHead span{margin-right:auto;color:var(--chartCourse);font:600 .8rem var(--body);letter-spacing:.09em}
+.plateHead button,.platePractice{background:none;color:var(--white);font:500 .88rem var(--body);border:0;border-radius:6px;cursor:pointer;min-height:38px;padding:5px 9px}
+.plateHead button:hover,.plateHead button[aria-pressed=true],.platePractice:hover{background:var(--chartLine)}
+.plateHead button:focus-visible,.platePractice:focus-visible{outline:2px solid var(--foam)}
+.platePractice{margin:0 8px 8px;color:var(--foam);font-weight:600}
+.fig.plate figcaption{background:var(--chartPaper);color:var(--chartLabel);border-top:1px solid var(--chartLine);padding:13px 16px;line-height:1.48;font-size:.96rem}
+.plate svg{background:var(--card)}
+.plate:not(.lineMode):not(.reference) svg{
+  --ink:var(--white);--ink2:var(--chartLabel);--card:var(--chartPanel);--paper:var(--chartPaper);
+  --magenta:var(--chartCourse);--on-magenta:var(--chartPaper);--line:var(--chartLine);
+  --port:var(--chartPort);--stbd:var(--chartStarboard);--warn:var(--chartSignal);
+  --shoal:var(--glass);--land:#664e32;background:var(--chartPaper)
+}
+.plate:not(.lineMode).fieldScene:not(.reference) svg{--magenta:var(--chartSignal);--line:#6f96a3}
+.plate:not(.lineMode) .tl{letter-spacing:.04em;font-weight:600}
+.plate:not(.lineMode) .ts{font-weight:500}
+.plate:not(.lineMode):not(.reference) svg text:not(.cc):not(.cc2){paint-order:stroke fill;stroke:var(--chartPaper);stroke-width:1.55px;stroke-linejoin:round}
+.plate:not(.lineMode) .surfacePhoto{opacity:.27}
+.plate:not(.lineMode).fieldScene .surfacePhoto{opacity:.72}
+.plate:not(.lineMode).fieldScene .seaLayer{fill:var(--chartPaper)}
+.plate:not(.lineMode).fieldScene svg .sm,.plate:not(.lineMode).fieldScene svg .sp,.plate:not(.lineMode).fieldScene svg .sg{filter:drop-shadow(0 .55px .6px var(--navy))}
+.plate:not(.lineMode) .timber{fill:var(--chartTimber)}
+.plate:not(.lineMode) .boards{stroke:var(--navy);stroke-width:.6;opacity:.26}
+.fig.plate:not(.lineMode):not(.reference) svg text.quayLabel{fill:var(--navy);stroke:none}
+.hullPhoto,.surfacePhoto,.boards{display:none;pointer-events:none}
+.plate:not(.lineMode) .hullPhoto:not(.missingPhoto),.plate:not(.lineMode) .surfacePhoto,.plate:not(.lineMode) .boards{display:inline}
+.plate:not(.lineMode) .hullPhoto{filter:drop-shadow(1px 2px 1.2px var(--navy))}
+.plate:not(.lineMode) .hullPlan:not(.fallbackPlan){display:none}
+.plate:not(.lineMode) .sideMark{stroke:var(--navy);stroke-width:.9px}
+.plate:not(.lineMode) .sideMark.fp{fill:#ed393a}.plate:not(.lineMode) .sideMark.fg{fill:#0ac969}
+.plate.lineMode svg{background:var(--card)}
+#atlasLesson{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:11px;font-weight:500;max-width:100%;width:100%}
+.atlasNav{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.atlasNav .link{font-size:.95rem;min-height:36px}
+#panelBody>.plate{flex-shrink:0;min-width:0;width:100%}
+.atlasStage{overflow:auto;max-height:65dvh}.atlasStage.magnified>svg{min-width:820px}
+@media(max-width:520px){.plateHead{padding:3px 7px}.plateHead span{font-size:.72rem;letter-spacing:.04em}.plateHead button{font-size:.81rem;padding:4px 6px}.fig.plate figcaption{font-size:.91rem;padding:11px 12px}#panelBody:has(#atlasLesson){padding:10px}.atlasNav .link{font-size:.84rem}}
+@media print{.plateHead button,.platePractice,.plate .surfacePhoto{display:none!important}.plate{print-color-adjust:exact}}
 </style>
 </head>
 <body>

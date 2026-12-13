@@ -616,10 +616,56 @@
     var ph = window.PHOTOS && window.PHOTOS[l.id];
     if (ph) out.push('<figure class="fig photo"><img src="' + esc(ph.src) + '" width="' + ph.w + '" height="' + ph.h + '" alt="' + esc(ph.alt) + '" loading="lazy" decoding="async"><figcaption>' + esc(ph.cap) + ' <span class="ai">AI-generated photo. Details may differ from a real boat.</span></figcaption></figure>');
     for (var i = 0; i <= blocks.length; i++) {
-      (at[i] || []).forEach(function (fg) { out.push('<figure class="fig">' + fg.svg + "<figcaption>" + esc(fg.cap) + "</figcaption></figure>"); });
+      (at[i] || []).forEach(function (fg) { out.push(diagramHtml(l.id,figs.indexOf(fg))); });
       if (i < blocks.length) out.push(blocks[i]);
     }
     return out.join("");
+  }
+  function diagramHtml(id,index) {
+    const f=findLesson(id), fg=window.FIGS[id][index];
+    const label=lessonNo(f)+"."+ (index+1);
+    return '<figure class="fig plate" data-lesson="'+id+'" data-index="'+index+'">'+
+      '<div class="plateHead"><span>FIG. '+label+'</span><button data-act="lineView" aria-pressed="false">Line drawing</button><button data-act="zoom">Enlarge ↗</button></div>'+
+      fg.svg+'<figcaption>'+esc(fg.cap)+'</figcaption></figure>';
+  }
+  // Texture only physical water, never chart scales, labelled equipment or data cells.
+  function finishDiagram(plate) {
+    const svg=$("svg",plate), id=plate.dataset.lesson, key=id+":"+plate.dataset.index;
+    const chart=/^m5l[1245]|^m6l4|^m8l[35]/.test(id);
+    const signals=/^m4l[345]|^m8l2|^m5l4/.test(id);
+    if(chart || signals) plate.classList.add("reference");
+    if($(".hullPhoto",svg)) plate.classList.add("fieldScene");
+    const sea=chart||signals?[]:$$("rect.seaLayer",svg);
+    if(key==="m3l3:2")sea.push(...$$("rect.fsh",svg));
+    sea.forEach(rect=>{
+      const image=document.createElementNS(svg.namespaceURI,"image");
+      for(const k of ["x","y","width","height","rx"])if(rect.hasAttribute(k))image.setAttribute(k,rect.getAttribute(k));
+      image.setAttribute("href","basin.webp");
+      image.setAttribute("aria-hidden","true");
+      image.setAttribute("preserveAspectRatio","xMidYMid slice");
+      image.classList.add("surfacePhoto");
+      rect.after(image);
+    });
+    if(key==="m3l3:0"||key==="m3l3:2"||key==="m10l5:2"){
+      $$("rect.fla",svg).forEach(dock=>{
+        const x=Number(dock.getAttribute("x")),y=Number(dock.getAttribute("y"));
+        const width=Number(dock.getAttribute("width")), height=Number(dock.getAttribute("height"));
+        dock.classList.add("timber");
+        let path="";
+        for(let a=x+6;a<x+width;a+=7)path+="M"+a+" "+y+"v"+height;
+        dock.insertAdjacentHTML("afterend",'<path class="boards" d="'+path+'"/>');
+      });
+      $$("text",svg).filter(t=>t.textContent==="QUAY").forEach(t=>t.classList.add("quayLabel"));
+    }
+    $$("image.hullPhoto",svg).forEach(img=>img.addEventListener("error",()=>{
+      img.classList.add("missingPhoto");
+      img.previousElementSibling?.classList.add("fallbackPlan");
+    }));
+    const training={m2l2:"sail",m2l3:"sail",m3l1:"engines",m3l2:"engines",m3l3:"engines",m4l2:"giveway",m4l3:"giveway",m4l5:"lights",m10l2:"fuel"};
+    const tool=training[id];
+    if(tool&&plate.dataset.index==="0"){
+      plate.insertAdjacentHTML("beforeend",'<button class="platePractice" data-act="launch" data-id="'+tool+'">'+(tool==="engines"?"Try in simulator":"Open practice: "+TOOLS.find(pair=>pair[0]===tool)[1])+' →</button>');
+    }
   }
   function lessonQuizHtml(l) {
     var Q = window.LESSON_QUIZ && window.LESSON_QUIZ[l.id]; if (!Q) return "";
@@ -673,6 +719,7 @@
       out += '</ul><div class="row"><button class="btn sm' + (d === m.lessons.length && !quizPassed(m) ? " go" : "") + '" data-act="startQuiz" data-id="' + m.id + '">' + (sc == null ? "Take the check" : "Retake the check") + "</button>" + (sc != null ? '<span class="note num">Best score ' + esc(sc) + "/" + m.quiz.length + (quizPassed(m) ? ", passed" : ", not yet a pass") + "</span>" : "") + "</div></div></details>";
     });
     v.innerHTML = out;
+    v.firstElementChild.insertAdjacentHTML("beforeend",'<button class="btn go" data-act="atlas">Browse lesson graphics →</button>');
     v.firstElementChild.insertAdjacentHTML("afterend",'<div class="tools"><button class="btn sm" data-act="lookup">Search</button><button class="btn sm" data-act="library">Saved lessons</button><button class="btn sm" data-act="review" data-id="15">Practice exam</button><button class="btn sm" data-act="flash">Flashcards</button></div>');
     $$(".mod .snd",v).forEach((x,i)=>{const img=document.createElement("img");img.className="thumb";img.alt="";img.loading="lazy";img.src=PHOTOS[C.modules[i].lessons[0].id].src;x.replaceWith(img);});
   }
@@ -1276,6 +1323,7 @@
     $("#confidence",aside).onchange=e=>updateNotebook({confidence:e.target.value});
     $(".lesson .stack",v).after(aside);
     if(f.l.id==="m1l1") $(".photo",lesson).insertAdjacentHTML("afterend",'<button class="btn" data-act="anatomy">Explore the boat · Interactive view</button>');
+    $$(".plate",lesson).forEach(finishDiagram);
     addZoom(lesson);
     if(returnTo && window.FIGS){
       ui.restore=null;
@@ -1283,7 +1331,7 @@
     }
   }
   function addZoom(el) {
-    $$(".fig",el).forEach(fig=>fig.insertAdjacentHTML("beforeend",'<button class="link enlarge" data-act="zoom">Enlarge ↗</button>'));
+    $$(".fig:not(.plate)",el).forEach(fig=>fig.insertAdjacentHTML("beforeend",'<button class="link enlarge" data-act="zoom">Enlarge ↗</button>'));
   }
   function reviewQuestion(){
     const r=ui.review,item=r.items[r.i];
@@ -1350,6 +1398,30 @@
   }
   const pins=[["Bow",48,13],["Stern",50,86],["Port",32,46],["Starboard",66,46]];
   var actions = {
+    async atlas(t,id){
+      panel("Lesson graphics","<p>Loading illustrations…</p>");
+      await loadGraphics();
+      if(!$("#panel").open||$("#panelTitle").textContent!=="Lesson graphics")return;
+      if(!window.FIGS){panel("Lesson graphics",'<p>Illustrations could not load. Check your connection.</p><button class="btn" data-act="atlas">Try again</button>');return;}
+      const list=allLessons();
+      const f=list.find(v=>v.l.id===id)||list[0];
+      const menu=C.modules.map(m=>'<optgroup label="'+esc(m.t)+'">'+m.lessons.map(l=>'<option value="'+l.id+'" '+(f.l===l?'selected':'')+'>'+lessonNo({m,l})+' · '+esc(l.t)+'</option>').join("")+'</optgroup>').join("");
+      const figs=window.FIGS[f.l.id];
+      $("#panelBody").innerHTML='<select aria-label="Choose a lesson" id="atlasLesson">'+menu+'</select>'+
+        '<div class="atlasNav"><button class="link" data-act="atlas" data-id="m1l1">Boat anatomy</button><button class="link" data-act="atlas" data-id="m3l1">Engines</button><button class="link" data-act="atlas" data-id="m3l3">Berthing</button><button class="link" data-act="atlas" data-id="m10l1">Sail vs. power</button></div>'+
+        figs.map((fg,i)=>diagramHtml(f.l.id,i)).join("")+
+        '<button class="btn go" data-act="jump" data-id="'+f.l.id+'">Read lesson '+lessonNo(f)+'</button>';
+      $("#atlasLesson").onchange=e=>actions.atlas(null,e.target.value);
+      $$("#panelBody .plate").forEach(finishDiagram);
+      $("#panel").scrollTop=0;
+      $("#atlasLesson").focus({preventScroll:true});
+    },
+    lineView(t){
+      const fig=t.closest(".plate");
+      const line=fig.classList.toggle("lineMode");
+      t.textContent=line?"Simulator style":"Line drawing";
+      t.setAttribute("aria-pressed",line);
+    },
     stepKnot(t,id){
       const [i,k]=id.split(":").map(Number),knot=C.knots[i],fig=window.KNOT_FIGS?.[knot.id];
       panel(knot.t+" · "+(k+1)+" of "+knot.steps.length,(fig?'<figure class="fig">'+fig.svg+'</figure>':'')+'<p>'+esc(knot.steps[k])+'</p><div class="row">'+(k?'<button class="btn" data-act="stepKnot" data-id="'+i+':'+(k-1)+'">Back</button>':'')+(k+1<knot.steps.length?'<button class="btn go" data-act="stepKnot" data-id="'+i+':'+(k+1)+'">Next step</button>':'<button class="btn go" data-act="dismiss">Finish</button>')+'</div>');
@@ -1372,8 +1444,25 @@
     notes(){panel("Lesson notes",'<label for="personalNote">Saved automatically on this device</label><textarea rows="8" id="personalNote">'+esc(localLesson(ui.lessonId).note)+'</textarea>');},
     listen(t){if(speechSynthesis.speaking){speechSynthesis.cancel();t.textContent="Listen";return;}const utterance=new SpeechSynthesisUtterance($$(".lesson .body>p,.lesson .body>ul").map(x=>x.textContent).join("\n"));utterance.lang="en-US";t.textContent="Stop audio";utterance.onend=()=>t.textContent="Listen";utterance.onerror=()=>t.textContent="Audio unavailable";speechSynthesis.speak(utterance);},
     zoom(t){const src=t.closest("figure,.pchart,.card")||$(".pchart");const graphic=$("svg,img",src);if(!graphic)return;
+      if(src.matches(".plate")&&src.closest("#panel")){
+        const wide=!$(".magnified",src);
+        $$("#panel .magnified").forEach(stage=>{
+          stage.classList.remove("magnified");
+          $('[data-act="zoom"]',stage.closest(".plate")).textContent="Enlarge ↗";
+        });
+        $("#panel").classList.toggle("wide",wide);
+        t.textContent=wide?"Fit view":"Enlarge ↗";
+        let stage=graphic.parentNode;
+        if(!stage.classList.contains("atlasStage")){
+          stage=document.createElement("div");stage.className="atlasStage";graphic.before(stage);stage.append(graphic);
+        }
+        stage.classList.toggle("magnified",wide);
+        src.scrollIntoView({block:"nearest"});
+        return;
+      }
       panel("Detail view",'<label>Zoom <input type="range" min="100" max="350" value="100" id="scaleFigure"></label><div class="zoom"></div><p>'+esc($("figcaption",src)?.textContent||"Schematic, not for navigation")+'</p>',true);
       const copy=graphic.cloneNode(true);copy.style.cssText="width:100%;height:auto;display:block;max-width:none;max-height:none";$$("[data-act]",copy).forEach(el=>{el.removeAttribute("data-act");el.removeAttribute("tabindex");});const z=$(".zoom");z.classList.add(src.classList.contains("pchart")?"chart":"fig");z.append(copy);
+      if(src.classList.contains("plate"))z.classList.add(...src.classList);
     },
     anatomy(){panel("Explore the catamaran",'<div class="pinboard"><img src="photos/m1l1.webp" alt="Overhead catamaran, bows pointing up">'+pins.map((p,i)=>'<button aria-label="'+p[0]+'" style="left:'+p[1]+'%;top:'+p[2]+'%" data-act="pin" data-id="'+i+'">'+(i+1)+'</button>').join("")+'</div><p id="pinText" role="status">Select a marker to identify a part of the boat.</p><small>AI-generated image. Details may differ from a real boat.</small>');},
     pin(t,id){const name=pins[id][0];$$(".pinboard button").forEach(x=>x.setAttribute("aria-pressed",x===t));$("#pinText").textContent=name+" · "+(GLOSSARY.find(x=>x.t.toLowerCase()===name.toLowerCase())?.d||["Front of the boat","Back of the boat","Left when facing forward","Right when facing forward"][id]);},

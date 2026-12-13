@@ -7,7 +7,7 @@
 
   function r(n) { return Math.round(n * 10) / 10; }
   function svg(h, aria, body) { return '<svg viewBox="0 0 360 ' + h + '" role="img" aria-label="' + aria + '">' + body + "</svg>"; }
-  function water(h, y) { return '<rect x="0" y="' + (y || 0) + '" width="360" height="' + h + '" class="fsh"/>'; }
+  function water(h, y) { return '<rect x="0" y="' + (y || 0) + '" width="360" height="' + h + '" class="fsh seaLayer"/>'; }
   function tx(x, y, s, cls, anchor) { return '<text x="' + r(x) + '" y="' + r(y) + '" class="' + (cls || "tl") + '"' + (anchor ? ' text-anchor="' + anchor + '"' : "") + ">" + s + "</text>"; }
   function ln(x1, y1, x2, y2, c, w, dash) { return '<line x1="' + r(x1) + '" y1="' + r(y1) + '" x2="' + r(x2) + '" y2="' + r(y2) + '" class="s' + (c || "k") + (dash ? " dsh" : "") + '" style="stroke-width:' + (w || 1.3) + '"/>'; }
   function pl(pts, c, w, dash, fillCls) { return '<polyline points="' + pts.map(function (p) { return r(p[0]) + "," + r(p[1]); }).join(" ") + '" class="s' + (c || "k") + (dash ? " dsh" : "") + " " + (fillCls || "fn") + '" style="stroke-width:' + (w || 1.3) + '"/>'; }
@@ -35,15 +35,22 @@
   function grp(x, y, rot, s, inner, op) { return '<g transform="translate(' + r(x) + " " + r(y) + ") rotate(" + (rot || 0) + ") scale(" + (s || 1) + ')"' + (op ? ' opacity="' + op + '"' : "") + ">" + inner + "</g>"; }
 
   /* boats, bow up at rotation 0, about 60 units long */
+  // Each sprite uses the exact same footprint and transform as its line drawing.
+  // Keep lights, gear, sails and direction vectors in a separate foreground layer.
+  function vessel(body, model) {
+    return '<g class="hullPlan">'+body+'</g><image class="hullPhoto" href="'+model+'.webp" x="-15.5" y="-30" width="31" height="58" preserveAspectRatio="none" aria-hidden="true"/>';
+  }
   function catBody(o) {
     o = o || {};
     var g = '<rect x="-10" y="-12" width="20" height="30" rx="1.5" class="fc sk" style="stroke-width:1.2"/>';
     [-11, 11].forEach(function (hx) { g += '<path d="M' + hx + " -30Q" + (hx + 5.5) + " -16 " + (hx + 4.5) + " 28L" + (hx - 4.5) + " 28Q" + (hx - 5.5) + " -16 " + hx + ' -30Z" class="fk"/>'; });
-    if (o.lights) g += '<circle cx="-11" cy="-22" r="2.8" class="fp"/><circle cx="11" cy="-22" r="2.8" class="fg"/>';
+    g = vessel(g,"catamaran");
+    if (o.lights) g += '<circle cx="-11" cy="-22" r="2.8" class="fp sideMark"/><circle cx="11" cy="-22" r="2.8" class="fg sideMark"/>';
     if (o.boom != null) g += '<line x1="0" y1="-6" x2="' + r(o.boom * 20) + '" y2="' + r(-6 + Math.sqrt(Math.max(0, 1 - o.boom * o.boom)) * 20) + '" class="sm" style="stroke-width:2.6;stroke-linecap:round"/><circle cx="0" cy="-6" r="2.4" class="fk"/>';
     return g;
   }
   function cat(x, y, rot, s, o) { return grp(x, y, rot, s, catBody(o), o && o.op); }
+  window.GearArt = {vessel:vessel};
   function monoBody(o) {
     o = o || {};
     var g = '<path d="M0 -30C11 -14 10 14 6.5 28L-6.5 28C-10 14 -11 -14 0 -30Z" class="fk"/>';
@@ -829,7 +836,8 @@
     g += '<rect x="-13" y="-16" width="26" height="38" rx="3" class="fc sk" style="stroke-width:1.2"/><rect x="-9" y="-10" width="18" height="16" rx="2" class="fl"/>';
     return g;
   }
-  function pcat(x, y, rot, s, op) { return grp(x, y, rot, s, pcatBody(), op); }
+  function pcat(x, y, rot, s, op) { return grp(x, y, rot, s, window.GearArt.vessel(pcatBody(),"powercat"), op); }
+  G.powerCat=pcat;
   function waves(x0, y, n, gap, cls) { var g = ""; for (var i = 0; i < n; i++) { var x = x0 + i * gap; g += pa("M" + x + " " + y + "q6 -6 12 0t12 0", "fn " + (cls || "s2"), 1.2); } return g; }
 
   /* ---------- 10.1 ---------- */
@@ -3153,10 +3161,7 @@
     var quayY = top + 142;
     var view = tx(88, top + 15, 'WIND', 'tl c2', 'middle') +
       ar(30, top + 28, 146, top + 28, '2') +
-      G.cat(88, boatY, 0, 1.2) +
-      G.grp(88, boatY, 0, 1.2,
-        '<rect x="-13" y="-16" width="26" height="38" rx="3" class="fc sk" style="stroke-width:1.2"/>' +
-        '<rect x="-9" y="-10" width="18" height="16" rx="2" class="fl"/>') +
+      G.powerCat(88, boatY, 0, 1.2) +
       '<rect x="16" y="' + quayY + '" width="144" height="18" class="fla"/>' +
       ln(16, quayY, 160, quayY, 'k', 2) +
       tx(88, quayY + 12, 'QUAY', 'tl', 'middle');
