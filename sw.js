@@ -8,11 +8,12 @@
    Pictures: lesson photos and knot pictures live in MEDIA_CACHE, filled by "Save for offline" on Home
    or as each one is viewed. They are never re-downloaded, so a replaced picture needs a new file name.
    Keep MEDIA_CACHE in step with the same name in app.js. */
-var CORE_VERSION = "th-core-2026-12-13-guided-learning";
+var CORE_VERSION = "th-core-2026-12-13-video-school";
 var MEDIA_CACHE = "th-media-v1";
 var FONT_CACHE = "th-fonts-v1";
 var RUNTIME_CACHE = "th-runtime-v1";
 var CORE = [
+  "video-school.css", "film-chapters.js", "video-school.js", "videos/poster.webp", "videos/skipper-essentials.vtt",
   "lesson-lab.js", "lesson-lab.css", "review-lab.js", "sim-guide.js", "sim-guide.css",
   "./", "index.html", "app.js", "content.js", "graphics.js", "photos.js", "quizzes.js", "glossary.js",
   "manifest.webmanifest", "icon-180.png", "icon-192.png", "photos/hero.webp", "photos/adriatic-v2.webp",
@@ -72,6 +73,8 @@ self.addEventListener("fetch", function (event) {
   if (req.method !== "GET") return;
   var url = new URL(req.url);
   if (url.origin === self.location.origin) {
+    // Let the browser stream and seek directly, including byte-range requests.
+    if (url.pathname.endsWith("/videos/skipper-essentials.mp4")) return;
     if (/\/(photos|knots)\//.test(url.pathname) && !/\/photos\/(hero|adriatic-v2)\.webp$/.test(url.pathname)) {
       event.respondWith(cacheFirst(req, MEDIA_CACHE, false));
       return;
