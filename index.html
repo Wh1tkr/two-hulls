@@ -738,6 +738,8 @@ h1[tabindex="-1"]:focus{outline:0}
   .toolPicker{font-size:.78rem}
 }
 #view-logbook p,#view-logbook .note{max-width:68ch}
+/* Barlow's zero is wider than typical prose. Keep lines near 68 characters. */
+#view-plan p{max-width:min(68ch,26em)}
 .seaHeading{position:relative;isolation:isolate;display:flex;align-items:center;min-height:clamp(150px,20vw,208px);padding:clamp(17px,3vw,32px);border-radius:14px;color:var(--white);background:linear-gradient(90deg,var(--navy) 31%,color-mix(in srgb,var(--navy) 83%,transparent) 55%,transparent),url(basin.webp) center/cover}
 .seaHeading>div{width:58%}.seaHeading p{margin:7px 0 0;color:var(--wash);line-height:1.4}
 .seaHeading .moduleArt{width:38%;right:2%;height:100%;top:0}
