@@ -497,16 +497,37 @@ h1[tabindex="-1"]:focus{outline:0}
 .platePractice{margin:0 8px 8px;color:var(--foam);font-weight:600}
 .fig.plate figcaption{background:var(--chartPaper);color:var(--chartLabel);border-top:1px solid var(--chartLine);padding:13px 16px;line-height:1.48;font-size:.96rem}
 .plate svg{background:var(--card)}
-.plate:not(.lineMode):not(.reference) svg{
+.plate:not(.lineMode) svg{
   --ink:var(--white);--ink2:var(--chartLabel);--card:var(--chartPanel);--paper:var(--chartPaper);
   --magenta:var(--chartCourse);--on-magenta:var(--chartPaper);--line:var(--chartLine);
   --port:var(--chartPort);--stbd:var(--chartStarboard);--warn:var(--chartSignal);
   --shoal:var(--glass);--land:#664e32;background:var(--chartPaper)
 }
-.plate:not(.lineMode).fieldScene:not(.reference) svg{--magenta:var(--chartSignal);--line:#6f96a3}
+.plate:not(.lineMode).fieldScene svg{--magenta:var(--chartSignal);--line:#6f96a3}
+.plate{--routePink:#ff87cf;--coast:#67573e;--shelf:#104356;--screenTop:#1c495b;--screenBase:#0d3041;--night:#061a28}
+.deckDetail{display:none}
+.plate:not(.lineMode) .deckDetail{display:inline;pointer-events:none}
+.deckDetail .teak{fill:var(--chartTimber)}.deckDetail .cabin{fill:var(--white)}.deckDetail .glazing{fill:var(--navy)}
+.plate:not(.lineMode) .faceTop{stop-color:var(--screenTop)}
+.plate:not(.lineMode) .faceBase{stop-color:var(--screenBase)}
+.plate:not(.lineMode) .instrumentFace{fill:var(--face)}
+.plate:not(.lineMode).instrumentPlate svg,.plate:not(.lineMode).chartPlate svg{
+  background-image:linear-gradient(var(--chartPanel),var(--chartPaper))
+}
+.plate:not(.lineMode).instrumentPlate .seaLayer{fill:transparent}
+.plate:not(.lineMode).chartPlate svg{--shoal:var(--shelf);--land:var(--coast);--line:var(--chartLabel)}
+.plate:not(.lineMode).chartPlate .fla{stroke:var(--chartTimber);stroke-width:.65}
+.plate:not(.lineMode).chartPlate .snd{fill:var(--wash);font-weight:500}
+.plate:not(.lineMode).signalPlate svg{--shoal:var(--night);--land:var(--coast);background:var(--night)}
+.plate:not(.lineMode).magentaKey svg{--magenta:var(--routePink)}
+.plate.lineMode.magentaKey svg{--magenta:#ac166c}
+:root[data-theme="dark"] .plate.lineMode.magentaKey svg{--magenta:var(--routePink)}
 .plate:not(.lineMode) .tl{letter-spacing:.04em;font-weight:600}
 .plate:not(.lineMode) .ts{font-weight:500}
-.plate:not(.lineMode):not(.reference) svg text:not(.cc):not(.cc2){paint-order:stroke fill;stroke:var(--chartPaper);stroke-width:1.55px;stroke-linejoin:round}
+.plate:not(.lineMode) svg text:not(.cc):not(.cc2){paint-order:stroke fill;stroke:var(--chartPaper);stroke-width:1.55px;stroke-linejoin:round}
+.plate:not(.lineMode).profilePlate .surfacePhoto{opacity:.44}
+.fig.plate:not(.lineMode) svg text.insetLabel{fill:var(--navy);stroke:none}
+#panelBody>.plate{scroll-margin-top:84px}
 .comparisonKey{display:none}
 .plate:not(.lineMode) .comparisonKey{display:inline;fill:var(--chartPaper)}
 .plate:not(.lineMode) .surfacePhoto{opacity:.27}
@@ -529,6 +550,27 @@ h1[tabindex="-1"]:focus{outline:0}
 #panelBody>.plate{flex-shrink:0;min-width:0;width:100%}
 .atlasStage{overflow:auto;max-height:65dvh}.atlasStage.magnified>svg{min-width:820px}
 @media(max-width:520px){.plateHead{padding:3px 7px}.plateHead span{font-size:.72rem;letter-spacing:.04em}.plateHead button{font-size:.81rem;padding:4px 6px}.fig.plate figcaption{font-size:.91rem;padding:11px 12px}#panelBody:has(#atlasLesson){padding:10px}.atlasNav .link{font-size:.84rem}}
+@media(max-width:600px){
+  .lesson,.lesson .body,.lesson .stack,.studyAside,.plate,.plateHead{min-width:0;max-width:100%}
+  .lesson .body{width:100%;overflow-wrap:anywhere}
+  .plateHead button,.platePractice,.atlasNav .link,#panel [data-act=fitDiagram]{min-height:44px}
+  .plateHead{flex-wrap:wrap}.plateHead button{white-space:nowrap}
+  #panel:has(#atlasLesson),#panel:has(.zoom.plate){width:97vw;max-width:97vw;max-height:94dvh}
+  #panel:has(#atlasLesson)>header,#panel:has(.zoom.plate)>header{padding:6px 10px;flex-wrap:nowrap}
+  #panel:has(#atlasLesson)>header h2,#panel:has(.zoom.plate)>header h2{font-size:1.2rem}
+  #panel [data-act=dismiss]{min-height:44px}
+  #panelBody>.plate{scroll-margin-top:60px}
+  #panelBody:has(#atlasLesson),#panelBody:has(.zoom.plate){padding:8px;gap:10px;min-width:0}
+  #panelBody:has(.zoom.plate)>label{display:flex;align-items:center;gap:10px;justify-content:space-between}
+  #scaleFigure{min-width:0;flex:1;width:0;min-height:44px}
+  #atlasLesson{font-size:16px;min-width:0}
+  .atlasNav{display:grid;grid-template-columns:1fr 1fr;gap:0 8px}
+  .atlasNav .link{font-size:.93rem;text-align:left}
+  .atlasStage:not(.magnified){max-height:none}
+  .atlasStage.magnified>svg{min-width:0;width:180%}
+  #panel .zoom.plate,.atlasStage.magnified{overscroll-behavior:contain;max-height:58dvh}
+  .lesson .tools{flex-wrap:wrap}
+}
 @media print{.plateHead button,.platePractice,.plate .surfacePhoto{display:none!important}.plate{print-color-adjust:exact}}
 </style>
 </head>

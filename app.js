@@ -631,12 +631,25 @@
   // Texture only physical water, never chart scales, labelled equipment or data cells.
   function finishDiagram(plate) {
     const svg=$("svg",plate), id=plate.dataset.lesson, key=id+":"+plate.dataset.index;
-    const chart=/^m5l[1245]|^m6l4|^m8l[35]/.test(id);
-    const signals=/^m4l[345]|^m8l2|^m5l4/.test(id);
-    if(chart || signals) plate.classList.add("reference");
-    if($(".hullPhoto",svg)) plate.classList.add("fieldScene");
-    const sea=chart||signals?[]:$$("rect.seaLayer",svg);
-    if(key==="m3l3:2")sea.push(...$$("rect.fsh",svg));
+    const chart=["m5l1:0","m5l1:1","m5l2:0","m5l2:1","m5l5:0","m6l4:0","m8l3:0","m8l5:0"].includes(key);
+    const signals=/^m4l[45]|^m8l2|^m5l4/.test(id)||key==="m4l3:1";
+    const vessel=$(".hullPhoto,.deckDetail",svg);
+    const waterScene=/^m1l|^m3l[1-4]|^m7l[15]|^m10l[1345]/.test(id)||
+      ["m2l1:0","m4l1:0","m5l6:0","m6l2:1","m6l3:0","m6l5:0","m7l2:1"].includes(key);
+    const sea=!chart&&!signals&&(vessel||waterScene)?$$("rect.seaLayer",svg):[];
+    if(["m1l4:2","m3l3:2","m5l6:1","m6l3:1","m7l2:2","m9l3:1","m10l1:1","m10l1:2","m10l2:1","m10l3:0"].includes(key))
+      sea.push(...$$("rect.fsh:not(.seaLayer)",svg).filter(r=>r.width.baseVal.value>=90));
+    plate.classList.add(chart?"chartPlate":signals?"signalPlate":vessel?"fieldScene":sea.length?"profilePlate":"instrumentPlate");
+    if(/magenta/i.test(svg.textContent+" "+$("figcaption",plate).textContent))plate.classList.add("magentaKey");
+    if(key==="m4l4:0")$$("text",svg).find(t=>t.textContent==="if sails up")?.classList.add("insetLabel");
+    // Use a separate gradient per figure so a zoomed copy keeps its own viewBox.
+    const uid="face-"+id+"-"+plate.dataset.index+(plate.closest("#panel")?"-gallery":"");
+    svg.insertAdjacentHTML("afterbegin",'<defs><linearGradient id="'+uid+'" x2="0" y2="1"><stop class="faceTop"/><stop offset="1" class="faceBase"/></linearGradient></defs>');
+    $$("rect.fc.sl,rect.fc.sm",svg).forEach(r=>{
+      if(r.width.baseVal.value<26||r.height.baseVal.value<16)return;
+      r.classList.add("instrumentFace");
+      r.style.setProperty("--face","url(#"+uid+")");
+    });
     sea.forEach(rect=>{
       const image=document.createElementNS(svg.namespaceURI,"image");
       for(const k of ["x","y","width","height","rx"])if(rect.hasAttribute(k))image.setAttribute(k,rect.getAttribute(k));
@@ -1457,13 +1470,29 @@
           stage=document.createElement("div");stage.className="atlasStage";graphic.before(stage);stage.append(graphic);
         }
         stage.classList.toggle("magnified",wide);
-        src.scrollIntoView({block:"nearest"});
+        if(wide)stage.scrollLeft=(stage.scrollWidth-stage.clientWidth)/2;
+        src.scrollIntoView({block:"start",behavior:"instant"});
         return;
       }
       panel("Detail view",'<label>Zoom <input type="range" min="100" max="350" value="100" id="scaleFigure"></label><div class="zoom"></div><p>'+esc($("figcaption",src)?.textContent||"Schematic, not for navigation")+'</p>',true);
       const copy=graphic.cloneNode(true);copy.style.cssText="width:100%;height:auto;display:block;max-width:none;max-height:none";$$("[data-act]",copy).forEach(el=>{el.removeAttribute("data-act");el.removeAttribute("tabindex");});const z=$(".zoom");z.classList.add(src.classList.contains("pchart")?"chart":"fig");z.append(copy);
-      if(src.classList.contains("plate"))z.classList.add(...src.classList);
+      if(src.classList.contains("plate")){
+        z.classList.add(...src.classList);
+        const gradient=$("linearGradient",copy);
+        if(gradient){
+          gradient.id+="-detail";
+          $$(".instrumentFace",copy).forEach(r=>r.style.setProperty("--face","url(#"+gradient.id+")"));
+        }
+        if(matchMedia("(max-width:600px)").matches){
+          const scale=$("#scaleFigure");
+          scale.value=175;
+          copy.style.width=scale.value+"%";
+          z.scrollLeft=(z.scrollWidth-z.clientWidth)/2;
+          scale.parentElement.insertAdjacentHTML("beforeend",' <button type="button" class="link" data-act="fitDiagram">Fit view</button>');
+        }
+      }
     },
+    fitDiagram(){const scale=$("#scaleFigure");scale.value=100;scale.dispatchEvent(new Event("input",{bubbles:true}));},
     anatomy(){panel("Explore the catamaran",'<div class="pinboard"><img src="photos/m1l1.webp" alt="Overhead catamaran, bows pointing up">'+pins.map((p,i)=>'<button aria-label="'+p[0]+'" style="left:'+p[1]+'%;top:'+p[2]+'%" data-act="pin" data-id="'+i+'">'+(i+1)+'</button>').join("")+'</div><p id="pinText" role="status">Select a marker to identify a part of the boat.</p><small>AI-generated image. Details may differ from a real boat.</small>');},
     pin(t,id){const name=pins[id][0];$$(".pinboard button").forEach(x=>x.setAttribute("aria-pressed",x===t));$("#pinText").textContent=name+" · "+(GLOSSARY.find(x=>x.t.toLowerCase()===name.toLowerCase())?.d||["Front of the boat","Back of the boat","Left when facing forward","Right when facing forward"][id]);},
     flash(){const w=GLOSSARY[Math.floor(Math.random()*GLOSSARY.length)];panel("Flashcards",'<h2>'+esc(w.t)+'</h2><details><summary>Reveal definition</summary><p>'+esc(w.d)+'</p></details><button class="btn" data-act="flash">Next term →</button>');},

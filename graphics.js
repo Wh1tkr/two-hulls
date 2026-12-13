@@ -51,18 +51,23 @@
   }
   function cat(x, y, rot, s, o) { return grp(x, y, rot, s, catBody(o), o && o.op); }
   window.GearArt = {vessel:vessel};
+  // Small-scale deck details sit inside the existing hull outline, below the rig.
+  function deck(detail) { return '<g class="deckDetail" aria-hidden="true">'+detail+'</g>'; }
   function monoBody(o) {
     o = o || {};
     var g = '<path d="M0 -30C11 -14 10 14 6.5 28L-6.5 28C-10 14 -11 -14 0 -30Z" class="fk"/>';
+    g += deck('<path d="M0 -24Q7 -9 5 23H-5Q-7 -9 0 -24Z" class="teak"/><rect x="-4.7" y="-9" width="9.4" height="18" rx="3" class="cabin"/><path d="M-3 -6H3V5H-3Z M-3 12H3V20H-3Z" class="glazing"/>');
     if (o.boom != null) g += '<line x1="0" y1="-6" x2="' + r(o.boom * 20) + '" y2="' + r(-6 + Math.sqrt(Math.max(0, 1 - o.boom * o.boom)) * 20) + '" class="sm" style="stroke-width:2.6;stroke-linecap:round"/><circle cx="0" cy="-6" r="2.2" class="fc"/>';
     return g;
   }
   function mono(x, y, rot, s, o) { return grp(x, y, rot, s, monoBody(o), o && o.op); }
   function power(x, y, rot, s, o) {
     var g = '<path d="M0 -30C10 -18 10 10 9 28L-9 28C-10 10 -10 -18 0 -30Z" class="fk"/><rect x="-5.5" y="-4" width="11" height="14" rx="1.5" class="fc"/>';
+    g += deck('<path class="teak" d="M0 -25Q6 -15 6 -9H-6Q-6 -15 0 -25ZM-7 13H7V25H-7Z"/><path class="glazing" d="M-7 -6Q0 -13 7 -6V11H-7Z"/><rect class="cabin" x="-5.4" y="-3" width="10.8" height="13" rx="2"/><path class="cabin" d="M-6 15H6V19H-6Z"/>');
     return grp(x, y, rot, s, g, o && o.op);
   }
-  function ship(x, y, rot, s) { return grp(x, y, rot, s, '<path d="M0 -40L10 -28L10 34L-10 34L-10 -28Z" class="fk"/><rect x="-7" y="18" width="14" height="11" class="fc"/>'); }
+  function ship(x, y, rot, s) { return grp(x, y, rot, s, '<path d="M0 -40L10 -28L10 34L-10 34L-10 -28Z" class="fk"/><rect x="-7" y="18" width="14" height="11" class="fc"/>'+
+    deck('<path class="glazing" d="M0 -36L8 -26V15H-8V-26Z"/><path class="teak" d="M-6 -24H6V-14H-6ZM-6 -11H6V-1H-6ZM-6 2H6V12H-6Z"/><path class="cabin" d="M-5 22H5V27H-5Z"/>')); }
   function windArrows(x, y, rot, n, gap, len, label) {
     var g = "";
     for (var i = 0; i < n; i++) { var o = (i - (n - 1) / 2) * gap; g += ar(o, -len / 2, o, len / 2, "2", 1.4); }
