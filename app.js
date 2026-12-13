@@ -510,7 +510,10 @@
   var MEDIA_CACHE = "th-media-v1", savingOffline = false;
   function mediaUrls() {
     var urls = Object.keys(window.PHOTOS || {}).map(function (k) { return window.PHOTOS[k].src; });
-    C.knots.forEach(function (k) { urls.push("knots/" + k.id + ".webp"); });
+    C.knots.forEach(function (k) {
+      urls.push("knots/" + k.id + ".webp");
+      if(k.id!=="k2")urls.push("knots/helm-"+k.id+".webp");
+    });
     return urls.map(function (u) { return new URL(u, location.href).href; });
   }
   function offlineStatus() {
@@ -523,7 +526,7 @@
       var ready = have === urls.length && navigator.serviceWorker.controller;
       if (have === urls.length && !ready) { msg.textContent = "Finishing setup for offline use…"; btn.hidden = true; return; }
       msg.textContent = ready ? "Ready offline. Every lesson, photo and diagram is saved on this device." :
-        "Lessons open without signal once saved. Photos and knot pictures: " + have + " of " + urls.length + " saved (about 4 MB in all).";
+        "Lessons open without signal once saved. Photos and knot pictures: " + have + " of " + urls.length + " saved (about 5 MB in all).";
       btn.hidden = !!ready; btn.textContent = have ? "Save the rest" : "Save for offline";
     }).catch(function () { var msg = $("#offMsg"); if (msg) msg.textContent = "This browser cannot save the app for offline use."; });
   }
@@ -851,27 +854,35 @@
   function renderPractice() {
     clearInterval(ui.sweep);
     stopSim();
-    var h = '<div class="stack"><span class="lab">Practice</span><h1>Drills you can do ashore</h1></div><div class="chips" aria-label="Practice tools" role="group">';
-    TOOLS.forEach(function (t) { h += '<button class="chip' + (ui.tool === t[0] ? " on" : "") + '" aria-pressed="' + (ui.tool===t[0]) + '" data-act="tool" data-id="' + t[0] + '">' + t[1] + "</button>"; });
+    const art={engines:"m3l3",sail:"m2l2",giveway:"m4l2",lights:"m4l5",knots:"rope",fuel:"m10l2",mayday:"m7l3"};
+    var h = '<div class="stack practiceTop"><span class="lab">Practice</span><h1>'+esc(TOOLS.find(t=>t[0]===ui.tool)[1])+'</h1></div><div class="practiceRail" aria-label="Practice tools" role="group">';
+    TOOLS.forEach(([id,name])=>{h+='<button aria-pressed="'+(ui.tool===id)+'" data-act="tool" data-id="'+id+'">'+window.learnArt(art[id])+'<span>'+name+'</span></button>';});
     h += '</div><div id="tool"></div>';
     $("#view-practice").innerHTML = h;
     if(ui.tool==="engines"){
       $("#view-practice h1").textContent="Berthing simulator";
       const label=$("#view-practice .lab");
       label.textContent="PRACTICE  /  TWIN ENGINES";
+    }
+    {
       const picker=document.createElement("select");
       picker.className="toolPicker";picker.setAttribute("aria-label","Practice tool");
       TOOLS.forEach(([id,name])=>picker.add(new Option(name,id)));
+      picker.value=ui.tool;
       picker.onchange=()=>actions.tool(null,picker.value);
       $("#view-practice .stack").append(picker);
+      const rail=$(".practiceRail"),active=$('[aria-pressed="true"]',rail);
+      const index=TOOLS.findIndex(t=>t[0]===ui.tool);
+      rail.scrollLeft=Math.max(0,index-1)*(rail.children[1].offsetLeft-rail.children[0].offsetLeft);
     }
     var box = $("#tool");
     if (ui.tool === "engines") toolEngines(box);
     else if (ui.tool === "sail") toolSail(box);
     else if (ui.tool === "giveway" || ui.tool === "lights") toolDrill(box);
-    else if (ui.tool === "knots") {toolKnots(box);addZoom(box);}
+    else if (ui.tool === "knots") toolKnots(box);
     else if (ui.tool === "fuel") toolFuel(box);
     else toolMayday(box);
+    box.dataset.practice=ui.tool;
   }
 
   /* twin-engine berthing simulator */
@@ -1113,7 +1124,7 @@
     [[50, "CLOSE HAULED"], [90, "BEAM REACH"], [135, "BROAD REACH"], [180, "RUN"]].forEach(function (m) { var q = p(m[0], R + 2).split(","), i = p(m[0], R - 8).split(","); s += '<line x1="' + q[0] + '" y1="' + q[1] + '" x2="' + i[0] + '" y2="' + i[1] + '" stroke="var(--ink2)"/>'; });
     s += '<text x="160" y="16" text-anchor="middle" font-family="Barlow Condensed, sans-serif" font-weight="600" font-size="11" letter-spacing="1.5" fill="var(--ink2)">WIND</text><path d="M160 20v20m-5-6l5 7 5-7" fill="none" stroke="var(--ink2)" stroke-width="1.5"/>';
     s += '<text x="160" y="72" text-anchor="middle" font-family="Newsreader, serif" font-style="italic" font-size="12" fill="var(--magenta)">no-go zone</text>';
-    s += '<g transform="translate(' + cx + " " + cy + ") rotate(" + a + ')"><path d="M-14 -42c5 10 5 50 4 78h-8c-1-28-1-68 4-78zM14 -42c5 10 5 50 4 78h-8c-1-28-1-68 4-78z" fill="var(--ink)"/><rect x="-11" y="-12" width="22" height="34" fill="var(--card)" stroke="var(--ink)"/>';
+    s += '<g transform="translate(' + cx + " " + cy + ") rotate(" + a + ')"><image href="catamaran.webp" x="-21" y="-42" width="42" height="78"/>';
     s += '<g transform="translate(0 -14) rotate(' + (-boom) + ')"><line x1="0" y1="0" x2="0" y2="52" stroke="var(--magenta)" stroke-width="3" stroke-linecap="round"/></g>';
     s += '<g transform="translate(0 -44) rotate(' + (-boom * 0.85) + ')"><line x1="0" y1="0" x2="0" y2="30" stroke="var(--magenta)" stroke-width="2" stroke-linecap="round" opacity=".7"/></g><circle cx="0" cy="-14" r="2.5" fill="var(--ink)"/></g>';
     svg.innerHTML = s;
@@ -1123,7 +1134,8 @@
   /* give-way and lights drills */
   function boatGlyph(o, label) {
     var k = o.k, g = '<g transform="translate(' + o.x + " " + o.y + ") rotate(" + o.h + ')">';
-    if (k === "ship") g += '<path d="M0 -34l9 10v44h-18v-44z" fill="var(--ink)"/><rect x="-6" y="4" width="12" height="12" fill="var(--card)"/>';
+    if (k === "ship") g += '<path d="M0 -34l9 10v44h-18v-44z" fill="var(--ink)"/><rect x="-6" y="4" width="12" height="12" fill="var(--card)"/><path d="M-6 -22H6V-12H-6ZM-6 -10H6V0H-6Z" fill="var(--wood)"/>';
+    else if(k==="power"||k==="sail"||k==="motorsail")g+='<image href="'+(k==="power"?"powercat":"catamaran")+'.webp" x="-10" y="-18" width="20" height="35"/>';
     else g += '<path d="M0 -18c7 9 7 24 5 34h-10c-2-10-2-25 5-34z" fill="var(--ink)"/>';
     if (k === "sail" || k === "motorsail") { var boomX = (o.h % 360) < 180 ? 11 : -11; g += '<line x1="0" y1="-8" x2="' + boomX + '" y2="16" stroke="var(--magenta)" stroke-width="2.5" stroke-linecap="round"/>'; }
     if (k === "power" || k === "motorsail" || k === "ship" || k === "fish") g += '<path d="M-4 ' + (k === "ship" ? 24 : 19) + "v7M0 " + (k === "ship" ? 24 : 19) + "v9M4 " + (k === "ship" ? 24 : 19) + 'v7" stroke="var(--ink2)" stroke-width="1.2" fill="none"/>';
@@ -1165,17 +1177,73 @@
     h += "</div>";
     if (d.picked != null) h += '<div class="fb" tabindex="-1"><b class="' + (d.picked === sc.c ? "r" : "x") + '">' + (d.picked === sc.c ? "Correct." : "Not quite.") + "</b> " + esc(sc.why) + '</div><div class="row"><button class="btn go" data-act="drillNext">Next</button></div>';
     box.innerHTML = h + "</div>";
+    $(".sit",box).classList.add("checkDeck");
   }
 
-  function toolKnots(box) {
-    var n = C.knots.filter(function (k) { return state.knots[k.id]; }).length;
-    var h = '<div class="stack"><p class="lede">Six knots cover almost everything on a cruising boat. Use a metre of real rope, not a shoelace. A knot is learned when you can tie it behind your back.</p><span class="lab num">' + n + " of " + C.knots.length + " learned</span></div>";
-    C.knots.forEach(function (k) {
-      var diagram = window.KNOT_FIGS && window.KNOT_FIGS[k.id];
-      h += '<div class="card"><h3>' + esc(k.t) + "</h3><p>" + esc(k.use) + "</p>" + (diagram ? '<figure class="fig">' + diagram.svg + '<figcaption>' + esc(diagram.cap) + (diagram.sourceUrl ? ' <a href="' + esc(diagram.sourceUrl) + '">' + esc(diagram.sourceLabel || "Source") + '</a>' : '') + '</figcaption></figure>' : '') + "<ol style=\"margin:0;padding-left:20px\" class=\"stack\">" + k.steps.map(function (s) { return "<li>" + esc(s) + "</li>"; }).join("") + '</ol><ul class="checks"><li><label><input type="checkbox" data-chg="knot" data-id="' + k.id + '"' + (state.knots[k.id] ? " checked" : "") + "><span>I can tie it without looking</span></label></li></ul></div>";
+  // ViewBox windows on the source plates. A few operations share one drawing.
+  const knotViews={
+    k1:[[7,6,92,229],[100,45,92,238],[100,45,92,238],[191,6,90,198],[281,72,72,174]],
+    k2:[[8,6,344,271],[8,281,344,271],[8,281,344,271],[8,556,344,213],[8,556,344,213]],
+    k3:[[8,6,165,261],[175,6,177,254],[175,6,177,254],[54,263,251,251],[54,263,251,251]],
+    k4:[[0,0,360,90],[8,112,170,201],[157,252,195,284],[157,252,195,284]],
+    k5:[[0,0,360,80],[0,0,360,80],[0,0,360,80],[6,86,348,136]],
+    k6:[[6,6,139,263],[196,69,157,241],[138,207,100,234],[138,207,100,234]]
+  };
+  function knotPlate(k,i,step){
+    const fig=window.KNOT_FIGS?.[k.id];
+    if(!fig)return "";
+    const focus=step!=null, photo=k.id==="k2";
+    const svg=fig.svg.replace('href="knots/',photo?'href="knots/':'href="knots/helm-');
+    return '<figure class="fig plate knotPlate" data-knot="'+k.id+'"><div class="plateHead"><span>'+(focus?'STEP '+(step+1)+' / '+k.steps.length:'KNOT 0'+(i+1))+'</span>'+
+      (focus?'<button data-act="knotFocus" data-id="'+step+'">Full picture</button>':photo?'':'<button data-act="knotOriginal">Original</button>')+
+      '<button data-act="zoom">Enlarge ↗</button></div>'+svg+
+      (focus?'':'<figcaption>'+esc(fig.cap)+' <a href="'+esc(fig.sourceUrl)+'">'+esc(fig.sourceLabel)+'</a></figcaption>')+'</figure>';
+  }
+  function knotFrame(svg,bounds){
+    const [x,y,w,h]=bounds.split(" ").map(Number);
+    svg.setAttribute("viewBox",bounds);
+    svg.style.setProperty("--frameWidth",(42*w/h)+"dvh");
+    // A viewBox alone still paints adjacent stages into the letterbox margins.
+    const crop=$("clipPath path",svg);
+    crop.setAttribute("d",x===196&&y===69?"M196 69H353V310H230V180H196Z":
+      "M"+x+" "+y+"h"+w+"v"+h+"h-"+w+"Z");
+  }
+  function prepareKnot(plate,step){
+    const svg=$("svg",plate),img=$("image",svg),id=plate.dataset.knot;
+    svg.dataset.full=svg.getAttribute("viewBox");
+    if(id==="k2")img.insertAdjacentHTML("afterend",'<path class="photoDivider" d="M8 279H352M8 554H352"/>');
+    if(step!=null){
+      const group=document.createElementNS(svg.namespaceURI,"g");
+      group.setAttribute("clip-path","url(#knotStage)");
+      group.append(...Array.from(svg.childNodes));
+      svg.insertAdjacentHTML("afterbegin",'<defs><clipPath id="knotStage" clipPathUnits="userSpaceOnUse"><path/></clipPath></defs>');
+      svg.append(group);
+      knotFrame(svg,knotViews[id][step].join(" "));
+    }
+    img.addEventListener("error",()=>{
+      if(img.getAttribute("href").includes("helm-")){
+        img.setAttribute("href","knots/"+id+".webp");
+        $('[data-act="knotOriginal"]',plate)?.remove();
+      }else if(!$(".unavailable",plate))plate.insertAdjacentHTML("beforeend",'<figcaption class="unavailable">Picture unavailable. Reconnect and save for offline use.</figcaption>');
     });
-    box.innerHTML = '<div class="stack" style="gap:12px">' + h + "</div>";
-    $$(".card",box).forEach((card,i)=>$("ol",card).insertAdjacentHTML("beforebegin",'<button class="btn sm" data-act="stepKnot" data-id="'+i+':0">Practice step by step</button>'));
+  }
+  function toolKnots(box) {
+    const n=C.knots.filter(k=>state.knots[k.id]).length;
+    box.innerHTML='<div class="knotIntro"><p>Six knots cover almost everything on a cruising boat. Use a metre of real rope, not a shoelace. A knot is learned when you can tie it behind your back.</p>'+
+      '<div class="row"><span class="lab num">'+n+' of '+C.knots.length+' learned</span><select aria-label="Jump to knot" id="findKnot"><option value="">Jump to knot</option>'+C.knots.map((k,i)=>'<option value="'+k.id+'">'+(i+1)+'. '+esc(k.t)+'</option>').join("")+'</select></div></div>'+
+      C.knots.map((k,i)=>'<article class="card knotCard" tabindex="-1" id="tie-'+k.id+'"><div class="knotInfo"><h3>'+esc(k.t)+'</h3><p>'+esc(k.use)+'</p></div>'+
+        knotPlate(k,i)+'<div class="knotInstructions"><button class="btn go" data-act="stepKnot" data-id="'+i+':0">Practice step by step</button>'+
+        '<ol>'+k.steps.map(s=>'<li>'+esc(s)+'</li>').join("")+'</ol><label><input type="checkbox" data-chg="knot" data-id="'+k.id+'"'+(state.knots[k.id]?' checked':'')+'> I can tie it without looking</label></div></article>').join("");
+    $$(".knotPlate",box).forEach(plate=>prepareKnot(plate));
+    $("#findKnot").onchange=e=>{
+      if(!e.target.value)return;
+      const target=$("#tie-"+e.target.value);
+      target.focus({preventScroll:true});target.scrollIntoView({block:"start"});
+      e.target.value="";
+    };
+    if(!window.KNOT_FIGS)loadGraphics().then(()=>{
+      if(ui.view==="practice"&&ui.tool==="knots"&&box.isConnected&&window.KNOT_FIGS)toolKnots(box);
+    });
   }
 
   /* fuel planner (power cats, or any boat motoring) */
@@ -1339,7 +1407,6 @@
     if (!window.FIGS && (view === "learn" || view === "practice")) loadGraphics().then(function () {
       if (ui.view !== view) return;
       if (view === "learn" && ui.lessonId && !ui.quiz) renderLearn();
-      else if (view === "practice" && ui.tool === "knots") renderPractice();
     });
   }
   function go(view) { if (location.hash === "#" + view) show(view); else location.hash = view; }
@@ -1477,9 +1544,23 @@
       t.textContent=line?"Simulator style":"Line drawing";
       t.setAttribute("aria-pressed",line);
     },
+    knotOriginal(t){
+      const plate=t.closest(".knotPlate"),original=plate.classList.toggle("lineMode");
+      $("image",plate).setAttribute("href","knots/"+(original?"":"helm-")+plate.dataset.knot+".webp");
+      t.textContent=original?"Illustrated":"Original";
+    },
+    knotFocus(t,id){
+      const plate=t.closest(".knotPlate"),svg=$("svg",plate);
+      const full=svg.getAttribute("viewBox")!==svg.dataset.full;
+      knotFrame(svg,full?svg.dataset.full:knotViews[plate.dataset.knot][id].join(" "));
+      t.textContent=full?"Step view":"Full picture";
+    },
     stepKnot(t,id){
-      const [i,k]=id.split(":").map(Number),knot=C.knots[i],fig=window.KNOT_FIGS?.[knot.id];
-      panel(knot.t+" · "+(k+1)+" of "+knot.steps.length,(fig?'<figure class="fig">'+fig.svg+'</figure>':'')+'<p>'+esc(knot.steps[k])+'</p><div class="row">'+(k?'<button class="btn" data-act="stepKnot" data-id="'+i+':'+(k-1)+'">Back</button>':'')+(k+1<knot.steps.length?'<button class="btn go" data-act="stepKnot" data-id="'+i+':'+(k+1)+'">Next step</button>':'<button class="btn go" data-act="dismiss">Finish</button>')+'</div>');
+      const [i,k]=id.split(":").map(Number),knot=C.knots[i];
+      panel(knot.t,knotPlate(knot,i,k)+'<p role="status">Step '+(k+1)+' of '+knot.steps.length+' · '+esc(knot.steps[k])+'</p><div class="row knotNav">'+(k?'<button class="btn" data-act="stepKnot" data-id="'+i+':'+(k-1)+'">Back</button>':'')+(k+1<knot.steps.length?'<button class="btn go" data-act="stepKnot" data-id="'+i+':'+(k+1)+'">Next step</button>':'<button class="btn go" data-act="dismiss">Finish</button>')+'</div>');
+      const plate=$("#panel .knotPlate");
+      if(plate)prepareKnot(plate,k);
+      $(".knotNav .go").focus({preventScroll:true});
     },
     sweep(){
       clearInterval(ui.sweep);

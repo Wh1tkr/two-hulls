@@ -50,6 +50,7 @@
     m10:speeding(88,44,48,1.12)+at(33,26,.62,ripples)
   };
   const scenes={
+    rope:'<image href="rope.webp" x="0" y="0" width="160" height="100"/>',
     m1l1:boat(80,50)+dot(50,34,6,"var(--rescue)",white,2)+dot(110,34,6,"var(--starLamp)",white,2),
     m1l2:at(80,52,1.19,sail),m1l3:at(53,49,1,gauge)+at(113,48,1,wrench),
     m1l4:boat(80,45,0,.88)+path("M42 77V90M118 77V90M42 84H118",gold,3),

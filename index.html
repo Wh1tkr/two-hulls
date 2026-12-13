@@ -635,6 +635,78 @@ h1[tabindex="-1"]:focus{outline:0}
   .checkDeck .plateHead{flex-wrap:wrap}.checkDeck .plateHead button{font-size:.78rem}
   .checkDeck .plateHead span{font-size:.68rem}
 }
+/* Practice tools use the illustrated course index and the same water as the helm. */
+#view-practice.view{max-width:1180px;gap:14px}
+.practiceTop .lab{color:var(--magenta);text-transform:uppercase;letter-spacing:.1em}
+.practiceRail{position:relative;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:9px;padding:3px;min-width:0}
+.practiceRail button{border:2px solid transparent;border-radius:12px;background:var(--navy);color:var(--white);padding:0;overflow:hidden;cursor:pointer;font:500 .91rem var(--body)}
+.practiceRail button>span:last-child{display:block;padding:7px 2px}
+.practiceRail .lessonArt{border-radius:0;height:68px;background-position:center}
+.practiceRail [data-id=knots] image{filter:drop-shadow(0 1px 2px var(--navy))}
+.practiceRail [data-id=lights] .lessonArt{background:var(--navy)}
+.practiceRail button[aria-pressed=true]{border-color:var(--lagoon);background:var(--foam);color:var(--navy);font-weight:650}
+.practiceRail button:hover{border-color:var(--lagoon)}
+#tool{min-width:0}
+#tool:not([data-practice=engines]){max-width:960px;width:100%;margin:auto}
+#dial,.sit:not(.night)>svg{--ink:var(--white);--ink2:var(--wash);--magenta:var(--safe);--line:var(--foam);--card:var(--glass);border-radius:14px;background:linear-gradient(rgba(8,38,53,.58),rgba(8,38,53,.34)),url(basin.webp) center/cover}
+#dial text,.sit svg text{paint-order:stroke fill;stroke:var(--navy);stroke-width:2px}
+#dial image,.sit image,#dial g line,.sit g line{filter:drop-shadow(0 1px 1px var(--navy))}
+.sit.night>svg{border-radius:14px}
+#tool .sit.checkDeck{padding:18px;gap:12px}
+#tool .sit.checkDeck>*{margin:0}
+#tool .sit.checkDeck>svg{margin:auto}
+#tool .script{background:var(--navy);color:var(--wash);border-left:5px solid var(--lagoon);border-radius:10px;padding:18px;overflow-wrap:anywhere}
+#tool[data-practice=fuel]>.card>.stack:first-child,#tool[data-practice=mayday]>.card>.stack:first-child{background:linear-gradient(90deg,var(--navy),rgba(8,38,53,.78)),url(basin.webp) center/cover;padding:18px;border-radius:12px;color:var(--white);--ink2:var(--wash)}
+#tool[data-practice=fuel] .stack h3,#tool[data-practice=mayday] .stack h3,.knotCard h3{font-size:1.6rem}
+.knotIntro{display:grid;gap:12px;margin-bottom:16px}.knotIntro .row{justify-content:space-between}
+#findKnot{min-height:44px;min-width:0;max-width:100%;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:9px;padding:6px}
+.knotCard{margin-bottom:18px;scroll-margin-top:84px;gap:16px}
+.knotInfo,.knotInstructions{display:flex;flex-direction:column;gap:12px;align-items:flex-start;min-width:0}
+.knotInstructions ol{display:grid;list-style:none;margin:0;padding:0;gap:12px;counter-reset:rope}
+.knotInstructions li{counter-increment:rope;display:grid;grid-template-columns:26px 1fr;gap:10px}
+.knotInstructions li:before{content:counter(rope);background:var(--navy);color:var(--foam);border-radius:50%;height:26px;display:grid;place-items:center;font-weight:600;font-size:.88rem}
+.knotInstructions label{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:550}
+.knotInstructions input{width:20px;height:20px;accent-color:var(--magenta)}
+.knotPlate{min-width:0;align-self:start;width:100%}
+.knotPlate figcaption a{display:block;color:var(--foam);margin-top:8px;font-size:.84rem}
+.knotPlate .photoDivider{stroke:var(--navy);stroke-width:4}
+.knotPlate:not(.lineMode) svg .sm{stroke:var(--safe)}
+.knotPlate:not(.lineMode) svg .fla{fill:var(--wood)}
+.knotPlate:not(.lineMode) svg .s2{stroke:var(--foam)}
+.knotPlate[data-knot=k2]:not(.zoom)>svg{max-height:68vh}
+#panelBody>.knotPlate:not(.zoom)>svg,#panelBody>.knotPlate .atlasStage:not(.magnified)>svg{width:min(100%,var(--frameWidth));margin:auto}
+#panelBody>.knotPlate .atlasStage.magnified>svg{min-width:0;width:min(180%,calc(2 * var(--frameWidth)));margin:auto}
+#panelBody>.knotPlate .atlasStage.magnified{max-height:46dvh}
+.knotNav{justify-content:space-between}.knotNav .go{margin-left:auto}
+@media(min-width:800px){
+  .knotCard.card{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto 1fr;gap:20px 26px}
+  .knotCard .knotPlate{grid-column:1;grid-row:1/3}
+  .knotInfo,.knotInstructions{grid-column:2}
+  #tool .sit.checkDeck,#tool .dial{display:grid;grid-template-columns:1fr 1fr;align-content:start;gap:14px 24px}
+  #tool .sit.checkDeck>svg,#tool .dial>svg{grid-column:1;grid-row:1/8;align-self:center;max-width:100%}
+  #tool .sit.checkDeck>:not(svg),#tool .dial>:not(svg){grid-column:2;min-width:0}
+}
+@media(max-width:959px){
+  #view-practice .practiceTop{display:flex;flex-direction:row;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px}
+  #view-practice .practiceTop .lab{display:none}
+  #view-practice .practiceTop h1{font-size:clamp(1.35rem,5.8vw,1.85rem)}
+  .practiceRail{display:flex;overflow-x:auto;scroll-snap-type:x proximity;gap:7px;scrollbar-width:thin}
+  .practiceRail button{flex:none;width:calc((100% - 14px)/3);scroll-snap-align:start;font-size:.8rem}
+  .practiceRail .lessonArt{height:46px}.practiceRail button>span:last-child{padding:5px 0}
+  #view-practice{gap:9px}
+  #tool .sit.checkDeck{padding:12px}
+  .knotCard.card{padding:12px}
+  .knotPlate .plateHead button{font-size:.78rem;padding-inline:5px}
+  #panel:has(.knotPlate) #panelBody{padding:10px}
+  #panel:has(.knotPlate) header{flex-wrap:nowrap;padding:9px 12px}
+  #panel:has(.knotPlate) h2{font-size:1.2rem}
+}
+@media(min-width:520px) and (max-width:959px){.practiceRail button{width:calc((100% - 28px)/5)}}
+@media(max-width:380px){
+  #view-practice .practiceTop h1{font-size:1.18rem}
+  .practiceRail button{font-size:.74rem}
+  .toolPicker{font-size:.78rem}
+}
 </style>
 </head>
 <body>
