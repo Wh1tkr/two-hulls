@@ -845,6 +845,7 @@
     cap: "Seen from above. Same two hulls, but the power cat has no mast or sails, a roof-top steering position, and much bigger engines.",
     svg: svg(210, "Sailing catamaran and power catamaran compared from above",
       G.water(210) +
+      '<rect class="comparisonKey" x="0" y="153" width="360" height="57"/>' +
       cat(90, 92, 0, 1.6, { boom: 0.15 }) + '<circle cx="90" cy="82" r="4" class="fm"/>' +
       tx(90, 24, "SAILING CAT", "tl", "middle") + tx(90, 168, "mast + sails", "ts", "middle") + tx(90, 181, "2 small engines", "ts", "middle") + tx(90, 194, "can sail home if engines fail", "ts cg", "middle") +
       pcat(270, 92, 0, 1.6) + tx(270, 24, "POWER CAT", "tl", "middle") + tx(270, 168, "no mast, flybridge on top", "ts", "middle") + tx(270, 181, "2 big engines", "ts", "middle") + tx(270, 194, "engines are the only way to move", "ts cp", "middle") +
