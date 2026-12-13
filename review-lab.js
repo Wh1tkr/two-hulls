@@ -104,8 +104,8 @@ window.createReviewLab = function (helpers) {
     }
   }
 
-  function ask(batch, i = 0, score = 0) {
-    if (i === batch.length) return open(score + " of " + i + " correct this round. Your check scores are unchanged.");
+  function ask(batch, i = 0, score = 0, firstAttempt = true) {
+    if (i === batch.length) return open(score + " of " + i + " correct on the first try this round. Your check scores are unchanged.");
     const { id, q, title, lesson, power } = bank.get(batch[i]);
     const before = load()[id];
     const route = n => checkRoute ? checkRoute("Missed questions", n, batch.length, power) : "";
@@ -138,8 +138,8 @@ window.createReviewLab = function (helpers) {
           (!ok ? '<button class="btn" data-retry>Try again</button>' : "") + '</div>' +
           (lesson ? (answerArt ? answerArt(lesson.id) : "") + '<button class="hit" data-act="jump" data-id="' +
             esc(lesson.id) + '">Read lesson · ' + esc(lesson.t) + '</button>' : "");
-        response.querySelector("[data-continue]").onclick = () => ask(batch, i + 1, score + Number(ok));
-        if (!ok) response.querySelector("[data-retry]").onclick = () => ask(batch, i, score);
+        response.querySelector("[data-continue]").onclick = () => ask(batch, i + 1, score + Number(firstAttempt && ok));
+        if (!ok) response.querySelector("[data-retry]").onclick = () => ask(batch, i, score, false);
         const feedback = response.querySelector(".fb");
         feedback.focus({ preventScroll: true });
         feedback.scrollIntoView({ block: "nearest" });

@@ -37,6 +37,12 @@
   }
   function natural(n) { return Number.isSafeInteger(n) && n >= 0; }
   function positiveNumber(n) { return typeof n === "number" && Number.isFinite(n) && n >= 0; }
+  function calendarDate(s) {
+    if (typeof s !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(s) || s.startsWith("0000")) return false;
+    // Date.parse rolls some impossible dates (e.g. 30 February) into the next month.
+    var date = new Date(s + "T00:00:00Z");
+    return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === s;
+  }
   function normalEntry(e) {
     if (!object(e) || !safeId(e.id)) return null;
     var item = { id: e.id };
@@ -84,8 +90,12 @@
   function normalize(o, errors) {
     var b = blank(); if (!object(o)) return b;
     function invalid() { if (errors) errors.invalid = true; }
+    if (o.v != null && o.v !== 1 && o.v !== 2) invalid();
+    if ("log" in o && !Array.isArray(o.log)) invalid();
+    if ("updatedAt" in o && !natural(o.updatedAt)) invalid();
+    ["t", "gone", "berthIds"].forEach(function (k) { if (k in o && !object(o[k])) invalid(); });
     Object.keys(tickIds).forEach(function (bag) {
-      var map = o[bag]; if (map == null) return;
+      var map = o[bag]; if (!(bag in o)) return;
       if (!object(map)) return invalid();
       Object.keys(map).forEach(function (id) {
         if (!tickIds[bag].has(id) || (map[id] !== 1 && map[id] !== true && map[id] !== false && map[id] !== 0)) return invalid();
@@ -93,7 +103,7 @@
       });
     });
     Object.keys(limits).forEach(function (bag) {
-      var map = o[bag]; if (map == null) return;
+      var map = o[bag]; if (!(bag in o)) return;
       if (!object(map)) return invalid();
       Object.keys(map).forEach(function (id) {
         if (!Object.prototype.hasOwnProperty.call(limits[bag], id) || !natural(map[id]) || map[id] > limits[bag][id]) return invalid();
@@ -115,6 +125,15 @@
     });
     if (Array.isArray(o.log)) o.log.forEach(function (e) {
       var item = normalEntry(e); if (!item) return invalid();
+      // Never silently turn a malformed pasted field into a deletion with a newer timestamp.
+      LOG_FIELDS.concat("editedAt").forEach(function (k) {
+        if (!(k in e) || k in item) return;
+        if (["passage", "overnight", "tidal", "seagoing"].includes(k) && (e[k] === false || e[k] === 0)) return;
+        invalid();
+      });
+      if ("ft" in e && (!object(e.ft) || Object.keys(e.ft).some(function (k) {
+        return !LOG_FIELDS.includes(k) || !natural(e.ft[k]);
+      }))) invalid();
       if (!b.gone[item.id]) b.log.push(item);
     });
     b.updatedAt = natural(o.updatedAt) ? o.updatedAt : 0;
@@ -171,7 +190,9 @@
       try {
         var data = JSON.parse(raw), errors = {};
         if (!object(data)) throw new Error("not a progress object");
-        result = merge(result, normalize(data, errors));
+        var recovered = normalize(data, errors);
+        if (!object(data.done) || !Array.isArray(data.log)) errors.invalid = true;
+        result = merge(result, recovered);
         if (errors.invalid) bad.push(key); // what could be read is kept; a raw copy is set aside
       } catch (e) { bad.push(key); }
     });
@@ -477,26 +498,40 @@
   function moduleFilms(m) {
     return m.lessons.map(l => filmChapters.findIndex(ch => ch.id === l.id)).filter(i => i >= 0);
   }
-  function stat(label, value) { return '<div><strong>' + value + '</strong><span>' + label + '</span></div>'; }
+  function taskDone(l, berths) {
+    return l.id === "m3l3" ? berths >= 20 : !!state.practical[l.id];
+  }
+  function trackChoice(id) {
+    return '<label class="trackChoice" for="'+id+'">Training track<select id="'+id+'" data-chg="track">'+
+      ["both","sail","power"].map(k=>'<option value="'+k+'" '+(k===(state.track||"both")?'selected':'')+'>'+({both:"Sail and power",sail:"Sail",power:"Power"})[k]+'</option>').join("")+'</select></label>';
+  }
+  function trainingStat(label, n, total, filter, action) {
+    return '<button data-act="academy" data-id="'+filter+'" aria-label="'+label+' '+n+' of '+total+'. '+action+'">'+
+      '<span>'+label+'</span><strong>'+n+' <small>/ '+total+'</small></strong><progress aria-hidden="true" max="'+total+'" value="'+n+'"></progress></button>';
+  }
   function renderHome() {
     const cur = currentPhaseIndex(), ci = Math.min(cur,5), ph = C.phases[ci], t = totals();
     const track = trackLessons(), total = track.length, done = lessonsDone();
     const last = readAid("last",""), saved = track.find(x=>x.l.id===last && !state.done[last]);
     const nl = saved || nextLesson(), passed = track.filter(x=>state.lq[x.l.id]>=2).length;
+    const tasks = track.filter(x=>taskDone(x.l,t.berths)).length;
     const step = phaseSteps(ph).find(x=>!state.steps[x[0]]);
-    var h = '<section class="horizon"><img src="photos/adriatic-v2.webp" alt="" fetchpriority="high"><div><h1>' + (last || done ? esc(ph.name) : 'Learn to skipper<br>a catamaran') + '</h1><p>From the islands of Dalmatia to the coast of Italy.</p>';
-    if (nl) h+='<button class="btn" data-act="'+(saved?'resume':'openLesson')+'" data-id="'+nl.l.id+'">'+(saved?'Resume lesson '+lessonNo(nl):done?'Continue training':'Start training')+' &nbsp; →</button>';
-    else h+='<a class="btn" href="#practice">Practice skills →</a>';
-    h+='<button class="btn sailNow" data-act="launch" data-id="engines">Open simulator</button>';
-    h+='</div></section><div class="deckstats">'+stat("Lessons reviewed",done+'<small> / '+total+'</small>')+stat("Checks passed",passed)+stat("Sea miles",fmt(t.nm))+stat("Days at sea",fmt(t.days))+'</div>';
-    h+='<div class="bridge"><section><div class="sectionhead"><h2>'+(saved?'Resume learning':'Your next lesson')+'</h2><button class="link" data-act="academy">All lessons →</button></div>';
-    if (nl) h+='<button class="coursepic" data-act="'+(saved?'resume':'openLesson')+'" data-id="'+nl.l.id+'"><img src="'+PHOTOS[nl.l.id].src+'" alt=""><span><small class="eyebrow">LESSON '+lessonNo(nl)+' &nbsp; / &nbsp; '+nl.l.mins+' MIN</small><b>'+esc(nl.l.t)+'</b><span>'+esc(nl.m.t)+'</span></span><i>→</i></button>';
-    else h+='<p>All track lessons reviewed. Revisit a knowledge check or practice a skill.</p>';
+    let h = '<section class="horizon"><img src="photos/adriatic-v2.webp" alt="" fetchpriority="high"><div><span class="eyebrow">ADRIATIC · CATAMARAN TRAINING</span>';
+    if(nl){
+      h+='<h1>'+(saved||done?esc(nl.l.t):'Learn to skipper<br>a catamaran')+'</h1><p>Lesson '+lessonNo(nl)+' · '+nl.l.mins+' min</p>'+
+        '<p>' + esc(saved||done?nl.m.t:nl.l.t) + '</p><div class="row"><button class="btn" data-act="'+(saved?'resume':'openLesson')+'" data-id="'+nl.l.id+'">'+(saved?'Resume lesson':done?'Continue training':'Start lesson')+' →</button>';
+    } else h+='<h1>All lessons reviewed</h1><p>Revisit a check or practise a skill.</p><div class="row"><a class="btn" href="#practice">Practice skills →</a>';
+    h+='<button class="btn sailNow" data-act="academy">All lessons</button></div></div></section>';
+    h+='<section class="trackProgress"><div class="sectionhead"><h2>Your progress</h2>'+trackChoice("homeTrack")+'</div><div class="deckstats">'+
+      trainingStat("Lessons reviewed",done,total,"read","Show lessons to review")+
+      trainingStat("Checks passed",passed,total,"check","Show lesson checks to pass")+
+      trainingStat("Tasks done",tasks,total,"task","Show practice tasks to do")+'</div></section>';
+    h+='<div class="bridge"><section><div class="sectionhead"><h2>Watch and practise</h2><a href="#practice">All drills →</a></div>';
     const films=nl ? moduleFilms(nl.m) : [];
     h+=videoSchool.button(films.find(i=>filmChapters[i].id===nl.l.id) ?? films[0] ?? 0);
     if(reviewLab.counts().total)h+='<div class="row recallRow">'+reviewLab.button()+'</div>';
-    h+='<div class="sectionhead"><h2>Quick practice</h2><a href="#practice">All drills →</a></div><div class="quickgrid">'+[["engines","m3l3","Berthing"],["lights","m4l5","Night lights"],state.track==="power"?["fuel","m10l2","Fuel planner"]:["sail","m2l3","Points of sail"]].map(x=>'<button data-act="launch" data-id="'+x[0]+'"><img src="photos/'+x[1]+'.webp" alt=""><span>'+x[2]+'</span></button>').join("")+'</div><div class="row"><button class="link" data-act="review" data-id="5">Five-question review</button><button class="link" data-act="flash">Flashcards</button></div></section>';
-    h+='<section><div class="sectionhead"><h2>Your voyage</h2><a href="#plan">Open plan →</a></div><div class="journey"><a href="#plan" class="chart">'+chartSvg(cur)+'</a><div><h3>'+esc(ph.name)+'</h3><p class="note">Stage '+(ci+1)+' of 6 · '+esc(ph.when)+'</p><p>'+(step?esc(step[1]):'Checklist complete')+'</p><label class="lab" for="homeTrack">Training track</label><select id="homeTrack" data-chg="track">'+["both","sail","power"].map(k=>'<option value="'+k+'" '+(k===(state.track||"both")?'selected':'')+'>'+({both:"Sail and power",sail:"Sail",power:"Power"})[k]+'</option>').join("")+'</select></div></div></section></div>';
+    h+='<div class="quickgrid">'+[["engines","m3l3","Berthing simulator"],["lights","m4l5","Night lights"],state.track==="power"?["fuel","m10l2","Fuel planner"]:["sail","m2l3","Points of sail"]].map(x=>'<button data-act="launch" data-id="'+x[0]+'"><img src="photos/'+x[1]+'.webp" alt=""><span>'+x[2]+'</span></button>').join("")+'</div><div class="row"><button class="link" data-act="review" data-id="5">Five-question review</button><button class="link" data-act="flash">Flashcards</button></div></section>';
+    h+='<section><div class="sectionhead"><h2>Your voyage</h2><a href="#plan">Open plan →</a></div><div class="journey"><a href="#plan" class="chart">'+chartSvg(cur)+'</a><div><h3>'+esc(ph.name)+'</h3><p class="note">Stage '+(ci+1)+' of 6 · '+esc(ph.when)+'</p><p>'+(step?esc(step[1]):'Checklist complete')+'</p><a class="seaTotals" href="#logbook">'+fmt(t.nm)+' sea miles · '+fmt(t.days)+(t.days===1?' day':' days')+' at sea →</a></div></div></section></div>';
     h+='<div class="row"><a href="#logbook">Open logbook</a><button class="link" data-act="library">Saved lessons</button><a href="#coach">Study coach</a></div>';
     if (OFFLINE_OK) h += '<section class="card offline" id="offlineCard"><h3>Use it at sea</h3><p class="note" id="offMsg" role="status">Checking what is saved on this device…</p><button class="btn sm" data-act="saveOffline" id="offBtn" hidden>Save for offline</button><p class="note">Videos stream online. Chapter transcripts and quick checks work offline.</p><p class="note">On iPhone, do this in the copy you open from your home screen: it keeps its own storage, separate from Safari.</p></section>';
     h += '<p class="note foot">This app teaches. It does not replace instruction on the water or the current rules.</p>';
@@ -506,16 +541,13 @@
     path.setAttribute("aria-label","Training stages. Open voyage plan");
     path.innerHTML=SHORT.map((label,i)=>'<span class="'+(i<cur?'past':i===cur?'present':'')+'"><b>'+(i<cur?'✓':i+1)+'</b>'+esc(label)+'</span>').join("");
     $(".journey").after(path);
-    const caption=$(".deckstats div");
-    caption.insertAdjacentHTML("beforeend",'<progress aria-label="Lessons reviewed" max="'+total+'" value="'+done+'"></progress>');
-    if(saved) $(".horizon p").textContent="Lesson "+lessonNo(saved)+" · "+saved.l.t+" · "+saved.l.mins+" min";
     if (OFFLINE_OK) offlineStatus();
   }
 
   /* ---------- offline (GitHub Pages copy only; sw.js does the caching) ---------- */
   var OFFLINE_OK = !window.claude && "serviceWorker" in navigator && "caches" in window &&
     (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1");
-  var MEDIA_CACHE = "th-media-v1", savingOffline = false;
+  var MEDIA_CACHE = "th-media-v1", savingOffline = false, setupFailed = false;
   function mediaUrls() {
     var urls = Object.keys(window.PHOTOS || {}).map(function (k) { return window.PHOTOS[k].src; });
     C.knots.forEach(function (k) {
@@ -531,6 +563,10 @@
     }).then(function (hits) {
       var have = hits.filter(Boolean).length, msg = $("#offMsg"), btn = $("#offBtn");
       if (!msg || savingOffline) return;
+      if (setupFailed && !navigator.serviceWorker.controller) {
+        msg.textContent = "Offline setup failed. Reopen the app with a connection to try again.";
+        btn.hidden = true; return;
+      }
       var ready = have === urls.length && navigator.serviceWorker.controller;
       if (have === urls.length && !ready) { msg.textContent = "Finishing setup for offline use…"; btn.hidden = true; return; }
       msg.textContent = ready ? "Ready offline. Every lesson, photo and diagram is saved on this device." :
@@ -792,30 +828,60 @@
       h+='</div>';
       v.innerHTML = h; glossify($(".body",v)); study(v,f); return;
     }
-    const next=nextLesson();
-    const onTrack=new Set(trackLessons().map(f=>f.m.id));
+    const track=trackLessons(), onTrack=new Set(track.map(f=>f.m.id));
     const harbour=filmChapters.map((ch,i)=>ch.movie==="harbour-skills"?videoSchool.button(i):"").join("");
-    let out='<div class="schoolHead"><div><h1>Learn to skipper</h1><p>'+onTrack.size+' modules on your track · '+lessonsDone()+' of '+trackLessons().length+' lessons reviewed</p></div>'+
-      '<div class="row">'+(filmChapters.length?'<button class="btn go" data-act="watchFilm" data-id="0" aria-haspopup="dialog">Watch video lessons · '+filmChapters.length+' chapters</button>':'')+
-      '<button class="btn" data-act="atlas">Browse lesson graphics →</button></div></div>'+
-      (harbour?'<section class="stack"><h2>Harbour skills</h2><div class="grid2" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr))">'+harbour+'</div></section>':'')+
-      '<div class="tools schoolTools"><button class="btn sm" data-act="lookup">Search</button><button class="btn sm" data-act="words">Glossary</button><button class="btn sm" data-act="library">Saved lessons</button><button class="btn sm" data-act="review" data-id="15">Practice exam</button><button class="btn sm" data-act="flash">Flashcards</button></div>';
+    const studyTools='<div class="tools schoolTools"><button class="btn sm" data-act="lookup">Search everything</button><button class="btn sm" data-act="words">Glossary</button><button class="btn sm" data-act="library">Saved lessons</button><button class="btn sm" data-act="review" data-id="15">Practice exam</button><button class="btn sm" data-act="flash">Flashcards</button>'+reviewLab.button()+'</div>';
+    let out='<div class="schoolHead"><div><h1>Lessons</h1><p>'+onTrack.size+' modules · '+lessonsDone()+' of '+track.length+' lessons reviewed</p></div>'+trackChoice("learnTrack")+'</div>'+
+      '<div class="libraryTools"><div class="row">'+(filmChapters.length?'<button class="btn go" data-act="watchFilm" data-id="0" aria-haspopup="dialog">Video lessons · '+filmChapters.length+' chapters</button>':'')+
+      '<button class="btn" data-act="atlas">Lesson graphics</button></div>'+
+      (harbour?'<details class="harbour"><summary>Harbour skills demos</summary><div class="grid2">'+harbour+'</div></details>':'')+'<details class="studyMenu"><summary>Study tools</summary>'+studyTools+'</details></div>'+
+      '<div class="courseFilters"><label class="field">Search lessons<input type="search" id="lessonQuery" placeholder="Try wind, knots or 3.1" value="'+esc(ui.lessonQuery||"")+'"></label>'+
+      '<label class="field">Show<select id="lessonFilter"><option value="">My track</option><option value="read">To review</option><option value="check">Checks to pass</option><option value="task">Tasks to do</option><option value="all">All tracks</option></select></label></div>'+
+      '<div class="sectionhead"><span id="matchCount" class="note" role="status"></span><button class="link" data-act="resetLessons" hidden>Clear filters</button></div>'+
+      '<div class="stack" id="moduleList"></div>';
+    v.innerHTML = out;
+    $("#lessonFilter").value = ui.lessonFilter || "";
+    updateModules();
+  }
+
+  function updateModules() {
+    const next=nextLesson(), onTrack=new Set(trackLessons().map(f=>f.m.id)), berths=totals().berths;
+    ui.lessonQuery=$("#lessonQuery").value;
+    const query=ui.lessonQuery.trim().toLowerCase(), filter=ui.lessonFilter=$("#lessonFilter").value;
+    const filtered=!!query || (!!filter && filter!=="all");
+    const selected=(filter==="all"||onTrack.has(ui.moduleId))&&ui.moduleId || next?.m.id;
+    let out="", count=0;
     C.modules.forEach(function (m) {
+      if (filter!=="all"&&!onTrack.has(m.id)) return;
+      const matches=m.lessons.filter(l=>{
+        if (filter==="read"&&state.done[l.id] || filter==="check"&&state.lq[l.id]>=2 || filter==="task"&&taskDone(l,berths)) return false;
+        return !query || [m.t,l.t,lessonNo({m,l}),l.body.join(" "),l.drill].join(" ").replace(/<[^>]+>/g,"").toLowerCase().includes(query);
+      });
+      if(!matches.length)return;
+      count+=matches.length;
       var d = m.lessons.filter(function (l) { return state.done[l.id]; }).length, sc = state.quiz[m.id];
-      var open = ui.moduleId === m.id || (!ui.moduleId && next?.m === m);
+      var open = filtered || selected===m.id;
       out+='<details class="mod courseModule" data-mod="'+m.id+'"'+(open?" open":"")+'><summary>'+
         window.learnArt(m.id)+'<div class="moduleInfo"><h2><span class="moduleNo">Module '+m.n+(onTrack.has(m.id)?"":" · Optional")+' </span>'+esc(m.t)+'</h2>'+
         '<span class="sub">'+esc(m.sub)+'</span><div class="moduleStats"><span class="segments" aria-hidden="true">'+m.lessons.map(l=>'<i class="'+(state.done[l.id]?"done":"")+'"></i>').join("")+'</span>'+
         '<span>'+d+'/'+m.lessons.length+' reviewed</span>'+(sc!=null?'<span>Check '+esc(sc)+'/'+m.quiz.length+(quizPassed(m)?" · Passed":"")+'</span>':"")+'</div></div><span class="fold" aria-hidden="true"></span></summary><div class="in"><ul class="les">';
-      m.lessons.forEach(function(l,i){
-        const up=next?.l===l;
-        out+='<li><button data-act="openLesson" data-id="'+l.id+'">'+window.learnArt(l.id)+'<span class="t"><small>'+m.n+'.'+(i+1)+(up?' · Up next':state.done[l.id]?' · Reviewed':'')+'</small>'+esc(l.t)+'</span><span class="m num">'+l.mins+' min'+(state.lq[l.id]!=null?'<small>Check '+esc(state.lq[l.id])+'/3</small>':'')+'</span></button></li>';
+      matches.forEach(l=>{
+        const score=state.lq[l.id], read=state.done[l.id];
+        out+='<li><button data-act="openLesson" data-id="'+l.id+'">'+window.learnArt(l.id)+'<span class="t"><small>'+lessonNo({m,l})+(next?.l===l?' · Up next':read?' · Reviewed':' · To review')+'</small>'+esc(l.t)+
+          '<span class="outcomes">'+(score==null?'No check yet':(score>=2?'Passed ':'Retry ')+score+'/3')+' · '+(taskDone(l,berths)?'Task done':'Task pending')+'</span></span><span class="m num">'+l.mins+' min</span></button></li>';
       });
-      out+='</ul>'+moduleFilms(m).map(videoSchool.button).join("")+'<p class="note">Each lesson includes a practice task, a scenario and three questions. Score 80% to pass the module check.</p>';
+      out+='</ul>';
+      if(filtered) {
+        out+='</div></details>';
+        return;
+      }
+      out+=moduleFilms(m).map(videoSchool.button).join("")+'<p class="note">Each lesson includes a practice task, a scenario and three questions. Score 80% to pass the module check.</p>';
       out += '<div class="row"><button class="btn sm' + (d === m.lessons.length && !quizPassed(m) ? " go" : "") + '" data-act="startQuiz" data-id="' + m.id + '">' + (sc == null ? "Take the check" : "Retake the check") + "</button>" + (sc != null ? '<span class="note num">Best score ' + esc(sc) + "/" + m.quiz.length + (quizPassed(m) ? ", passed" : ", not yet a pass") + "</span>" : "") + "</div></div></details>";
     });
-    v.innerHTML = out;
-    $(".schoolTools",v).insertAdjacentHTML("beforeend",reviewLab.button());
+    $("#moduleList").innerHTML=out;
+    const empty = query ? "No matching lessons" : ({read:"All track lessons reviewed", check:"All lesson checks passed", task:"All practice tasks done"})[filter];
+    $("#matchCount").textContent=count ? count+(count===1?" lesson":" lessons")+(filter==="all"?" across all tracks":" on your track") : empty;
+    $('[data-act="resetLessons"]').hidden=!query&&!filter;
   }
 
   function renderQuiz(v) {
@@ -1400,7 +1466,7 @@
       h += '<div class="entry"><div class="logTitle">'+entryArt(e.boat)+'<div><b>' + esc(e.route || "Day sail") + '</b> <span class="pill' + (e.role === "skipper" ? " sk" : "") + '">' + (e.role === "skipper" ? "Skipper" : e.role === "shared" ? "Shared command" : "Crew") + "</span></div></div>" + '<div class="row acts"><button class="link tap" data-act="editLog" data-id="' + esc(e.id) + '">Edit</button><button class="link tap' + (ui.pendingDel === e.id ? " danger" : "") + '" data-act="delLog" data-id="' + esc(e.id) + '">' + (ui.pendingDel === e.id ? "Tap again to delete" : "Delete") + '</button></div><div class="meta num">' + esc(e.date) + " · " + fmt(num(e.nm)) + " nm · " + fmt(num(e.days)) + (num(e.days) === 1 ? " day" : " days") + (num(e.night) ? " · " + fmt(num(e.night)) + " night hrs" : "") + " · " + esc(e.boat || "") + (e.passage ? " · passage" : "") + (e.berths ? " · " + fmt(e.berths) + " stern-to berths" : "") + (e.note ? "<br>" + esc(e.note) : "") + "</div></div>";
     });
     h += "</div>";
-    h += '<div class="card"><h2>Move your progress</h2><p class="note">Progress saves in the browser you use. To carry it between your phone, your laptop, the GitHub copy and the Claude copy, copy the code here and load it on the other one. Loading combines the two: nothing already on this device is lost.</p><div class="row"><button class="btn sm" data-act="copyProgress">Copy progress code</button><span class="note" id="cpMsg" role="status"></span></div><div class="field"><label class="lab" for="impIn">Paste a progress code</label><textarea id="impIn" rows="3" spellcheck="false" autocomplete="off"></textarea></div><div class="row"><button class="btn sm" data-act="importProgress">Load and combine</button><span class="note" id="impMsg" role="alert"></span></div></div>';
+    h += '<div class="card"><h2>Move your progress</h2><p class="note">Copy the code to your other device to combine course progress and logbook entries. The best scores stay. Newer edits and unticked items apply, and deleted trips stay deleted.</p><p class="note">Keep the code private. It includes trip routes and notes. Lesson notes, bookmarks, drafts, review schedules and vessel profiles stay on this device.</p><div class="row"><button class="btn sm" data-act="copyProgress">Copy progress code</button><span class="note" id="cpMsg" role="status"></span></div><div class="field"><label class="lab" for="impIn">Paste a progress code</label><textarea id="impIn" rows="3" spellcheck="false" autocomplete="off"></textarea></div><div class="row"><button class="btn sm" data-act="importProgress">Load and combine</button><span class="note" id="impMsg" role="alert"></span></div></div>';
     $("#view-logbook").innerHTML = h;
     setupLog(editing);
     if (editing) {
@@ -1575,6 +1641,7 @@
   window.addEventListener("pagehide",position);
   document.addEventListener("input",e=>{
     const t=e.target;
+    if(t.id==="lessonQuery") updateModules();
     if(t.id==="query") results();
     if(t.id==="personalNote")updateNotebook({note:t.value});
     if(t.id==="scaleFigure")$("#panel .zoom>*").style.width=t.value+"%";
@@ -1586,7 +1653,8 @@
   function setupLog(editing){
     const root=$("#view-logbook"),form=$("#logForm");
     const [sail,power]=$$("#view-logbook>.card");
-    const profiles=readAid("vessels",[]);
+    const storedProfiles=readAid("vessels",[]);
+    const profiles=Array.isArray(storedProfiles) ? storedProfiles.filter(boat=>object(boat) && typeof boat.name==="string") : [];
     const profilesBox=document.createElement("details");
     profilesBox.innerHTML='<summary>Vessel profiles on this device</summary><div class="stack"><p class="note">Save the selected boat type and lengths for future trips. Check each trip’s qualification evidence separately.</p><div class="tools" id="boats"></div><label>Vessel name <input id="boatName" maxlength="60"></label><button class="btn sm" type="button" id="keepBoat">Save vessel profile</button><span role="status" id="boatStatus"></span></div>';
     $("h2",form).after(profilesBox);
@@ -1611,11 +1679,11 @@
     form.insertAdjacentHTML("beforebegin",'<div class="tools"><button class="btn go" data-act="addTrip">Add trip</button><button class="btn" data-act="printLog">Print log</button><button class="btn" data-act="exportTrips">Export trips</button></div>');
     if(!editing){
       const draft=readAid("draft",null);
-      if(draft) {
+      if(object(draft)) {
         $$("input,textarea,select",form).forEach(x=>{if(x.id in draft)x[x.type==="checkbox"?"checked":"value"]=draft[x.id];});
         form.insertAdjacentHTML("afterbegin",'<div class="row">Draft on this device <button type="button" class="link" data-act="discard">Discard draft</button></div>');
       }
-      form.hidden=!draft;
+      form.hidden=!object(draft);
     }
     const entries=qual.nextElementSibling;
     if(entries) qual.before(entries);
@@ -1709,7 +1777,8 @@
     stopSweep(){clearInterval(ui.sweep);},
     theme(){const dark=(document.documentElement.dataset.theme|| (matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"))==="dark";document.documentElement.dataset.theme=dark?"light":"dark";remember("theme",document.documentElement.dataset.theme);},
     dismiss(){ $("#panel").close(); },
-    academy(){ui.lessonId=null;ui.quiz=null;ui.words=false;go("learn");},
+    resetLessons(){$("#lessonQuery").value=$("#lessonFilter").value="";updateModules();$("#lessonQuery").focus();},
+    academy(t,id){ui.lessonQuery="";ui.lessonFilter=id||"";ui.lessonId=null;ui.quiz=null;ui.words=false;go("learn");},
     launch(t,id){
       ui.fromLesson=ui.view==="learn"&&ui.lessonId&&!ui.words&&!ui.quiz?ui.lessonId:null;
       if(ui.fromLesson){
@@ -1771,7 +1840,7 @@
     review(t,id){
       const ranked=trackLessons().map(f=>{
         const a=localLesson(f.l.id);
-        const weight=(a.retry?8:0)+(a.confidence==="low"?4:0)+(state.lq[f.l.id]<2?3:0)+(state.done[f.l.id]?1:0);
+        const weight=(a.retry?8:0)+(a.confidence==="low"?4:0)+((state.lq[f.l.id]??0)<2?3:0)+(state.done[f.l.id]?1:0);
         return {f,weight};
       });
       const bank=ranked.flatMap(({f,weight})=>LESSON_QUIZ[f.l.id].map(q=>({f,q,weight})));
@@ -1802,7 +1871,22 @@
       ui.lessonId=id;ui.quiz=null;ui.words=false;ui.moduleId=f.m.id;
       if(ui.view==="learn")show("learn");else go("learn");
     },
-    closeLesson: function () { position();window.speechSynthesis?.cancel();ui.lessonId = null; renderLearn(); window.scrollTo(0, 0); },
+    closeLesson(){
+      position();
+      window.speechSynthesis?.cancel();
+      const id=ui.lessonId;
+      ui.lessonId=null;
+      renderLearn();
+      const back=$('#moduleList [data-id="'+id+'"]');
+      if(back){
+        back.closest("details").open=true;
+        back.focus({preventScroll:true});
+        back.scrollIntoView({block:"center"});
+      }else{
+        window.scrollTo(0,0);
+        $("#lessonQuery").focus({preventScroll:true});
+      }
+    },
     section(t,id){
       const el=document.getElementById(id);if(!el)return;
       el.tabIndex=-1;el.focus({preventScroll:true});el.scrollIntoView({block:"start"});
@@ -1908,11 +1992,19 @@
     },
     importProgress: function () {
       var raw = ($("#impIn").value || "").trim(), msg = $("#impMsg"), data;
+      if ($("#logForm").dataset.dirty || ui.editLog) {
+        msg.textContent = "Finish the trip you’re editing first, then paste the code again."; return;
+      }
       try { data = JSON.parse(raw); } catch (e) { data = null; }
       if (!data || typeof data !== "object" || !object(data.done) || !Array.isArray(data.log) || (data.v != null && data.v !== 1 && data.v !== 2)) { msg.textContent = "That is not a progress code. Copy it again from the other device."; return; }
       var errors = {}; data = normalize(data, errors);
-      if (errors.invalid) { msg.textContent = "Invalid progress code. Check that the scores and course IDs match this course."; return; }
-      var future = data.log.filter(function (e) { return e.date != null && (!/^\d{4}-\d{2}-\d{2}$/.test(e.date) || isNaN(Date.parse(e.date)) || e.date > localDate()); });
+      // These values survive normalization intact. Reject inconsistent imports without repeatedly
+      // archiving an otherwise readable local trip that the owner can correct in the form.
+      if (errors.invalid || data.log.some(function (item) {
+        return (item.qualDays || 0) > (item.days || 0) || (item.lwl && item.loa && item.lwl > item.loa) ||
+          Object.values(item.ft || {}).some(function (time) { return time > (item.editedAt || 0); });
+      })) { msg.textContent = "Invalid progress code. Check the trip details, scores and course IDs. Nothing was imported."; return; }
+      var future = data.log.filter(function (e) { return e.date != null && (!calendarDate(e.date) || e.date > localDate()); });
       if (future.length) { msg.textContent = "This code has " + future.length + (future.length === 1 ? " trip" : " trips") + " with a future or unreadable date. Fix the date on the other device, then copy the code again."; return; }
       var before = lessonsDone(), logs = state.log.length;
       state = merge(state, data); touch(); $("#impIn").value = "";
@@ -1928,10 +2020,11 @@
     var fn = actions[t.dataset.act]; if (fn) { e.preventDefault(); fn(t, t.dataset.id); }
   });
   document.addEventListener("change", function (e) {
+    if(e.target.id==="lessonFilter") return updateModules();
     var t = e.target, k = t.dataset && t.dataset.chg; if (!k) return;
     if (k === "track") {
       state.track = t.value; state.t.track = Math.max(Date.now(), (state.t.track || 0) + 1);
-      ui.openPhase = {}; touch(); $("select[data-chg=track]",$("#view-"+ui.view)).focus(); return;
+      ui.openPhase = {}; if(ui.lessonFilter==="all")ui.lessonFilter=""; touch(); $("select[data-chg=track]",$("#view-"+ui.view)).focus(); return;
     }
     var bagName = { step: "steps", knot: "knots", practical: "practical" }[k];
     if (!bagName) return;
@@ -1955,13 +2048,13 @@
   document.addEventListener("toggle", function (e) {
     var d = e.target; if (!d.dataset) return;
     if (d.dataset.phase) ui.openPhase[d.dataset.phase] = d.open;
-    else if (d.dataset.mod && d.open) ui.moduleId = d.dataset.mod;
+    else if (d.dataset.mod && d.open && d.isConnected && !ui.lessonQuery && (!ui.lessonFilter||ui.lessonFilter==="all")) ui.moduleId = d.dataset.mod;
   }, true);
   document.addEventListener("submit", function (e) {
     e.preventDefault();
     if (e.target.id === "askForm") return sendCoach($("#askIn").value);
     if (e.target.id !== "logForm") return;
-    var err = $("#lgErr"), date = $("#lgDate").value || localDate();
+    var err = $("#lgErr"), date = $("#lgDate").value;
     var inputs = ["lgNm","lgDays","lgNight","lgBerths","lgLwl","lgLoa","lgQualDays","lgPlanned"];
     function invalid(id,message){const field=$("#"+id);if(field.closest("details"))field.closest("details").open=true;err.textContent=message;field.setAttribute("aria-describedby","lgErr");field.focus();field.setCustomValidity(message);field.reportValidity();field.setCustomValidity("");}
     const bad=inputs.find(id=>!$("#"+id).validity.valid);
@@ -1971,6 +2064,7 @@
     var nm = num($("#lgNm").value), days = num($("#lgDays").value), berths = num($("#lgBerths").value);
     if (!nm && !days && !berths) { err.textContent = "Enter miles, days or berths for this entry."; return; }
     var qualDays = num($("#lgQualDays").value), lwl = num($("#lgLwl").value), loa = num($("#lgLoa").value);
+    if (!calendarDate(date)) return invalid("lgDate", "Enter a valid trip date.");
     if (date > localDate() || qualDays > days || (lwl && loa && lwl > loa)) {
       if(date>localDate())return invalid("lgDate","Use a past or current date.");
       if(qualDays>days)return invalid("lgQualDays","Qualifying days cannot exceed days aboard.");
@@ -2028,8 +2122,25 @@
   if(location.hash==="#learn" && findLesson(readAid("last","")) && readAid("inLesson",false)){ui.lessonId=ui.restore=readAid("last","");}
   show(location.hash.slice(1)||"home",true);
   if (OFFLINE_OK) navigator.serviceWorker.addEventListener("controllerchange", function () { if (ui.view === "home") offlineStatus(); });
-  if (OFFLINE_OK) navigator.serviceWorker.register("sw.js").then(function () { return navigator.serviceWorker.ready; }).then(function () { if (ui.view === "home") offlineStatus(); }).catch(function () {});
+  if (OFFLINE_OK) {
+    // A registration can succeed even if a missing asset subsequently prevents installation.
+    function setupError() {
+      setupFailed = true;
+      if (ui.view === "home") offlineStatus();
+    }
+    navigator.serviceWorker.register("sw.js").then(function (registration) {
+      function watchInstall() {
+        var worker = registration.installing;
+        if (worker) worker.addEventListener("statechange", function () {
+          if (worker.state === "redundant" && !registration.active) setupError();
+        });
+      }
+      registration.addEventListener("updatefound", watchInstall);
+      watchInstall();
+      if (!registration.installing && !registration.waiting && !registration.active) setupError();
+    }).catch(setupError);
+  }
   setTimeout(loadGraphics, 1500);
-  if (startedDamaged) setSync(false, "Part of your saved progress on this device was damaged. Everything readable loaded, and a copy of the damaged save was set aside.");
+  if (startedDamaged) setSync(false, "Part of your saved progress on this device was damaged. Everything readable loaded. The original is kept separately when progress next saves.");
   initCloud();
 })();
