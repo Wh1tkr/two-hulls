@@ -7,11 +7,17 @@ A training app for a beginner preparing to skipper a sailing or power catamaran 
 ## What's in it
 
 - **Plan:** a schematic chart of the voyage from Split to Vieste, and six waypoints from ground school (winter 2026) to owning the boat (2029), with checklists and logbook targets for each. Choose Sail, Power, or Both. Track-specific checklists and the next recommended lesson follow that choice.
-- **Home:** opens on every visit, with your next lesson, where you are on the six-waypoint voyage, and a door to each section. Add it to your phone's home screen and it opens full-screen like an app.
+- **Home:** your training dashboard, current voyage stage, next lesson, review and quick drills. Valid section links open directly. The new Adriatic cover is an AI-generated illustration, not a navigation reference.
 - **Learn:** 51 short lessons in 10 modules (module 10 covers power catamarans), written for complete beginners, with tap-to-explain words, a Words A–Z page, a realistic photo opening every lesson, 119 diagrams (at least two per lesson), a 3-question check after every lesson, and a longer check after every module. Reviewing a lesson, passing its knowledge check, and completing the practical task are recorded separately.
 - **Practice:** twin-engine berthing simulator, points of sail, who gives way, lights at night, six illustrated knots, a fuel planner using the usable fuel aboard, and a Mayday script builder.
 - **Logbook:** general sea time, real stern-to berths, and documented qualifying experience for sail and power. The sail tracker checks boat and passage details. The motor tracker shows experience toward the Coastal Skipper Motor course.
 - **Coach:** a Claude tutor that knows your progress. It works only in the Claude copy: https://claude.ai/artifact/8zSeJrRqtMFdF4WdGQrubH
+
+**Study tools:** search across lessons, loaded diagram captions, drills and glossary definitions. Enlarge a figure or explore the first lesson's interactive boat. Five-question reviews and 15-question practice exams prioritize weak topics without changing formal scores. Narration depends on the device's speech support.
+
+**Simulator:** choose a scenario, use the buttons or throttle sliders, and replay the most recent two minutes of a session. Replay never increments the berth counter. This is a schematic practice model, not a validated simulation of a specific hull.
+
+**This device only:** notes, bookmarks, confidence, reading position, review preferences, vessel presets, new-trip drafts and theme use separate browser storage. These are not included in progress transfer or cloud sync. The trip JSON export is a separate report, not a progress transfer code.
 
 **Offline:** on the GitHub copy, tap **Save for offline** on Home once (on iPhone, inside the copy opened from your home screen). After that the lessons, photos and drills open without signal.
 

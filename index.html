@@ -237,18 +237,7 @@ input[type=range]{width:100%;accent-color:var(--magenta)}
 .tabs a{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 2px 9px;text-decoration:none;color:var(--ink2);font:600 .8rem var(--label);letter-spacing:.02em;border-top:2px solid transparent;margin-top:-1px}
 .tabs a svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 .tabs a.on{color:var(--magenta);border-top-color:var(--magenta)}
-/* home screen: the aerial photo is the one bold move; everything below stays quiet */
-#view-home{gap:26px}
-.hero{position:relative;width:100vw;margin:-18px 0 0 calc(50% - 50vw);height:min(76svh,600px);min-height:440px;overflow:hidden;background:#0f5560;color:#fff}
-.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%}
-.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(4,24,36,.35) 0%,rgba(4,24,36,0) 22%,rgba(4,24,36,.12) 42%,rgba(4,24,36,.62) 68%,rgba(4,24,36,.86) 100%)}
-.hero-in{position:absolute;z-index:1;left:0;right:0;bottom:62px;max-width:720px;margin:0 auto;padding:0 20px}
-.mast{font:italic 500 clamp(3.6rem,17vw,6.2rem)/.86 var(--display);letter-spacing:-.035em;color:#fff;text-shadow:0 2px 24px rgba(0,20,30,.35)}
-.hero-in p{margin-top:14px;font:500 1.08rem/1.45 var(--body);max-width:29ch;color:#fff;text-wrap:pretty;text-shadow:0 1px 3px rgba(4,24,36,.75),0 0 18px rgba(4,24,36,.55)}
-@media (prefers-reduced-motion:no-preference){.hero img{animation:drift 2.2s cubic-bezier(.2,.7,.2,1) both}.mast,.hero-in p{animation:rise .9s .25s cubic-bezier(.2,.7,.2,1) both}.hero-in p{animation-delay:.4s}@keyframes drift{from{transform:scale(1.08)}to{transform:none}}@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}}
-.next{position:relative;z-index:2;margin-top:-66px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 18px 16px;display:flex;flex-direction:column;gap:8px;box-shadow:0 14px 34px rgba(4,24,36,.16)}
-.next .k{font:600 .9rem var(--label);color:var(--magenta);letter-spacing:.01em}
-.next h2{font-size:1.65rem}
+@media(prefers-reduced-motion:no-preference){.horizon img{animation:arrive 2s ease-out both}@keyframes arrive{from{transform:scale(1.035)}to{transform:scale(1)}}}
 .btn.big{justify-content:center;padding:13px 16px;font-size:1.02rem;border-radius:8px;margin-top:6px}
 .meter{height:5px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:8px}
 .meter i{display:block;height:100%;background:var(--magenta);border-radius:3px}
@@ -308,13 +297,137 @@ input[type=range]{width:100%;accent-color:var(--magenta)}
 :root{--mark-backing:#e8e9df;--mark-black:#1d1d1b}
 .mark-inset{fill:var(--mark-backing)}
 .day-shape{fill:var(--mark-black)}
+/* Adriatic visual system */
+:root{--magenta:#006e70;--paper:#f5f7f5;--card:#fff;--shoal:#dcebed;--ink:#0b293a;--ink2:#466171;--line:#d3dfdf;--navy:#082635;--foam:#81efdc;--white:#fff;--sea:#0b6373;--lagoon:#26b7aa;--wood:#e2c599;--glass:#153849;--safe:#ffdc86;--wash:#beeae1}
+:root[data-theme="dark"]{--magenta:#65e4d2;--on-magenta:#082635;--line:#314958;--ink2:#b6cbd1}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--magenta:#65e4d2;--on-magenta:#082635;--line:#314958;--ink2:#b6cbd1}}
+html{scroll-padding-top:84px;accent-color:var(--magenta);scrollbar-color:var(--ink2) var(--paper)}
+::selection{background:var(--magenta);color:var(--on-magenta)}
+body.on-home .top,.top{display:block;background:var(--card)}
+.top .in,main{max-width:1340px;padding-inline:clamp(14px,3vw,48px)}
+.top .in{gap:14px;padding-block:9px}
+.brand,.utility{display:flex;align-items:center;gap:7px;white-space:nowrap}
+.brand{margin-right:auto;font-size:1.7rem}.brand svg{color:var(--magenta)}
+.utility,.quickgrid button,.coursepic,.hit{border:0;background:none;cursor:pointer;text-decoration:none;padding:0;color:inherit}
+.utility{min-height:42px;font-size:.93rem;font-weight:600;padding-inline:5px}
+.utility:hover,.hit:hover,.quickgrid button:hover{color:var(--magenta)}
+main{padding-top:24px}.view:not(#view-home){max-width:940px;margin:auto}
+.view:not(#view-home)>:first-child h1,.lesson h1{font-size:clamp(2rem,4vw,3.3rem)}
+#view-home{gap:22px}.card,.fig,.mod,.chart,.btn{border-radius:12px}.card{padding:clamp(14px,2vw,24px)}
+.horizon{position:relative;isolation:isolate;overflow:hidden;border-radius:18px;background:var(--navy);color:var(--white);padding:clamp(24px,3.4vw,52px)}
+.horizon img,.horizon:before{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:65% 55%;z-index:-2}
+.horizon:before{content:"";background:linear-gradient(90deg,var(--navy),transparent 86%);z-index:-1}
+.horizon h1{font-size:clamp(2.5rem,4.6vw,4.5rem);line-height:1;margin:17px 0 10px}
+.eyebrow{font:600 .81rem var(--body);letter-spacing:.11em;color:var(--magenta)}
+.horizon .eyebrow{color:var(--foam)}.horizon p{font-size:1.1rem}
+.horizon .btn{margin-top:24px;background:var(--foam);color:var(--navy);border:0;padding:13px 22px;font-weight:600}
+.horizon .btn:hover{background:var(--white)}
+.deckstats{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--line);padding:0 0 22px}
+.deckstats div{display:grid;gap:2px;padding-inline:clamp(12px,3vw,46px);border-left:1px solid var(--line)}
+.deckstats div:first-child{border:none;padding-left:4px}.deckstats strong{font:600 1.95rem/1.1 var(--body);font-variant-numeric:tabular-nums}
+.deckstats small,.deckstats span{font-size:.94rem;color:var(--ink2)}
+.bridge{display:grid;grid-template-columns:1.22fr 1fr;gap:34px}
+.bridge section{min-width:0;display:flex;flex-direction:column;gap:15px}
+.sectionhead{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.sectionhead h2{font-size:1.85rem}.sectionhead a,.sectionhead button,.bridge .link{font:600 .95rem var(--body);color:var(--magenta);text-decoration:none}
+.coursepic{display:flex;text-align:left;align-items:center;gap:20px;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:10px}
+.coursepic img{width:35%;object-fit:cover;align-self:stretch;min-height:147px}
+.coursepic b{display:block;font:italic 500 1.65rem/1.1 var(--display);margin:8px 0}
+.coursepic i{margin-left:auto;padding-right:16px;font-size:1.5rem;color:var(--magenta)}
+.quickgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.quickgrid button{text-align:left;font-weight:600}.quickgrid img{width:100%;aspect-ratio:1.64;object-fit:cover;border-radius:10px;display:block;margin-bottom:7px}
+.journey{display:grid;grid-template-columns:48% 1fr;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;flex:1}
+.journey .chart{display:grid;place-items:center;background:var(--shoal);border:none;border-radius:0;margin:0}
+.journey>div{padding:20px;align-self:center;display:grid;gap:10px;min-width:0}.journey h3{font-size:1.6rem}
+.journey select{max-width:100%;width:100%}.journey p{font-size:.95rem}.offline{max-width:760px}
+#panel{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;width:min(94vw,720px);max-height:90dvh;padding:0}
+#panel::backdrop{background:color-mix(in srgb,var(--navy) 68%,transparent)}
+#panel>header{position:sticky;top:0;background:var(--card);z-index:2;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--line)}
+#panelBody{padding:18px}#panel.wide{width:min(96vw,1240px)}#panel .zoom{overflow:auto;max-height:69dvh}
+.hit{text-align:left;padding:12px 0;border-bottom:1px solid var(--line);display:grid;gap:4px}
+.hit small{color:var(--ink2)}.tools{display:flex;flex-wrap:wrap;gap:8px}.tools button,.chip{min-height:42px}
+.chips{flex-wrap:wrap;overflow:visible}.chip.on{background:var(--magenta);color:var(--on-magenta)}
+.lesson .body{max-width:68ch;font-size:1.12rem;line-height:1.65;gap:20px}.lesson{max-width:720px;margin:auto;width:100%}
+.lesson .fig{position:relative}.enlarge{display:block;margin:8px 12px 12px}.lesson .photo img{max-height:400px;object-fit:cover}
+.mod summary .thumb{width:76px;aspect-ratio:1.5;object-fit:cover;border-radius:6px}.mod summary{align-items:center}
+.pinboard{position:relative}.pinboard img{width:100%;display:block;border-radius:12px}.pinboard button{position:absolute;transform:translate(-50%,-50%);border-radius:50%;width:38px;height:38px;background:var(--navy);color:var(--white);border:2px solid var(--foam);cursor:pointer}
+.pinboard button[aria-pressed=true]{background:var(--foam);color:var(--navy)}
+.chart [data-act]{cursor:pointer}.chart [data-act]:focus{outline:2px solid var(--magenta)}
+#view-plan .pchart{max-width:540px;align-self:center;width:100%;margin:auto}
+#view-logbook details.qual summary{cursor:pointer;font-weight:600}.qual .card{margin-top:10px}
+#view-logbook .grid2>*{min-width:0}#view-logbook input{max-width:100%;min-width:0}
+#view-practice .simwrap{background:var(--navy);color:var(--white);--ink2:#cbdee4;--line:#43616f;--card:#153849;--ink:#fff;--magenta:var(--foam);--port:#ff978f;--stbd:#89efb3}
+.simwrap .eng button.on{background:var(--foam);color:var(--navy)}.simwrap .eng button{min-height:44px}
+.simwrap canvas#sim{max-width:min(520px,60vh);border-radius:12px}.simwrap .note{color:var(--ink2)}
+.simwrap .instruments{display:flex;gap:18px;font-variant-numeric:tabular-nums;justify-content:center;flex-wrap:wrap;font-weight:600;color:var(--foam)}
+.simwrap.focusmap{position:fixed;inset:0;z-index:10;border:0;border-radius:0;overflow:auto;justify-content:safe center;padding:10px}
+.simwrap.focusmap canvas#sim{max-width:min(560px,calc((100dvh - 280px)*1.06));min-width:180px}
+body:has(.focusmap){overflow:hidden}.simwrap.focusmap>.note,.focusmap>.field,.focusmap>h3{display:none}
+@media(min-width:960px){
+body{padding-left:190px;padding-bottom:0}.tabs{right:auto;top:0;width:190px;background:var(--navy);padding:96px 14px 0;border:0}
+.tabs div{display:flex;flex-direction:column;gap:6px}.tabs a{flex-direction:row;gap:12px;padding:14px 16px;font:500 1rem var(--body);color:var(--white);border:none;border-radius:9px}
+.tabs a:hover,.tabs a.on{background:var(--glass);color:var(--foam)}
+.top .brand{position:fixed;left:19px;top:26px;z-index:6;color:var(--white)}.top .brand svg{color:var(--foam)}
+.top{z-index:6;backdrop-filter:none;-webkit-backdrop-filter:none}.top .in{justify-content:flex-end}.top .in:before{content:"Two Hulls  /  Skipper training";margin-right:auto;color:var(--ink2);font-weight:500}
+#view-plan:not([hidden]){display:grid;grid-template-columns:44% 1fr;align-items:start}#view-plan>*{grid-column:2;min-width:0}#view-plan .pchart{grid-column:1;grid-row:1/8;position:sticky;top:84px;align-self:start;margin:0}
+#view-plan .pchart svg{max-height:76vh}
+.simwrap{display:grid;grid-template-columns:54% 1fr;align-items:center}.simwrap>*{grid-column:2;min-width:0}.simwrap canvas#sim{grid-column:1;grid-row:1/8;justify-self:center}.simwrap>.note{grid-column:1/-1}.simwrap.focusmap canvas#sim{max-width:min(760px,90vh)}
+#view-learn:has(.lesson){max-width:1150px}.lesson:has(.studyAside){max-width:none;display:grid;grid-template-columns:minmax(0,1fr) 270px;column-gap:30px}.lesson>*{grid-column:1;min-width:0}.lesson .studyAside{grid-column:2;grid-row:1/12;position:sticky;top:84px;align-self:start}
+}
+@media(max-width:1150px){.bridge{grid-template-columns:1fr}.journey{grid-template-columns:min(42%,235px) 1fr}.journey .chart svg{max-height:320px}.coursepic img{max-height:190px}}
+@media(max-width:620px){
+.top .in{gap:6px}.utility span{display:none}.brand{font-size:1.36rem;gap:3px}.brand svg{width:28px}.sync{position:absolute;top:100%;right:4px;background:var(--card);max-width:88vw}
+main{padding-top:14px}.horizon{padding:24px 18px}.horizon img{object-position:67% center}.horizon:before{background:linear-gradient(90deg,color-mix(in srgb,var(--navy) 92%,transparent),color-mix(in srgb,var(--navy) 24%,transparent))}
+.horizon p{font-size:1rem;max-width:23ch}.horizon h1{font-size:2.38rem}.eyebrow{font-size:.72rem}
+.deckstats div{padding-inline:8px}.deckstats strong{font-size:1.35rem}.deckstats span,.deckstats small{font-size:.8rem}.deckstats{padding-bottom:15px}
+.coursepic{gap:12px}.coursepic b{font-size:1.33rem}.coursepic>span{padding:12px 8px 12px 0;font-size:.85rem}.coursepic i{display:none}.coursepic img{min-height:140px;width:33%}
+.sectionhead h2{font-size:1.47rem}.journey>div{padding:12px;gap:7px}.journey p,.journey select{font-size:.85rem}.quickgrid{gap:7px}.quickgrid button{font-size:.88rem}
+.simwrap{padding:10px;gap:7px}.simwrap .eng{gap:4px}.simwrap .btn{padding:7px 10px}.simwrap .row{gap:6px}.tabs a{font-size:.86rem}.mod summary .thumb{width:50px}
+}
+@media print{.tabs,.top,.btn,.tools,.utility,#logForm,#view-logbook>.card:last-child{display:none!important}body{padding:0}.card{break-inside:avoid}}
+.card[hidden],.btn[hidden]{display:none!important}
+h1[tabindex="-1"]:focus{outline:0}
+.mod summary{grid-template-columns:auto 1fr auto}.thumb{grid-row:span 2}
+.syllabus .hit[aria-current]{color:var(--magenta);font-weight:600}
+.syllabus{max-height:55vh;overflow:auto}
+.simwrap select,.journey select,#panel input:not([type=range]),#panel textarea{padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:500 1rem var(--body);max-width:100%;min-width:0}
+.simwrap select{margin-left:8px}.simwrap .eng button.on[data-v]{color:var(--navy);background:var(--foam);border-color:var(--foam)}
+.simwrap .eng button{font-size:.89rem}.simwrap .eng .col{grid-template-columns:4.7rem 1fr}
+.simwrap .helm{display:flex;align-items:center;gap:10px}.helm input{min-width:0;flex:1}
+.simwrap.focusmap .helm,.simwrap.focusmap>.lab,.simwrap.focusmap>details{display:none}
+.simwrap:not(.focusmap) #focusSim{margin-left:auto}
+.simwrap .row:has(#focusSim){justify-content:center}
+.simwrap.focusmap>.row:has(#berths){display:none}
+.simwrap .btn{color:var(--white);border-color:var(--ink2)}
+.simwrap details{cursor:pointer}
+.horizon img{object-position:60% 54%}
+.horizon:before{background:linear-gradient(90deg,color-mix(in srgb,var(--navy) 95%,transparent),transparent 78%)}
+.horizon .btn:focus-visible{outline-color:var(--foam)}
+@media(max-width:959px){.syllabus{display:none}.simwrap .row:has(#focusSim){order:-1}.simwrap.focusmap>.row:has(#focusSim){order:-1}.lesson .body{font-size:1.07rem}}
+@media(max-width:620px){.horizon img{object-position:35% 50%}.horizon:before{background:linear-gradient(90deg,var(--navy),transparent 95%)}.horizon h1{max-width:75%;font-size:2.1rem}.horizon p{max-width:18ch}.horizon .eyebrow{font-size:.65rem}.horizon .btn{padding:11px 16px}.simwrap .eng .col{gap:4px;grid-template-columns:4.2rem 1fr}.simwrap .eng .col>div{gap:3px}.simwrap .eng button{font-size:.84rem}}
+@media(max-width:375px){.simwrap .eng .col>span{font-size:.65rem}.simwrap .eng .col{grid-template-columns:3.85rem 1fr}.simwrap .eng button{font-size:.8rem;padding-inline:2px}.deckstats span{font-size:.72rem}.sectionhead h2{font-size:1.36rem}}
+@media(orientation:landscape) and (max-height:540px){.simwrap.focusmap{display:grid;grid-template-columns:44% 1fr;gap:6px}.simwrap.focusmap>*{grid-column:2}.simwrap.focusmap canvas#sim{grid-column:1;grid-row:1/7;max-width:min(100%,95dvh);justify-self:center}}
+.studyAside select{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--card);min-width:0;max-width:100%}
+.studyAside label{display:flex;align-items:center;justify-content:space-between;gap:6px;font-weight:600}
+.studyAside .tools{gap:6px}.studyAside .btn.sm{padding-inline:10px}
+.fig .enlarge,.hit{min-height:40px}
+.coursepic:hover,.quickgrid button:hover img{outline:2px solid var(--magenta);outline-offset:2px}
+.quickgrid button:focus-visible{border-radius:8px}
+.horizon h1{overflow-wrap:anywhere}
+#panel .zoom{overscroll-behavior:contain}
+#panel input[type=range]{width:75%;accent-color:var(--magenta)}
+@media(min-width:960px){.lesson .studyAside{max-height:calc(100dvh - 110px);overflow:auto}.simwrap canvas#sim{grid-row:1/10}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
 <header class="top"><div class="in">
-  <a class="brand" href="#home" aria-label="Two Hulls, home">Two Hulls</a>
+  <a class="brand" href="#home" aria-label="Two Hulls, home"><svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true"><path fill="currentColor" d="M3 30 18 3l-4 25-6 8zm18-2L22 3l14 27-6 6z"/><path stroke="currentColor" stroke-width="2.5" d="M9 26h21"/></svg>Two Hulls</a>
   <div class="sync" id="sync" hidden><i></i><span></span></div>
+  <button class="utility" data-act="lookup" aria-label="Search lessons and glossary"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span>Search</span></button>
+  <a class="utility" href="#coach">Coach</a>
+  <button class="utility" data-act="theme" aria-label="Switch light or dark theme"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path fill="currentColor" d="M12 3a9 9 0 0 0 0 18Z"/></svg></button>
 </div></header>
+<dialog id="panel"><header class="row"><h2 id="panelTitle"></h2><button class="btn sm" data-act="dismiss">Close</button></header><div id="panelBody" class="stack"></div></dialog>
 <main>
   <section class="view" id="view-home"></section>
   <section class="view" id="view-plan" hidden></section>
@@ -329,7 +442,7 @@ input[type=range]{width:100%;accent-color:var(--magenta)}
   <a href="#learn" data-tab="learn"><svg viewBox="0 0 24 24"><path d="M4 5h6a2 2 0 012 2v12a2 2 0 00-2-2H4zM20 5h-6a2 2 0 00-2 2v12a2 2 0 012-2h6z"/></svg>Learn</a>
   <a href="#practice" data-tab="practice"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1.5"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.2 2.2M16.2 16.2l2.2 2.2M5.6 18.4l2.2-2.2M16.2 7.8l2.2-2.2"/></svg>Practice</a>
   <a href="#logbook" data-tab="logbook"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>Logbook</a>
-  <a href="#coach" data-tab="coach"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H10l-4 4v-4H4z"/></svg>Coach</a>
+  <a href="#plan" data-tab="plan"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m16 7-2 7-7 3 3-7z"/></svg>Voyage</a>
 </div></nav>
 <script src="content.js"></script>
 <script src="photos.js"></script>
