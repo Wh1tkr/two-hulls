@@ -487,7 +487,8 @@
     h+='<div class="bridge"><section><div class="sectionhead"><h2>'+(saved?'Resume learning':'Your next lesson')+'</h2><button class="link" data-act="academy">All lessons →</button></div>';
     if (nl) h+='<button class="coursepic" data-act="'+(saved?'resume':'openLesson')+'" data-id="'+nl.l.id+'"><img src="'+PHOTOS[nl.l.id].src+'" alt=""><span><small class="eyebrow">LESSON '+lessonNo(nl)+' &nbsp; / &nbsp; '+nl.l.mins+' MIN</small><b>'+esc(nl.l.t)+'</b><span>'+esc(nl.m.t)+'</span></span><i>→</i></button>';
     else h+='<p>All track lessons reviewed. Revisit a knowledge check or practice a skill.</p>';
-    h+='<div class="sectionhead"><h2>Quick practice</h2><a href="#practice">All drills →</a></div><div class="quickgrid">'+[["engines","m3l3","Berthing"],["lights","m4l5","Night lights"],["sail","m2l3","Points of sail"]].map(x=>'<button data-act="launch" data-id="'+x[0]+'"><img src="photos/'+x[1]+'.webp" alt=""><span>'+x[2]+'</span></button>').join("")+'</div><div class="row"><button class="link" data-act="review" data-id="5">Five-question review</button><button class="link" data-act="flash">Flashcards</button></div></section>';
+    if(reviewLab.counts().total)h+='<div class="row recallRow">'+reviewLab.button()+'</div>';
+    h+='<div class="sectionhead"><h2>Quick practice</h2><a href="#practice">All drills →</a></div><div class="quickgrid">'+[["engines","m3l3","Berthing"],["lights","m4l5","Night lights"],state.track==="power"?["fuel","m10l2","Fuel planner"]:["sail","m2l3","Points of sail"]].map(x=>'<button data-act="launch" data-id="'+x[0]+'"><img src="photos/'+x[1]+'.webp" alt=""><span>'+x[2]+'</span></button>').join("")+'</div><div class="row"><button class="link" data-act="review" data-id="5">Five-question review</button><button class="link" data-act="flash">Flashcards</button></div></section>';
     h+='<section><div class="sectionhead"><h2>Your voyage</h2><a href="#plan">Open plan →</a></div><div class="journey"><a href="#plan" class="chart">'+chartSvg(cur)+'</a><div><h3>'+esc(ph.name)+'</h3><p class="note">Stage '+(ci+1)+' of 6 · '+esc(ph.when)+'</p><p>'+(step?esc(step[1]):'Checklist complete')+'</p><label class="lab" for="homeTrack">Training track</label><select id="homeTrack" data-chg="track">'+["both","sail","power"].map(k=>'<option value="'+k+'" '+(k===(state.track||"both")?'selected':'')+'>'+({both:"Sail and power",sail:"Sail",power:"Power"})[k]+'</option>').join("")+'</select></div></div></section></div>';
     h+='<div class="row"><a href="#logbook">Open logbook</a><button class="link" data-act="library">Saved lessons</button><a href="#coach">Study coach</a></div>';
     if (OFFLINE_OK) h += '<section class="card offline" id="offlineCard"><h3>Use it at sea</h3><p class="note" id="offMsg" role="status">Checking what is saved on this device…</p><button class="btn sm" data-act="saveOffline" id="offBtn" hidden>Save for offline</button><p class="note">On iPhone, do this in the copy you open from your home screen: it keeps its own storage, separate from Safari.</p></section>';
@@ -679,7 +680,7 @@
       img.classList.add("missingPhoto");
       img.previousElementSibling?.classList.add("fallbackPlan");
     }));
-    const training={m2l2:"sail",m2l3:"sail",m3l1:"engines",m3l2:"engines",m3l3:"engines",m4l2:"giveway",m4l3:"giveway",m4l5:"lights",m10l2:"fuel"};
+    const training=lessonTools;
     const tool=training[id];
     if(tool&&plate.dataset.index==="0"){
       plate.insertAdjacentHTML("beforeend",'<button class="platePractice" data-act="launch" data-id="'+tool+'">'+(tool==="engines"?"Try in simulator":"Open practice: "+TOOLS.find(pair=>pair[0]===tool)[1])+' →</button>');
@@ -693,13 +694,14 @@
     m7:["m7l2","m7l2","m7l3","m7l3","m7l4","m7l5"],m8:["m8l1","m8l3","m8l3","m8l3","m8l4","m9l1"],
     m9:["m9l1","m9l2","m9l2","m9l2","m9l4"],m10:["m10l1","m10l2","m10l3","m10l4","m10l2"]
   };
+  const reviewLab=window.createReviewLab({readAid,remember,panel,esc,shuffle,checkRoute,answerArt,moduleReview});
   function answerArt(id,first=0){
     const f=findLesson(id);
     return f?'<details class="answerArt" data-art="'+id+'" data-first="'+first+'"><summary>Review diagrams · '+esc(f.l.t)+'</summary></details>':"";
   }
   document.addEventListener("toggle",async e=>{
     const box=e.target;
-    if(!box.matches?.(".answerArt[open]")||$(".plate",box))return;
+    if(!box.matches?.(".answerArt[data-art][open]")||$(".plate",box))return;
     await loadGraphics();
     if(!box.isConnected||!box.open||$(".plate",box))return;
     const id=box.dataset.art;
@@ -719,7 +721,15 @@
   }
   function lessonQuizHtml(l) {
     var Q = window.LESSON_QUIZ && window.LESSON_QUIZ[l.id]; if (!Q) return "";
-    if (!ui.lq || ui.lq.id !== l.id) ui.lq = { id: l.id, picks: {}, order: Q.map(function (it) { return shuffle(it.a.map(function (_, i) { return i; })); }) };
+    if (!ui.lq || ui.lq.id !== l.id) {
+      const draft=readAid("check."+l.id,null);
+      const valid=draft?.version===JSON.stringify(Q) && Array.isArray(draft.order) && draft.order.length===Q.length &&
+        draft.picks && typeof draft.picks==="object" && Object.keys(draft.picks).length<Q.length &&
+        Object.entries(draft.picks).every(([k,i])=>Number.isInteger(i)&&Q[k]?.a?.[i]!=null) &&
+        Q.every((q,k)=>Array.isArray(draft.order[k]) && draft.order[k].length===q.a.length &&
+          q.a.every((_,i)=>draft.order[k].includes(i)));
+      ui.lq={id:l.id,picks:valid?draft.picks:{},order:valid?draft.order:Q.map(it=>shuffle(it.a.map((_,i)=>i)))};
+    }
     var lq = ui.lq, answered = 0, right = 0;
     var h = '<div class="card lq checkDeck" id="lq">'+checkRoute("Lesson check",Object.keys(lq.picks).length,Q.length,l.id.startsWith("m10"));
     Q.forEach(function (it, qi) {
@@ -739,6 +749,21 @@
     return h + "</div>";
   }
 
+  const lessonTools={m1l4:"engines",m2l2:"sail",m2l3:"sail",m3l1:"engines",m3l2:"engines",m3l3:"engines",m4l2:"giveway",m4l3:"giveway",m4l5:"lights",m7l3:"mayday",m10l2:"fuel",m10l5:"engines"};
+  function updateBest(l){
+    const best=state.lq[l.id];
+    $("#bestCheck").textContent=best==null?"":"Best knowledge check: "+best+"/3"+(best>=2?" · passed":"");
+    if(Object.keys(ui.lq?.picks||{}).length===3&&reviewLab.counts().total)
+      $("#bestCheck").insertAdjacentHTML("beforeend",reviewLab.button());
+  }
+  function lessonActions(f){
+    const next=f.next?.m===f.m, done=!!state.done[f.l.id];
+    const label=next?"Continue to "+lessonNo(f.next):"Take module check";
+    return '<button class="btn go" data-act="completeLesson" data-id="'+f.l.id+'">'+
+      (done?label:"Mark reviewed &amp; "+label.toLowerCase())+' →</button>'+
+      '<button class="link" data-act="toggleDone" data-id="'+f.l.id+'">'+(done?"Undo review":"Mark reviewed &amp; stay")+'</button>'+
+      (done?"":'<button class="link" data-act="'+(next?'openLesson':'startQuiz')+'" data-id="'+(next?f.next.l.id:f.m.id)+'">'+(next?"Skip for now":"Take check only")+'</button>');
+  }
   function renderLearn() {
     var v = $("#view-learn");
     remember("inLesson",!!(ui.lessonId&&!ui.words&&!ui.quiz));
@@ -753,33 +778,34 @@
         h += '<p class="note"><b>On-water target' + (berths >= 20 ? ' reached' : '') + ':</b> ' + fmt(berths) + ' of 20 real stern-to berths logged. <a href="#logbook">Record a maneuver</a></p>';
       } else h += '<ul class="checks"><li><label><input type="checkbox" data-chg="practical" data-id="' + f.l.id + '"' + (state.practical && state.practical[f.l.id] ? ' checked' : '') + '><span>I completed this practice task</span></label></li></ul>';
       if (f.l.verify) h += '<p class="verify">' + esc(f.l.verify) + "</p>";
+      h += '<div id="rehearsal">'+window.lessonLab(f.l.id)+'</div>';
       h += lessonQuizHtml(f.l);
-      if (state.lq[f.l.id] != null) h += '<p class="note">Best knowledge check: ' + esc(state.lq[f.l.id]) + '/3' + (state.lq[f.l.id] >= 2 ? ' · passed' : '') + '</p>';
-      h += '<div class="row"><button class="btn' + (state.done[f.l.id] ? "" : " go") + '" data-act="toggleDone" data-id="' + f.l.id + '">' + (state.done[f.l.id] ? "Reviewed ✓ (undo)" : "Mark as reviewed") + "</button>";
-      if (f.next && f.next.m === f.m) h += '<button class="btn" data-act="openLesson" data-id="' + f.next.l.id + '">Next lesson →</button>';
-      else h += '<button class="btn" data-act="startQuiz" data-id="' + f.m.id + '">Take the module check →</button>';
-      h += '</div><div class="row"><button class="link" data-act="askCoach" data-id="' + f.l.id + '">Ask the coach to explain this another way</button></div></div>';
-      v.innerHTML = h; glossify(v); study(v,f); return;
+      h += '<div id="bestCheck" class="note"></div><div class="row" id="finishLesson">'+lessonActions(f)+'</div>';
+      if(window.claude?.use)h+='<button class="link" data-act="askCoach" data-id="'+f.l.id+'">Ask the coach to explain this another way</button>';
+      h+='</div>';
+      v.innerHTML = h; glossify($(".body",v)); study(v,f); return;
     }
     const next=nextLesson();
-    let out='<div class="schoolHead"><div><span class="lab">Ground school</span><h1>Learn to skipper</h1><p>'+C.modules.length+' modules · '+allLessons().length+' lessons · '+allLessons().filter(f=>state.done[f.l.id]).length+' reviewed</p></div>'+
+    const onTrack=new Set(trackLessons().map(f=>f.m.id));
+    let out='<div class="schoolHead"><div><h1>Learn to skipper</h1><p>'+onTrack.size+' modules on your track · '+lessonsDone()+' of '+trackLessons().length+' lessons reviewed</p></div>'+
       '<button class="btn go" data-act="atlas">Browse lesson graphics →</button></div>'+
       '<div class="tools schoolTools"><button class="btn sm" data-act="lookup">Search</button><button class="btn sm" data-act="words">Glossary</button><button class="btn sm" data-act="library">Saved lessons</button><button class="btn sm" data-act="review" data-id="15">Practice exam</button><button class="btn sm" data-act="flash">Flashcards</button></div>';
     C.modules.forEach(function (m) {
       var d = m.lessons.filter(function (l) { return state.done[l.id]; }).length, sc = state.quiz[m.id];
       var open = ui.moduleId === m.id || (!ui.moduleId && next?.m === m);
       out+='<details class="mod courseModule" data-mod="'+m.id+'"'+(open?" open":"")+'><summary>'+
-        window.learnArt(m.id)+'<div class="moduleInfo"><h2><span class="moduleNo">Module '+m.n+' </span>'+esc(m.t)+'</h2>'+
+        window.learnArt(m.id)+'<div class="moduleInfo"><h2><span class="moduleNo">Module '+m.n+(onTrack.has(m.id)?"":" · Optional")+' </span>'+esc(m.t)+'</h2>'+
         '<span class="sub">'+esc(m.sub)+'</span><div class="moduleStats"><span class="segments" aria-hidden="true">'+m.lessons.map(l=>'<i class="'+(state.done[l.id]?"done":"")+'"></i>').join("")+'</span>'+
         '<span>'+d+'/'+m.lessons.length+' reviewed</span>'+(sc!=null?'<span>Check '+esc(sc)+'/'+m.quiz.length+(quizPassed(m)?" · Passed":"")+'</span>':"")+'</div></div><span class="fold" aria-hidden="true"></span></summary><div class="in"><ul class="les">';
       m.lessons.forEach(function(l,i){
         const up=next?.l===l;
         out+='<li><button data-act="openLesson" data-id="'+l.id+'">'+window.learnArt(l.id)+'<span class="t"><small>'+m.n+'.'+(i+1)+(up?' · Up next':state.done[l.id]?' · Reviewed':'')+'</small>'+esc(l.t)+'</span><span class="m num">'+l.mins+' min'+(state.lq[l.id]!=null?'<small>Check '+esc(state.lq[l.id])+'/3</small>':'')+'</span></button></li>';
       });
-      out+='</ul><p class="note">Each lesson includes three questions and an on-water task. Score 80% to pass the module check.</p>';
+      out+='</ul><p class="note">Each lesson includes a practice task, a scenario and three questions. Score 80% to pass the module check.</p>';
       out += '<div class="row"><button class="btn sm' + (d === m.lessons.length && !quizPassed(m) ? " go" : "") + '" data-act="startQuiz" data-id="' + m.id + '">' + (sc == null ? "Take the check" : "Retake the check") + "</button>" + (sc != null ? '<span class="note num">Best score ' + esc(sc) + "/" + m.quiz.length + (quizPassed(m) ? ", passed" : ", not yet a pass") + "</span>" : "") + "</div></div></details>";
     });
     v.innerHTML = out;
+    $(".schoolTools",v).insertAdjacentHTML("beforeend",reviewLab.button());
   }
 
   function renderQuiz(v) {
@@ -787,6 +813,11 @@
     if (q.i >= q.order.length) {
       var pass = q.score / q.order.length >= 0.8;
       v.innerHTML = '<div class="stack"><span class="lab">Module ' + m.n + " check</span><h1>" + q.score + " out of " + q.order.length + "</h1><p class=\"lede\">" + (pass ? "That is a pass. The knowledge is there; the drills on the water make it stick." : "Not a pass yet. Reread the lessons you hesitated on and try again. The questions are reshuffled each time.") + '</p><div class="row"><button class="btn go" data-act="closeQuiz">Back to modules</button><button class="btn" data-act="startQuiz" data-id="' + m.id + '">Try again</button></div></div>';
+      const next=trackLessons().find(f=>f.m.n>m.n&&!state.done[f.l.id])||nextLesson();
+      if(pass&&next)$(".row",v).insertAdjacentHTML("afterbegin",'<button class="btn go" data-act="openLesson" data-id="'+next.l.id+'">Continue to '+lessonNo(next)+' · '+esc(next.l.t)+'</button>');
+      if(q.missed?.size){
+        v.insertAdjacentHTML("beforeend",'<section class="card"><h2>Topics to revisit</h2><p class="note">These lessons cover the questions you missed.</p>'+[...q.missed].map(findLesson).filter(Boolean).map(lessonHit).join("")+reviewLab.button()+'</section>');
+      }
       return;
     }
     var item = m.quiz[q.order[q.i]];
@@ -874,6 +905,10 @@
       const rail=$(".practiceRail"),active=$('[aria-pressed="true"]',rail);
       const index=TOOLS.findIndex(t=>t[0]===ui.tool);
       rail.scrollLeft=Math.max(0,index-1)*(rail.children[1].offsetLeft-rail.children[0].offsetLeft);
+    }
+    if(ui.fromLesson){
+      const f=findLesson(ui.fromLesson);
+      $(".practiceTop").insertAdjacentHTML("beforeend",'<button class="link" data-act="resume" data-id="'+f.l.id+'">Return to lesson '+lessonNo(f)+'</button>');
     }
     var box = $("#tool");
     if (ui.tool === "engines") toolEngines(box);
@@ -1056,6 +1091,7 @@
     function readCols() { ["shoal", "land", "ink", "ink2", "line", "card", "magenta", "port", "stbd"].forEach(function (k) { col[k] = cssVar("--" + k); }); }
     sim = simFresh(0); readCols();
     var msg = $("#simmsg");
+    const guide = window.SimGuide.mount(canvas.closest(".simwrap"), BERTH);
     function loop(ts) {
       if (!sim || sim.raf == null) return;
       if (ui.view !== "practice" || ui.tool !== "engines" || !document.body.contains(canvas)) { sim = null; return; }
@@ -1072,6 +1108,7 @@
         }
       }
       if (frame++ % 90 === 0) {palette={};readCols();}
+      guide.update(sim);
       simDraw(ctx, col);
       const sample=sim.replaying?sim.history[sim.playIndex]:sim;
       if(frame%6===0){
@@ -1369,6 +1406,7 @@
           '<button data-act="'+act+'"'+(act==="review"?' data-id="5"':'')+'>'+window.learnArt(act)+'<span>'+title+'</span></button>'
         ).join("")+'</div>'+
         '<div class="card"><h2>Ask a question in Claude</h2><p>Live answers are available in the Claude edition. To bring your progress with you, use Logbook → Move your progress.</p><a target="_blank" rel="noopener" href="'+esc(CLAUDE_URL)+'">Open Two Hulls in Claude ↗</a></div>';
+      $(".studyActions").insertAdjacentHTML("afterend",'<div class="row">'+reviewLab.button()+'<span class="note">Review missed questions on this device without changing your scores.</span></div>');
       return;
     }
     var h = seaHeader("coach","Study coach","Ask Claude about your plan or practise a scenario. Confirm legal and safety advice with a qualified instructor.");
@@ -1413,6 +1451,11 @@
     if (VIEWS.indexOf(view) < 0) view = "home";
     if (view !== "practice") {stopSim();$(".focusmap")?.classList.remove("focusmap");}
     if ($("#gl").open) $("#gl").close();
+    if(view==="learn"&&ui.view==="practice"&&ui.lessonId&&ui.lessonId===ui.fromLesson){
+      ui.restore=ui.lessonId;
+      ui.restorePoint=ui.practicePoint;
+    }
+    if(view!=="practice"){ui.fromLesson=null;ui.practicePoint=null;}
     ui.view = view;
     VIEWS.forEach(function (v) { $("#view-" + v).hidden = v !== view; });
     document.body.classList.toggle("on-home", view === "home");
@@ -1421,7 +1464,7 @@
     const heading=$("#view-"+view+" h1");if(heading&&!keepScroll){heading.tabIndex=-1;heading.focus({preventScroll:true});}
     if (!window.FIGS && (view === "learn" || view === "practice")) loadGraphics().then(function () {
       if (ui.view !== view) return;
-      if (view === "learn" && ui.lessonId && !ui.quiz) renderLearn();
+      if (view === "learn" && ui.lessonId && !ui.quiz) {ui.noGraphics=!window.FIGS;renderLearn();}
     });
   }
   function go(view) { if (location.hash === "#" + view) show(view); else location.hash = view; }
@@ -1459,12 +1502,27 @@
     $("#confidence",aside).value=data.confidence||"";
     $("#confidence",aside).onchange=e=>updateNotebook({confidence:e.target.value});
     $(".lesson .stack",v).after(aside);
-    if(f.l.id==="m1l1") $(".photo",lesson).insertAdjacentHTML("afterend",'<button class="btn" data-act="anatomy">Explore the boat · Interactive view</button>');
+    updateBest(f.l);
+    const task=$(".drill",lesson),tool=lessonTools[f.l.id];
+    task.id="task";
+    if(tool) task.insertAdjacentHTML("beforeend",'<button class="btn sm" data-act="launch" data-id="'+tool+'">Practise: '+esc(TOOLS.find(t=>t[0]===tool)[1])+' →</button>');
+    $(".body",lesson).id="reading";
+    $(".lesson>.stack",v).insertAdjacentHTML("beforeend",'<nav class="lessonNav" aria-label="Lesson sections">'+[["reading","Read"],["task","Practise"],["rehearsal","Scenario"],["lq","Check"]].map(([id,name])=>'<button data-act="section" data-id="'+id+'">'+name+'</button>').join("")+'</nav>');
+    if(f.l.id==="m1l1"){
+      $(".photo",lesson).insertAdjacentHTML("beforebegin",orientationIntro());
+      $(".photo",lesson).insertAdjacentHTML("afterend",'<button class="btn" data-act="anatomy">Explore the boat · Interactive view</button>');
+    }
     $$(".plate",lesson).forEach(finishDiagram);
     addZoom(lesson);
-    if(returnTo && window.FIGS){
+    if(returnTo && (window.FIGS || ui.noGraphics)){
       ui.restore=null;
-      requestAnimationFrame(()=>{if(lesson.isConnected) window.scrollTo(0,Number(data.y)||0);});
+      const point=ui.restorePoint;
+      ui.restorePoint=null;
+      requestAnimationFrame(()=>{
+        if(!lesson.isConnected)return;
+        const anchor=point&&$(point.selector,lesson);
+        window.scrollTo(0,anchor?anchor.getBoundingClientRect().top+scrollY-point.offset:Number(data.y)||0);
+      });
     }
   }
   function addZoom(el) {
@@ -1533,8 +1591,40 @@
     if(entries) qual.before(entries);
     if(ui.logged){ui.logged=false;root.firstElementChild.insertAdjacentHTML("beforeend",'<p role="status">Trip saved.</p>');}
   }
-  const pins=[["Bow",48,13],["Stern",50,86],["Port",32,46],["Starboard",66,46]];
+  const pins=[["Bow",40,14],["Stern",60,85],["Port",39,46],["Starboard",61,46]];
+  function orientationIntro(){
+    return '<div class="firstWatch"><div><b>Can you find port when the boat turns?</b><p>The bow is the front. The stern is the back. Face the bow: port is left and starboard is right.</p><button class="btn sm" data-act="orient">Try four turns</button></div>'+window.learnArt("m1l1")+'</div>';
+  }
+  function orientationRound(){
+    const {round,order}=ui.orientation;
+    const names=["bow","starboard","stern","port"], dirs=["top","right","bottom","left"];
+    const heading=round, target=order[round], answer=(target+heading)%4;
+    const tips=["The bow is the front.","Starboard is right when facing the bow.","The stern is the back.","Port is left when facing the bow."];
+    panel("Find your bearings",'<p class="turnPrompt" tabindex="-1">Turn '+(round+1)+' of 4 · Find '+(target%2?"":"the ")+'<b>'+names[target]+'</b>. The bow points to the '+dirs[heading]+'.</p>'+
+      '<div class="bearingBoard"><img alt="" src="catamaran.webp" style="transform:rotate('+(90*heading)+'deg)">'+
+      dirs.map((d,i)=>'<button type="button" data-direction="'+i+'">'+d+'</button>').join("")+'</div>'+
+      '<p id="turnFeedback" role="status">Choose a position around the boat.</p><div class="row" id="turnNext"></div>');
+    $(".turnPrompt").focus({preventScroll:true});
+    $$(".bearingBoard button").forEach(b=>b.onclick=()=>{
+      const i=+b.dataset.direction,correct=i===answer;
+      if(!correct){
+        ui.orientation.retry=true;
+        $("#turnFeedback").textContent="That’s the "+names[(i-heading+4)%4]+". "+tips[target]+" Try again.";
+        return;
+      }
+      if(!ui.orientation.retry)ui.orientation.score++;
+      b.classList.add("found");
+      $$(".bearingBoard button").forEach(x=>x.disabled=true);
+      $("#turnFeedback").textContent="Correct. "+tips[target];
+      $("#turnNext").innerHTML=round<3?'<button class="btn go" data-act="nextTurn">Turn the boat →</button>':
+        '<b>'+ui.orientation.score+' of 4 on the first try</b><button class="btn go" data-act="dismiss">Back to lesson</button><button class="link" data-act="orient">Try again</button>';
+      $("#turnNext button").focus();
+    });
+  }
   var actions = {
+    orient(){ui.orientation={round:0,order:shuffle([0,1,2,3]),score:0};orientationRound();},
+    nextTurn(){ui.orientation.round++;ui.orientation.retry=false;orientationRound();},
+    misses(){reviewLab.open();},
     async atlas(t,id){
       panel("Lesson graphics","<p>Loading illustrations…</p>");
       await loadGraphics();
@@ -1586,7 +1676,17 @@
     theme(){const dark=(document.documentElement.dataset.theme|| (matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"))==="dark";document.documentElement.dataset.theme=dark?"light":"dark";remember("theme",document.documentElement.dataset.theme);},
     dismiss(){ $("#panel").close(); },
     academy(){ui.lessonId=null;ui.quiz=null;ui.words=false;go("learn");},
-    launch(t,id){if($("#panel").open)actions.dismiss();ui.tool=id;ui.drill=null;go("practice");},
+    launch(t,id){
+      ui.fromLesson=ui.view==="learn"&&ui.lessonId&&!ui.words&&!ui.quiz?ui.lessonId:null;
+      if(ui.fromLesson){
+        position();
+        const plate=t?.closest(".lesson .plate");
+        const selector=plate?'.plate[data-index="'+plate.dataset.index+'"]':t?.closest("#task")?"#task":null;
+        ui.practicePoint=selector?{selector,offset:$(selector,$(".lesson")).getBoundingClientRect().top}:null;
+      }
+      if($("#panel").open)actions.dismiss();
+      ui.tool=id;ui.drill=null;go("practice");
+    },
     resume(t,id){ui.restore=id;actions.openLesson(t,id);},
     jump(t,id){actions.dismiss();actions.openLesson(t,id);},
     lookup(){panel("Search the academy",'<input id="query" type="search" aria-label="Search" placeholder="Lesson, term or personal note"><div id="results" class="stack"></div>');results();$("#query").focus();},
@@ -1645,6 +1745,7 @@
       ui.review={i:0,items,score:0,missed:[]};reviewQuestion();
     },
     respond(t,id){const r=ui.review,{f,q}=r.items[r.i],ok=+id===q.c;
+      reviewLab.record(q,+id);
       $$('#panel [data-act="respond"]').forEach(b=>b.disabled=true);
       if(ok)r.score++;else if(!r.missed.includes(f))r.missed.push(f);
       remember("study."+f.l.id,Object.assign({},localLesson(f.l.id),{retry:!ok}));
@@ -1660,25 +1761,67 @@
     printLog(){window.print();},
     exportTrips(){const url=URL.createObjectURL(new Blob([JSON.stringify(state.log,null,2)],{type:"application/json"}));const a=document.createElement("a");a.href=url;a.download="two-hulls-trips.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);},
     fuPreset: function (t, id) { var v = id.split(","); $("#fuKn").value = v[0]; $("#fuLph").value = v[1]; fuel(); },
-    openLesson: function (t, id) { if(window.speechSynthesis?.speaking)speechSynthesis.cancel(); if(!window.FIGS) loadGraphics().then(function () { if (ui.view === "learn" && ui.lessonId === id) renderLearn(); }); ui.lessonId = id; ui.quiz = null; ui.lq = null; ui.words = false; var f = findLesson(id); if (f) ui.moduleId = f.m.id; if (ui.view === "learn") { renderLearn(); window.scrollTo(0, 0); } else go("learn"); },
+    openLesson(t,id){
+      if(window.speechSynthesis?.speaking)speechSynthesis.cancel();
+      const f=findLesson(id);if(!f)return;
+      if(ui.lessonId!==id){position();ui.lq=null;}
+      ui.lessonId=id;ui.quiz=null;ui.words=false;ui.moduleId=f.m.id;
+      if(ui.view==="learn")show("learn");else go("learn");
+    },
     closeLesson: function () { position();window.speechSynthesis?.cancel();ui.lessonId = null; renderLearn(); window.scrollTo(0, 0); },
-    toggleDone: function (t, id) { if (state.done[id]) delete state.done[id]; else state.done[id] = 1; stamp("done", id); touch(); },
+    section(t,id){
+      const el=document.getElementById(id);if(!el)return;
+      el.tabIndex=-1;el.focus({preventScroll:true});el.scrollIntoView({block:"start"});
+    },
+    completeLesson(t,id){
+      const f=findLesson(id);if(!f)return;
+      if(!state.done[id]){state.done[id]=1;stamp("done",id);touch(false);}
+      if(f.next?.m===f.m)actions.openLesson(t,f.next.l.id);else actions.startQuiz(t,f.m.id);
+    },
+    toggleDone(t,id){
+      if(state.done[id])delete state.done[id];else state.done[id]=1;
+      stamp("done",id);touch(false);
+      $("#finishLesson").innerHTML=lessonActions(findLesson(id));
+      const current=$(".syllabus [aria-current]");
+      if(current)current.textContent=findLesson(id).l.t+(state.done[id]?" ✓":"");
+      $("#finishLesson [data-act=toggleDone]").focus({preventScroll:true});
+    },
     startQuiz: function (t, id) { var m = C.modules.filter(function (x) { return x.id === id; })[0]; if (!m) return; ui.moduleId = id; ui.lessonId = null; ui.quiz = { m: m, order: shuffle(m.quiz.map(function (_, i) { return i; })), opts: m.quiz.map(function (it) { return shuffle(it.a.map(function (_, i) { return i; })); }), i: 0, score: 0, picked: null }; renderLearn(); window.scrollTo(0, 0); },
-    pick: function (t, id) { var q = ui.quiz; if (!q || q.picked != null) return; q.picked = +id; if (q.picked === q.m.quiz[q.order[q.i]].c) q.score++; renderLearn(); $("#view-learn .fb").focus(); },
+    pick(t,id){
+      const q=ui.quiz;
+      if(!q || q.picked!=null)return;
+      q.picked=+id;
+      const item=q.m.quiz[q.order[q.i]];
+      reviewLab.record(item,q.picked);
+      if(q.picked===item.c)q.score++;
+      else (q.missed??=new Set()).add(moduleReview[q.m.id][q.order[q.i]]);
+      renderLearn(); $("#view-learn .fb").focus();
+    },
     quizNext: function () { var q = ui.quiz; if (!q) return; q.i++; q.picked = null; if (q.i >= q.order.length) { var prev = state.quiz[q.m.id]; if (prev == null || q.score > prev) { state.quiz[q.m.id] = q.score; touch(false); } } renderLearn(); window.scrollTo(0, 0); },
     lqPick: function (t, id) {
       var parts = id.split(":"), qi = +parts[0], i = +parts[1], lq = ui.lq; if (!lq || lq.picks[qi] != null) return;
       lq.picks[qi] = i;
       var Q = window.LESSON_QUIZ[lq.id], n = Object.keys(lq.picks).length;
+      reviewLab.record(Q[qi],i);
+      remember("check."+lq.id,n===Q.length?null:{version:JSON.stringify(Q),picks:lq.picks,order:lq.order});
       if (n === Q.length) {
         var right = Q.filter(function (it, k) { return lq.picks[k] === it.c; }).length;
         if (state.lq[lq.id] == null || right > state.lq[lq.id]) state.lq[lq.id] = right;
         touch(false);
       }
-      renderLearn();
-      $("#lessonFeedback" + qi).focus({ preventScroll: true });
+      const lesson=findLesson(lq.id).l;
+      $("#lq").outerHTML=lessonQuizHtml(lesson);
+      if(n===Q.length)updateBest(lesson);
+      const feedback=$("#lessonFeedback"+qi);
+      feedback.focus({preventScroll:true});
+      if(feedback.getBoundingClientRect().bottom>innerHeight-90 || feedback.getBoundingClientRect().top<70)
+        feedback.scrollIntoView({block:"center"});
     },
-    lqReset: function () { if (ui.lq) ui.lq = null; renderLearn(); var q = $("#lq"); if (q) q.scrollIntoView({ block: "start" }); },
+    lqReset(){
+      remember("check."+ui.lessonId,null);
+      ui.lq=null;$("#lq").outerHTML=lessonQuizHtml(findLesson(ui.lessonId).l);
+      actions.section(null,"lq");
+    },
     closeQuiz: function () { ui.quiz = null; renderLearn(); window.scrollTo(0, 0); },
     askCoach: function (t, id) { if(!window.claude?.use){go("coach");return;} var f = findLesson(id); if (!f) return; ui.pendingAsk = 'Explain the lesson "' + f.l.t + '" from module ' + f.m.n + " in a different way from a textbook, with one concrete example on a catamaran in Dalmatia, then ask me two questions to check I understood."; go("coach"); },
     tool: function (t, id) { ui.tool = id; ui.drill = null; renderPractice(); },
@@ -1689,7 +1832,7 @@
       if(!sim)return;
       const mode=+$("#scenario").value,wind=id==="scenario"?(mode===2?8:0):sim.wind,raf=sim.raf;
       sim=simFresh(wind);sim.raf=raf;sim.mode=mode;
-      if(mode===1){sim.x=170;sim.th=Math.PI;}
+      if(mode===1){sim.x=170;sim.th=Math.PI;if($("#scenario").hasAttribute("data-guided"))sim.y=104;}
       if(mode===4){sim.x=230;sim.th=-Math.PI/2;}
       $("#wind").value=wind;$("#windv").textContent=wind;$("#pauseSim").textContent="Pause";$("#reviewRun").textContent="Replay";
       $$(".eng button").forEach(b=>b.classList.toggle("on",b.dataset.v==="0"));

@@ -781,7 +781,33 @@ h1[tabindex="-1"]:focus{outline:0}
   .logOverview .seaHeading p{color:inherit}.logOverview .courseArt,.logTitle .courseArt{display:none}
 }
 #view-logbook h2,#view-plan .card h2,#view-coach .card h2{font-size:1.32rem}
+.lessonNav{display:flex;flex-wrap:wrap;gap:4px 18px;border-block:1px solid var(--line)}
+.lessonNav button{background:none;border:none;padding:10px 0;min-height:44px;font:600 1rem var(--body);color:var(--magenta);cursor:pointer}
+.lessonNav button:hover{text-decoration:underline}
+#task,#reading,#rehearsal,#lq{scroll-margin-top:80px}
+.lesson .drill button{align-self:flex-start;margin-top:6px}
+#bestCheck:empty{display:none}
+#bestCheck,.recallRow{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.recallRow{margin-top:12px}
+#finishLesson .link{min-height:44px}
+.firstWatch{display:grid;grid-template-columns:minmax(0,1fr) 32%;align-items:center;background:linear-gradient(90deg,var(--navy) 38%,transparent),url(basin.webp) center/cover;color:var(--white);padding:clamp(14px,3vw,24px);border-radius:14px;gap:8px}
+.firstWatch b{font:600 1.24rem/1.22 var(--body)}
+.firstWatch p{font-size:1rem;line-height:1.4;margin:6px 0 12px;color:var(--wash)}
+.firstWatch .btn,.bearingBoard .found{background:var(--foam);color:var(--navy);border-color:var(--foam)}
+.firstWatch .lessonArt{background:none}
+.bearingBoard{position:relative;width:min(100%,380px,48dvh);aspect-ratio:1;margin:auto;background:linear-gradient(120deg,var(--glass),transparent),url(basin.webp) center/cover;border-radius:14px}
+.bearingBoard img{position:absolute;inset:24% 37%;width:26%;height:52%;object-fit:contain}
+.bearingBoard button{position:absolute;min-width:54px;min-height:44px;cursor:pointer;background:var(--navy);color:var(--white);border:2px solid var(--foam);border-radius:10px;text-transform:capitalize;font:600 1rem var(--body);padding:4px 7px}
+.bearingBoard button:disabled{opacity:1}
+.bearingBoard button:focus-visible{outline:3px solid var(--safe)}
+.bearingBoard [data-direction="0"]{top:3%;left:50%;transform:translateX(-50%)}
+.bearingBoard [data-direction="1"]{right:2%;top:50%;transform:translateY(-50%)}
+.bearingBoard [data-direction="2"]{bottom:3%;left:50%;transform:translateX(-50%)}
+.bearingBoard [data-direction="3"]{left:2%;top:50%;transform:translateY(-50%)}
+@media(max-width:480px){.lessonNav{justify-content:space-between;column-gap:4px}.firstWatch{grid-template-columns:minmax(0,1fr) 28%}.firstWatch b{font-size:1.1rem}.firstWatch .lessonArt{width:135%;margin-left:-22%}}
 </style>
+<link rel="stylesheet" href="lesson-lab.css">
+<link rel="stylesheet" href="sim-guide.css">
 </head>
 <body>
 <header class="top"><div class="in">
@@ -813,6 +839,9 @@ h1[tabindex="-1"]:focus{outline:0}
 <script src="quizzes.js"></script>
 <script src="glossary.js"></script>
 <script src="learn-art.js"></script>
+<script src="review-lab.js"></script>
+<script src="lesson-lab.js"></script>
+<script src="sim-guide.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

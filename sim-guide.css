@@ -1,0 +1,42 @@
+.simControls .simTutor {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--glass);
+  color: var(--ink2);
+  font: 400 .89rem/1.35 var(--body);
+}
+.simTutor .tutorText { min-width: 0; overflow-wrap: anywhere }
+.simTutor strong { display: block; margin-bottom: 2px; color: var(--foam); font-weight: 600 }
+.simTutor .tutorSwitch {
+  flex: none;
+  padding: 7px 11px;
+  min-height: 44px;
+  border-radius: 8px;
+  border: 1px solid var(--foam);
+  background: var(--foam);
+  color: var(--navy);
+  font-weight: 600;
+  cursor: pointer;
+}
+.simTutor.coaching { align-items: flex-start }
+.simTutor.coaching strong { color: var(--safe) }
+.simTutor.coaching .tutorSwitch { background: transparent; color: var(--ink2); border-color: var(--line) }
+.simTutor .tutorSwitch:hover { text-decoration: underline }
+.simwrap button.tutorTarget {
+  box-shadow: 0 0 0 2px var(--safe);
+}
+.simwrap button.tutorTarget:focus-visible { outline-offset: 4px }
+@media (max-width: 959px) {
+  .simControls .simTutor { padding: 7px 9px; gap: 8px; font-size: .83rem }
+  .simTutor .tutorSwitch { padding-inline: 8px }
+  .simwrap.focusmap:has(.coaching) .camera canvas#sim {
+    max-width: min(100%, max(180px, calc((100dvh - 413px) * 1.06)));
+  }
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  .simwrap.focusmap:has(.coaching) .camera canvas#sim { max-width: min(100%, calc((100dvh - 85px) * 1.06)) }
+}
